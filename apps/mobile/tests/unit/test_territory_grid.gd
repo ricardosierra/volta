@@ -143,3 +143,16 @@ func test_cell_ownership_sum_invariant_after_random_writes() -> void:
 
 	assert_eq(counted_total, claimed_total, "claim_count somado deve bater com varredura completa do _owner")
 	assert_eq(claimed_total + neutral_and_blocked, grid.cell_count)
+
+
+func test_cell_at_delegates_to_configured_grid_space() -> void:
+	grid.setup(4, 4, [])
+	grid.configure_grid_space(16.0)
+	assert_eq(grid.cell_at(Vector2(20.0, 33.0)), Vector2i(1, 2))
+
+
+func test_cell_at_clamps_positions_outside_the_field() -> void:
+	grid.setup(4, 4, [])
+	grid.configure_grid_space(16.0)
+	assert_eq(grid.cell_at(Vector2(-500.0, -500.0)), Vector2i(0, 0))
+	assert_eq(grid.cell_at(Vector2(5000.0, 5000.0)), Vector2i(3, 3))

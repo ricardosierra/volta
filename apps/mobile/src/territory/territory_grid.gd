@@ -23,6 +23,7 @@ var _owner: PackedByteArray
 var _arc: PackedByteArray
 var _claim_count: PackedInt32Array
 var _playable_count: int = 0
+var _space: GridSpace
 
 
 ## Redimensiona os arrays e aplica a geometria bloqueada (obstáculos estáticos do Field —
@@ -87,6 +88,21 @@ func arc_owner_of(x: int, y: int) -> int:
 
 func is_blocked(x: int, y: int) -> bool:
 	return owner_of(x, y) == BLOCKED
+
+
+## Ativa a conversão mundo->célula (TERR-002). Precisa ser chamado explicitamente depois de
+## setup() com o cell_size vindo de configuração (TerritoryBalance) — nunca com um literal
+## embutido aqui, para não hardcodar um número de balanceamento (CLAUDE.md regra 4).
+func configure_grid_space(cell_size: float) -> void:
+	assert(cell_count > 0, "configure_grid_space() chamado antes de setup()")
+	_space = GridSpace.new(cell_size, width, height)
+
+
+## Delega a GridSpace (DoD da TERR-002: "nenhuma outra classe faz conversão por conta
+## própria") — TerritoryGrid nunca reimplementa o floor()/clamp por conta própria.
+func cell_at(world_pos: Vector2) -> Vector2i:
+	assert(_space != null, "TerritoryGrid.cell_at() chamado antes de configure_grid_space()")
+	return _space.world_to_cell(world_pos)
 
 
 func set_owner(x: int, y: int, runner_id: int) -> void:
