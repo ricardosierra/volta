@@ -10,6 +10,8 @@ config_version=5
 
 [application]
 
+boot_splash/bg_color=Color(0.0431373, 0.0509804, 0.0705882, 1)
+boot_splash/image="res://assets/brand/volta_boot_splash.png"
 config/name="VOLTA"
 config/version="0.1.2"
 run/main_scene="res://scenes/main.tscn"
