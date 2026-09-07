@@ -1,6 +1,6 @@
 # GSD 02 — Core Movement — Handoff
 
-**Concluída em:** — (execução feita em 2026-09-05; **fase NÃO fechada**: MOV-05 reprovado)
+**Concluída em:** — (execução feita em 2026-09-05/06; **fase NÃO fechada**: MOV-06 com zoom estático, FPS Mid/Low e teste de sensação pendentes. MOV-05 atendido.)
 **Executada por:** execução autônoma GSD, 7 planos em 4 waves
 **Branch / PR:** `feature/gsd-02-core-movement` (sem PR — repositório local, sem remote)
 
@@ -78,23 +78,23 @@ Rodar: `./tools/ci/test-client.sh`.
 
 ## Known limitations
 
-- **MOV-05 (latência p95 < 50 ms) está REPROVADO — não pendente.** Medido em Galaxy S23:
-  swipe p95 108,0 ms, joystick 109,0 ms, relativo 126,4 ms. O melhor caso é 2,2× a meta. As
-  ressalvas todas trabalham a favor da meta (toque sintético via adb subestima; o S23 é tier
-  High, e o alvo é Mid), então o vão de 58 ms é real. Ver `docs/performance/device-results.md`.
-  **A Fase 2 não fecha por causa disto.**
+- **MOV-05 está ATENDIDO.** Medido em Galaxy S23 (2026-09-06): p95 17,7 ms (swipe), 17,9 ms
+  (joystick), 17,3 ms (relativo), contra meta de 50 ms. A latência é ~1 frame de render. Duas
+  medições anteriores foram descartadas por artefato de método — ver `device-results.md`.
+  Ressalva aberta: toque sintético via adb não passa pelo digitalizador (~5-15 ms a mais com
+  dedo real); mesmo somando a pior estimativa sobra folga, mas falta confirmar com dedo humano.
 - **FPS medido só no tier High:** 119-120 estável (teto da tela de 120 Hz) com 1 Runner + 3
   bots. Mid e Low seguem `_pendente_` — não há aparelho desses tiers disponível.
 - **Teste de sensação (3 pessoas) não foi feito** — exige gente de fora do projeto jogando.
   Não pode ser sintetizado. `_pendente_`.
 - **O aparelho disponível era tier High (Galaxy S23), não Mid** como o `ACCEPTANCE.md` pede.
-  Para a reprovação de MOV-05 isso não enfraquece a conclusão (um Mid seria mais lento), mas
-  para os números de FPS de A02-12 não substitui o Mid.
-- **A moldura de campo desenhada pela `MatchScreen` não coincide com onde os `RunnerView`s
-  aparecem** — na captura do aparelho os Runners saem no canto superior esquerdo, fora do
-  retângulo. A MatchScreen desenha em coordenadas de tela e os Runners vivem em coordenadas de
-  mundo sob a `GameCamera`. Não é regressão desta fase (a moldura passou a ser só moldura no
-  Plano 02-06), mas precisa de dono antes de a Fase 3 desenhar território.
+  A latência medida (~1 frame) é dominada pela taxa de quadros, então um Mid a 60 Hz daria
+  ~16,7 ms, dentro da meta — mas isso é inferência, não medição, e os números de FPS de A02-12
+  continuam exigindo um aparelho Mid de verdade.
+- **A moldura de campo da `MatchScreen` é decorativa**: ela marca a área útil em coordenadas de
+  tela, e o mundo (sob a `GameCamera`) é desenhado atrás dela na tela inteira. Funciona porque a
+  câmera agora enquadra exatamente essa faixa, mas as duas coisas não são a mesma — se alguém
+  mudar uma sem a outra, voltam a divergir. Candidato a virar um `SubViewport` na Fase 7.
 - A `MatchScreen` perdeu visuais temporariamente (trilha, captura, feedback de eliminação,
   placar real) porque eles eram desenhados pela simulação de brinquedo que foi removida. Estão
   no backlog com fase de destino, não esquecidos.
@@ -123,7 +123,7 @@ Rodar: `./tools/ci/test-client.sh`.
 | `./tools/ci/test-client.sh` | ✅ | 127/127 |
 | `./tools/ci/check-project.sh` | ✅ | abre headless sem erro **nem aviso** |
 | Simulação sem nó visual | ✅ | grep de `presentation`/`ui` em `gameplay/ runner/ territory/ ai/` vazio |
-| Medição em aparelho real | ❌ | **REPROVADO** — p95 108-126 ms contra meta de 50 ms |
+| Medição em aparelho real | ✅ | p95 17,3-17,9 ms contra meta de 50 ms |
 | Teste de sensação (3 pessoas) | ⬜ | **aberto** — exige pessoas jogando |
 
 ## Next phase prerequisites

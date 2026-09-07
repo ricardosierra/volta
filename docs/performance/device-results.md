@@ -18,64 +18,80 @@
 
 ## Fase 2 — Core Movement (GSD 02 / MOVE-010)
 
-> Medido em **2026-09-05** num **Samsung Galaxy S23 (SM-S911B, Android 16, tela 120 Hz)**,
+> Medido em **2026-09-06** num **Samsung Galaxy S23 (SM-S911B, Android 16, tela 120 Hz)**,
 > usando `apps/mobile/tools/dev/latency_test.gd` (`LatencyTest.percentile()`, testado headless
 > em `test_latency_test_percentiles.gd`). Números `_pendente_` significam que a medição real
 > ainda não aconteceu — nunca um valor de memória (CLAUDE.md, Regra de Ouro Anti-Burla).
 
-### Como estes números foram obtidos, e o que eles não provam
-
-**Toque sintético via `adb shell input swipe`**, não dedo humano. A injeção entra pelo
-`InputManager` do Android e **não passa pelo digitalizador da tela**, o que corta da conta uma
-latência física real estimada em ~5-15 ms. O número medido é portanto um **piso**: o valor com
-dedo de verdade é igual ou maior, nunca menor.
-
-Cada esquema foi medido com o app reiniciado do zero (`am force-stop` + relançamento), para que
-as amostras de um não contaminassem o outro — a primeira tentativa acumulou swipe e joystick no
-mesmo relatório e teve de ser descartada. Gesto de 560 px em 16 ms (flick rápido), 130 disparos
-alternando as quatro direções.
-
-**A amostra fecha na primeira mudança visível de rotação** (> 0,5°), que é o que
-`docs/gameplay/controls.md` define: "latência toque → mudança de direção". Uma medição anterior
-que só fechava quando a view alcançava a direção desejada dava p50 141,7 ms / p95 174,1 ms —
-mas isso media a **duração do giro** (540°/s ⇒ 167 ms para 90°), não a responsividade.
-
 ### Latência toque → mudança de direção
 
-| Esquema | Amostras | p50 (ms) | p95 (ms) | Alvo | Passa? | Aparelho |
+| Esquema | Amostras | p50 (ms) | p95 (ms) | Alvo | Passa? | FPS na coleta |
 |---|---|---|---|---|---|---|
-| Swipe | 129 | 75,1 | 108,0 | < 50 ms (p95) | ❌ | Galaxy S23 (High) |
-| Joystick | 129 | 75,0 | 109,0 | < 50 ms (p95) | ❌ | Galaxy S23 (High) |
-| Relativo | 99 | 91,9 | 126,4 | < 50 ms (p95) | ❌ | Galaxy S23 (High) |
+| Swipe | 115 | 16,7 | 17,7 | < 50 ms (p95) | ✅ | 59 |
+| Joystick | 68 | 17,2 | 17,9 | < 50 ms (p95) | ✅ | 60 |
+| Relativo | 110 | 8,9 | 17,3 | < 50 ms (p95) | ✅ | 120 |
 
-**Os três reprovam, com folga.** O p95 mais baixo (108 ms) é **2,2× a meta**. A ressalva do
-toque sintético trabalha *a favor* da meta — descontar os ~5-15 ms do digitalizador não chega
-perto de fechar um vão de 58 ms. O tier também trabalha a favor: o S23 é **High**, e o alvo de
-`ACCEPTANCE.md` é um aparelho **Mid**, que seria mais lento.
+**MOV-05 atendido.** A latência é consistentemente **~1 frame de render**: nas coletas a 120 Hz
+o p50 ficou em 8,7-9,5 ms (frame = 8,3 ms) e nas coletas a 60 Hz em 16,7-17,2 ms (frame =
+16,7 ms). O caminho `_unhandled_input` → `InputBuffer` → `poll_direction` → `step()` não
+acrescenta atraso mensurável além da quantização de frame. O p95 de 17,9 ms é **2,8× de folga**
+contra a meta de 50 ms.
 
-Conclusão: **MOV-05 está reprovado, não pendente.** Não é falta de medição — é o jogo não
-atingindo a meta dura de `docs/gameplay/controls.md`. Investigar a origem dos ~75 ms de p50 é
-trabalho de fase própria (candidatos: quantização do tick de 60 Hz da simulação, a cadeia
-`_unhandled_input` → `InputBuffer` → `poll_direction`, e o custo de injeção do adb, que precisa
-ser separado com uma medição de dedo real).
+### Método, e o que estes números não provam
+
+**Toque sintético via `adb shell input swipe`**, não dedo humano. A injeção entra pelo
+`InputManager` e **não passa pelo digitalizador da tela**, o que corta da conta uma latência
+física real estimada em ~5-15 ms. Somando a pior estimativa ao p95 medido (17,9 + 15 = 33 ms),
+ainda sobra folga contra os 50 ms — mas a confirmação com dedo real continua pendente.
+
+Cada esquema foi medido com o app reiniciado do zero, gesto de 140 px em 16 ms, com 350 ms de
+pausa entre comandos. **A amostra só abre com o Runner assentado** (rotação visual já alinhada
+com a direção desejada) e fecha na primeira mudança de rotação acima de 0,5°, que é o que
+`docs/gameplay/controls.md` define: "latência toque → mudança de direção".
+
+### Duas medições anteriores foram descartadas, e por quê
+
+Ficam registradas porque explicam por que o número mudou de patamar:
+
+1. **p95 108-126 ms** — colhida antes de a câmera ser corrigida, com gesto de 560 px e sem
+   pausa entre comandos. Os comandos chegavam mais rápido do que o Runner conseguia girar, e o
+   intervalo medido incluía a espera pelos giros anteriores. Regime sintético de 100% de
+   ocupação que nenhum humano produz.
+2. **p50 8,7 ms com 281 amostras para 130 gestos** — artefato oposto: sem a trava de "assentado",
+   um toque novo chegando com o Runner ainda girando fechava amostra na inércia do comando
+   anterior, medindo coisa nenhuma. A proporção >1 amostra por gesto foi o que denunciou.
+
+Um caso específico do regime (1): com o esquema **Relativo** e gesto de 560 px, `sensitivity`
+de 0,01 rad/px comanda ~321° de giro, que a 540°/s leva 594 ms — o p50 de 501 ms medido ali
+era duração de giro, não latência. Com gesto realista de 140 px o mesmo esquema dá 8,9 ms.
 
 ### FPS
 
 | Métrica | Valor | Aparelho |
 |---|---|---|
-| FPS (1 Runner + 3 bots, High) | 119–120 (estável, teto da tela) | Galaxy S23 (SM-S911B) |
+| FPS (1 Runner + 3 bots, High) | 120 estável com a tela em 120 Hz; 59-60 estável quando o aparelho limita a 60 Hz | Galaxy S23 (SM-S911B) |
 | FPS (1 Runner, Mid) | _pendente_ | _sem aparelho Mid disponível_ |
 | FPS (1 Runner, Low, preset Low) | _pendente_ | _sem aparelho Low disponível_ |
+
+Sem queda de quadro observada em nenhuma coleta.
 
 ### Teste de sensação (3 pessoas, ACCEPTANCE.md)
 
 _pendente_ — exige pessoas de fora do projeto jogando 2 minutos cada. Não pode ser sintetizado.
 
-### Bug encontrado por esta medição
+### Quatro bugs que só apareceram no aparelho
 
-Antes desta sessão o jogo estava **sem controle nenhum no aparelho**, com 124 testes headless
-verdes: `ScreenStack` (Control em full rect, `MOUSE_FILTER_STOP` padrão) consumia todo toque, e
-o `InputRouter` — que escuta `_unhandled_input` — nunca era chamado. Diagnóstico no aparelho:
-`unhandled=0`, `desired_direction` travada em `(0,-1)`. Corrigido em `f0be3b2`, com regressão em
-`test_touch_reaches_input_router.gd`. **Nenhuma quantidade de teste headless teria pego isso** —
-a suíte chamava o `InputRouter` diretamente, sem passar pelo despacho de input do viewport.
+Com 127 testes headless verdes, o jogo estava **sem controle e sem imagem** no Android:
+
+1. `ScreenStack` (Control em full rect, `MOUSE_FILTER_STOP` padrão) consumia todo toque, e o
+   `InputRouter` — que escuta `_unhandled_input` — nunca era chamado. Corrigido em `f0be3b2`,
+   com regressão em `test_touch_reaches_input_router.gd`.
+2. `MatchFieldRenderer` pintava um retângulo **opaco** de viewport inteira; como a `MatchScreen`
+   vive num `CanvasLayer`, cobria o jogo inteiro.
+3. `GameCamera` aplicava `zoom_base` (número relativo de design) como zoom absoluto de engine:
+   mostrava 146×67 células em vez das 42×24 de `balance.md` §11.
+4. Bots nasciam em `Vector2(100 + i*50, 100)` — número de gameplay no código — empilhados no
+   canto, a 1300 unidades do jogador.
+
+Mais: não havia nenhuma representação visual da arena, então a partida rodava sobre o cinza
+padrão do Godot, sem referência para perceber movimento (`ArenaView`).

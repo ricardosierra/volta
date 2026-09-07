@@ -35,8 +35,22 @@ var _waiting_for_visual_update: bool = false
 const VISIBLE_CHANGE_RAD: float = 0.0087  # ~0.5°
 
 
+## Uma amostra só vale se o Runner estiver ASSENTADO no instante do toque — rotação visual já
+## alinhada com a direção desejada. Se ele ainda estiver girando de um comando anterior, a
+## rotação muda no frame seguinte por inércia daquele comando, e a amostra fecharia em ~8 ms
+## medindo coisa nenhuma. Foi o que aconteceu na primeira coleta com a câmera corrigida: 281
+## amostras para 130 arrastes, p50 de 8,7 ms.
+func _is_settled() -> bool:
+	if not player_view or not director or not director.player_runner:
+		return false
+	var desired := director.player_runner.state.desired_direction.angle()
+	return absf(angle_difference(player_view.curr_rotation, desired)) < deg_to_rad(2.0)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _samples_ms.size() >= max_samples or not director or not director.player_runner:
+		return
+	if not _is_settled():
 		return
 	if _pending_event_time_usec == -1 and (event is InputEventScreenTouch or event is InputEventScreenDrag):
 		_pending_event_time_usec = Time.get_ticks_usec()

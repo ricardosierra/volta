@@ -20,7 +20,7 @@ de descoberta.
 ## Phases
 
 - [x] **Phase 1: Repository Foundation** — projeto Godot, config em dados, save, log, CI e verificadores (completed 2026-08-25)
-- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; **não fecha** — MOV-05 reprovado em aparelho, p95 108-126 ms contra meta de 50 ms; MOV-06 com zoom ainda estático)
+- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; MOV-05 atendido em aparelho, p95 17,3-17,9 ms; **não fecha** — MOV-06 com zoom ainda estático, FPS Mid/Low e teste de sensação pendentes)
 - [ ] **Phase 3: Territory Engine** — grid, Arc rasterizado, flood fill, Seal, render incremental (auditado 2026-08-31: NÃO LIGADA — SealSolver/SealApplier sem chamador)
 - [ ] **Phase 4: Combat & Elimination** — Break, Backwash, Squeeze, respawn, aviso de ameaça (auditado 2026-08-31: parcial — auditar)
 - [ ] **Phase 5: Bot AI** — IA por utilidade, 4 arquétipos, 3 dificuldades, stress test (auditado 2026-08-31: parcial — auditar)
@@ -98,7 +98,7 @@ Plans:
   2. O Runner tem posição e direção contínuas com taxa máxima de giro vinda de `RunnerBalance`; inverter 180° leva exatamente `180/turn_rate` segundos
   3. Os três esquemas de input (swipe com zona morta em mm físicos, joystick flutuante, relativo) produzem apenas um vetor de direção — nenhum `InputEvent` chega ao Runner — e podem ser trocados em runtime com test drive ao vivo
   4. O buffer de input executa dois comandos recebidos no mesmo tick na ordem correta e descarta comando velho por idade
-  5. `latency_test` mede p95 < 50 ms nos três esquemas, em dispositivo real, e o número está em `docs/performance/device-results.md` — ❌ **REPROVADO 2026-09-05**: swipe 108,0 ms · joystick 109,0 ms · relativo 126,4 ms (Galaxy S23)
+  5. `latency_test` mede p95 < 50 ms nos três esquemas, em dispositivo real, e o número está em `docs/performance/device-results.md` — ✅ **ATENDIDO 2026-09-06**: swipe 17,7 ms · joystick 17,9 ms · relativo 17,3 ms (Galaxy S23)
   6. A FSM do jogo cobre Boot→Menu→Loading→Countdown→Playing→Paused→Results com transições declaradas; `Paused` congela a simulação inteira (posição, contadores e timers não avançam)
 **Plans**: 7 plans
 
@@ -545,7 +545,7 @@ Plans:
 **Goal**: Construir Daily Loops, Weekly Loops e sistema dinâmico de missões que prendam o engajamento saudável (D1 a D30).
 **Depends on**: Phase 30
 **Requirements**: QLT-06
-**Canonical refs**: `.gsd/phases/31-quests-and-rewards/`, `docs/google-play/quests.md`
+**Canonical refs**: `.gsd/phases/31-quests-and-rewards/`, `docs/google-play/quests.md`, `docs/design/gamification_imported_banlek.md`
 **Success Criteria** (what must be TRUE):
   1. Daily e Weekly Quests funcionais incentivando retornos curtos e regulares.
   2. Sistema de Gaming Streaks com punições justas (ex: Freeze/Grace Period).
