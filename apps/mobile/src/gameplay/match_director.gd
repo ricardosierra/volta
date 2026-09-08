@@ -12,12 +12,24 @@ var arena: Arena
 var input_router: InputRouter
 
 var _runner_balance: RunnerBalance = RunnerBalance.new()
+var _territory_balance: TerritoryBalance = TerritoryBalance.new()
+
+## Grade de territorio da partida. Simulacao pura: a apresentacao le, nunca escreve.
+var grid: TerritoryGrid
+var seal_applier: SealApplier
+## runner_id -> ArcTracker. Um Arc por Runner, vivo enquanto ele estiver fora do Claim.
+var _trackers: Dictionary = {}
+## runner_id -> ultima celula ocupada, para marcar o Arc so quando ele muda de celula.
+var _last_cells: Dictionary = {}
 
 ## Emitido quando um novo Runner passa a existir na partida. gameplay/ não conhece a
 ## camada de apresentação (CLAUDE.md §5, docs/architecture/overview.md §1) — quem cria a
 ## RunnerView é RunnerViewSpawner, ouvindo este sinal (ver runner_view_spawner.gd).
 signal runner_spawned(runner: Runner)
 signal match_ended(result: MatchResult)
+## Emitido quando um Seal fecha e a grade muda. A camada de apresentacao redesenha ouvindo
+## isto; a simulacao segue sem conhecer quem desenha (CLAUDE.md regra 5).
+signal territory_changed(runner_id: int, captured: int)
 signal final_push_started
 
 var time_limit_sec: float = 180.0
@@ -41,8 +53,16 @@ func _ready() -> void:
 ## setup_match(). Sem chamar, os defaults abaixo mantêm o comportamento anterior a este
 ## plano (compatibilidade com testes que só chamam setup_match() direto).
 func configure(config: ConfigService, arena_definition: ArenaDefinition, router: InputRouter) -> void:
+	# So substitui o default quando o ConfigService devolve algo: um servico nao carregado
+	# devolve null, e sobrescrever com null apagaria os defaults tipados (que SAO os valores
+	# de balance.md) e quebraria a partida com "Invalid access on a base object of type Nil".
 	if config:
-		_runner_balance = config.runner()
+		var runner_balance := config.runner()
+		if runner_balance:
+			_runner_balance = runner_balance
+		var territory_balance := config.territory()
+		if territory_balance:
+			_territory_balance = territory_balance
 	if arena_definition:
 		arena = Arena.new(arena_definition)
 	input_router = router
@@ -67,7 +87,79 @@ func step(delta: float) -> void:
 		if arena:
 			arena.resolve_boundaries(r.state)
 
+	_advance_territory()
+
 	clock.advance()
+
+
+## Cria a grade da partida a partir da Arena e prepara o aplicador de Seal. A grade e a
+## fonte de verdade do territorio; a apresentacao so le.
+func _setup_grid() -> void:
+	if not arena or not arena.definition:
+		return
+	grid = TerritoryGrid.new()
+	grid.setup(arena.definition.width_cells, arena.definition.height_cells, [])
+	grid.configure_grid_space(arena.definition.cell_size)
+	seal_applier = SealApplier.new()
+	_trackers.clear()
+
+
+## Semeia o Claim inicial do Runner (balance.md secao 3: spawn_claim de 5x5 celulas) e cria o
+## ArcTracker dele. Sem isto o Runner nasce sem territorio e nunca sai do Claim, entao nunca
+## desenha Arc e nunca captura nada.
+func _seed_runner_territory(r: Runner) -> void:
+	if not grid:
+		return
+	var cell := grid.cell_at(r.state.position)
+	grid.seed_claim(r.state.id, cell.x, cell.y, _territory_balance.spawn_claim_cells)
+	_trackers[r.state.id] = ArcTracker.new(r.state.id, grid)
+	r.state.fsm_state = RunnerState.State.SAFE
+
+
+## Passo 3 do step(): marca o Arc de cada Runner que esta fora do proprio Claim, e passo 5:
+## resolve o Seal de quem voltou para dentro com Arc aberto. Os dois no mesmo tick, como
+## exige o criterio 7 da Fase 3 (o Seal resolve no mesmo tick, sem bloquear input).
+func _advance_territory() -> void:
+	if not grid:
+		return
+	for r in runners:
+		if r.state.fsm_state == RunnerState.State.ELIMINATED:
+			continue
+		var tracker: ArcTracker = _trackers.get(r.state.id)
+		if tracker == null:
+			continue
+
+		var cell := grid.cell_at(r.state.position)
+		if not grid.is_valid(cell.x, cell.y):
+			continue
+
+		var inside_own_claim := grid.owner_of(cell.x, cell.y) == r.state.id
+		var last: Vector2i = _last_cells.get(r.state.id, cell)
+
+		if inside_own_claim:
+			if tracker.length() > 0:
+				_resolve_seal(r, tracker)
+			else:
+				r.state.fsm_state = RunnerState.State.SAFE
+		else:
+			r.state.fsm_state = RunnerState.State.DRAWING_TRAIL
+			if last != cell:
+				tracker.mark(last, cell)
+
+		_last_cells[r.state.id] = cell
+
+
+## Resolve e aplica o Seal. SealSolver e funcao pura; quem escreve na grade e o SealApplier.
+func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
+	r.state.fsm_state = RunnerState.State.SEALING
+	var result := SealSolver.solve(r.state.id, grid, tracker)
+	var captured := result.captured_cells.size()
+	if captured > 0:
+		seal_applier.apply(result, grid, tracker)
+		territory_changed.emit(r.state.id, captured)
+	else:
+		tracker.clear()
+	r.state.fsm_state = RunnerState.State.SAFE
 
 
 ## Posição de nascimento do runner `index`, vinda dos spawn_points da ArenaDefinition —
@@ -101,9 +193,12 @@ func setup_match(mode_config: Resource) -> void:
 	var bot_count: int = mode_config.get_meta("bot_count", 0)
 	var total_runners := bot_count + 1
 
+	_setup_grid()
+
 	var spawn_pos: Vector2 = _spawn_position(0, total_runners) if arena else Vector2(540, 960)
 	player_runner = Runner.new(0, spawn_pos, Vector2.UP, _runner_balance)
 	runners.append(player_runner)
+	_seed_runner_territory(player_runner)
 	runner_spawned.emit(player_runner)
 
 	for i in range(bot_count):
@@ -115,6 +210,7 @@ func setup_match(mode_config: Resource) -> void:
 		var brain := BotBrain.new(profile)
 		ai_scheduler.register_bot(r, brain)
 
+		_seed_runner_territory(r)
 		runner_spawned.emit(r)
 
 	# A match is created from the menu, so advance the gameplay FSM through its

@@ -4,6 +4,10 @@ extends RefCounted
 enum State {
 	SPAWN,
 	SAFE,
+	## Fora do proprio Claim, desenhando o Arc. R4.1: e' aqui que o Runner fica vulneravel.
+	DRAWING_TRAIL,
+	## Voltou ao proprio Claim com um Arc aberto: o Seal resolve neste mesmo tick.
+	SEALING,
 	ELIMINATED
 }
 

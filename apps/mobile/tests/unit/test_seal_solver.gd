@@ -64,3 +64,47 @@ func test_seal_with_empty_arc_returns_empty_result() -> void:
 
 	assert_true(result.captured_cells.is_empty())
 	assert_eq(result.bounding_box, Rect2i())
+
+
+## Casos topológicos adversos exigidos pelo criterio 2 da Fase 3 no ROADMAP. Escritos no
+## Plano 03-02; os quatro testes acima sao de caracterizacao da Fase 26.1 e cobrem o caminho
+## feliz.
+
+func test_claim_maior_que_a_bbox_do_arc_nao_captura_fora_do_arco() -> void:
+	# O caso que o ROADMAP chama de "Claim concavo maior que a bbox do Arc". O flood fill
+	# exterior parte da borda da bounding box do Arc; se o Claim do proprio runner se estende
+	# alem dessa caixa, a borda da caixa pode cair DENTRO da regiao fechada e o fill comeca do
+	# lado errado.
+	for x in range(0, 10):
+		for y in range(7, 10):
+			grid.set_owner(x, y, 1)   # faixa larga de claim, bem fora da bbox do arco
+
+	var tracker := _ring_tracker(1)
+	var result := SealSolver.solve(1, grid, tracker)
+
+	for idx in result.captured_cells:
+		var y: int = idx / grid.width
+		assert_lt(y, 7, "capturou celula da faixa de claim distante, fora do arco fechado")
+
+
+func test_arco_encostado_na_borda_da_arena_nao_vaza() -> void:
+	# "Contra a borda": o arco toca x=0, entao a bbox nao tem anel externo daquele lado e o
+	# flood fill nao tem por onde entrar. Se vazar, captura o mapa inteiro.
+	var tracker := ArcTracker.new(1, grid)
+	tracker.mark(Vector2i(0, 2), Vector2i(3, 2))
+	tracker.mark(Vector2i(3, 2), Vector2i(3, 5))
+	tracker.mark(Vector2i(3, 5), Vector2i(0, 5))
+	var result := SealSolver.solve(1, grid, tracker)
+
+	assert_lt(result.captured_cells.size(), grid.cell_count / 2,
+		"vazou: capturou metade ou mais do mapa a partir de um arco pequeno na borda")
+	assert_gt(result.captured_cells.size(), 0, "nao capturou nada num arco fechado contra a borda")
+
+
+func test_solver_nao_escreve_na_grade() -> void:
+	# SealSolver e funcao pura (ADR-0002 / criterio 3 do ROADMAP): resolve e devolve, nunca
+	# muta. Quem escreve e o SealApplier.
+	var antes := grid._owner.duplicate()
+	var tracker := _ring_tracker(1)
+	SealSolver.solve(1, grid, tracker)
+	assert_eq(grid._owner, antes, "SealSolver mutou a grade — deveria ser funcao pura")
