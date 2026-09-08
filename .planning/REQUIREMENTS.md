@@ -18,7 +18,7 @@ Requisitos derivados de `docs/` e de `.gsd/phases/*/REQUIREMENTS.md`. IDs usados
 - [x] MOV-03 — Três esquemas de controle (swipe, joystick, relativo)
 - [x] MOV-04 — Buffer de input: nenhum toque descartado
 - [x] MOV-05 — Latência toque → direção < 50 ms — medido em Galaxy S23 (2026-09-06): p95 17,3-17,9 ms nos três esquemas, ~1 frame de render; ver `docs/performance/device-results.md`
-- [ ] MOV-06 — Câmera com follow, lookahead e zoom dinâmico — follow e lookahead prontos e testados (`test_game_camera.gd`), enquadramento derivado da área útil medida em execução; o **zoom dinâmico depende da Fase 3**: `balance.md` §11 define `zoom_range` como "0,75–1,35, interpolado pelo % de Claim", e % de Claim é dado de território, que não existe antes do Territory Engine
+- [x] MOV-06 — Câmera com follow, lookahead e zoom dinâmico — zoom interpola CameraBalance.zoom_min/zoom_max pela % de Claim real (TerritoryGrid.claim_percent), testado em test_game_camera.gd (Plano 02-08)
 - [x] MOV-07 — FSM do jogo e FSM do Runner com transições declaradas
 
 ## Território (TER)

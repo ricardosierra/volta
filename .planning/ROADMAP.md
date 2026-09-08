@@ -20,7 +20,7 @@ de descoberta.
 ## Phases
 
 - [x] **Phase 1: Repository Foundation** — projeto Godot, config em dados, save, log, CI e verificadores (completed 2026-08-25)
-- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; MOV-05 atendido em aparelho, p95 17,3-17,9 ms; **não fecha** — MOV-06 com zoom ainda estático, FPS Mid/Low e teste de sensação pendentes)
+- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; MOV-05 atendido em aparelho, p95 17,3-17,9 ms; MOV-06 fechado no Plano 02-08 (zoom dinâmico por % de Claim); **não fecha** — FPS Mid/Low e teste de sensação de 3 pessoas pendentes de aparelho/gente)
 - [ ] **Phase 3: Territory Engine** — grid, Arc rasterizado, flood fill, Seal, render incremental (auditado 2026-08-31: NÃO LIGADA — SealSolver/SealApplier sem chamador)
 - [ ] **Phase 4: Combat & Elimination** — Break, Backwash, Squeeze, respawn, aviso de ameaça (auditado 2026-08-31: parcial — auditar)
 - [ ] **Phase 5: Bot AI** — IA por utilidade, 4 arquétipos, 3 dificuldades, stress test (auditado 2026-08-31: parcial — auditar)
@@ -110,7 +110,7 @@ Plans:
 - [x] 02-05-match-director-composition-root-PLAN.md — Runner do jogador real movido por InputRouter; root.gd como composition root completo (config, input, câmera, CanvasLayer)
 - [x] 02-06-match-screen-desimulation-PLAN.md — MatchScreen para de simular (fim do loop de brinquedo, 588->198 linhas); PauseScreen/ResultsScreen ganham UI real; SettingsControls empilhável ligada ao InputRouter real
 - [x] 02-07-phase-closeout-PLAN.md — latency_test.gd real (fim do print fabricado); medição feita em Galaxy S23; MOV-05 reprovado (p95 108-126 ms) e registrado, não fabricado
-- [ ] 02-08-camera-claim-zoom-PLAN.md — gap closure (02-VERIFICATION.md): GameCamera interpola zoom_min/zoom_max por % de Claim real (MOV-06); MatchScreen.play_area_rect() vira fonte única entre a moldura de HUD e o enquadramento da GameCamera
+- [x] 02-08-camera-claim-zoom-PLAN.md — gap closure (02-VERIFICATION.md): GameCamera interpola zoom_min/zoom_max por % de Claim real (MOV-06); MatchScreen.play_area_rect() vira fonte única entre a moldura de HUD e o enquadramento da GameCamera
 
 ### Phase 3: Territory Engine
 **Goal**: Sair do Claim desenha um Arc e voltar captura exatamente a região cercada — correto em todos os casos topológicos, dentro do orçamento de CPU e com render de custo constante
