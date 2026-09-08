@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v0.1
 milestone_name: milestone
-current_phase: 2
-current_phase_name: Core Movement
+current_phase: 3
+current_phase_name: Territory Engine
 current_plan: 0
 status: in_progress
-stopped_at: "Fase 2 re-executada e verificada no aparelho em 2026-09-06: 7/7 planos, 128 testes, 5 gates de CI limpos. MOV-05 ATENDIDO (p95 17,3-17,9 ms). Quatro bugs achados so no aparelho e corrigidos: toque engolido pela UI, painel opaco cobrindo o jogo, zoom 3,5x errado, spawn de bots hardcoded; mais a ArenaView que nao existia. Fase ainda nao fecha: MOV-06 (zoom dinamico), FPS Mid/Low e teste de sensacao."
-last_updated: "2026-09-06T05:00:00Z"
-last_activity: 2026-09-06
+stopped_at: "Fase 3 plano 01 (grid+arc) concluido: TERR-001..004 commitados, 170 testes verdes, 5 gates limpos. O executor foi encerrado pela API no meio da task 4 (limite mensal de gasto da conta, HTTP 429) — os 4 commits ja estavam feitos, so o SUMMARY foi escrito pelo orquestrador. SealSolver/SealApplier seguem SEM chamador: e o plano 02 que liga."
+last_updated: "2026-09-07T00:00:00Z"
+last_activity: 2026-09-07
 progress:
   total_phases: 38
   completed_phases: 3
