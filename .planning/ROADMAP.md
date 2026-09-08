@@ -20,7 +20,7 @@ de descoberta.
 ## Phases
 
 - [x] **Phase 1: Repository Foundation** — projeto Godot, config em dados, save, log, CI e verificadores (completed 2026-08-25)
-- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; MOV-05 atendido em aparelho, p95 17,3-17,9 ms; MOV-06 fechado no Plano 02-08 (zoom dinâmico por % de Claim); **não fecha** — FPS Mid/Low e teste de sensação de 3 pessoas pendentes de aparelho/gente)
+- [ ] **Phase 2: Core Movement** — tick fixo, Runner, três esquemas de input, câmera, FSM do jogo (re-executada 2026-09-05: 7/7 planos, composition root real, 127 testes verdes; MOV-05 atendido em aparelho, p95 17,3-17,9 ms; MOV-06 fechado no Plano 02-08 (zoom dinâmico por % de Claim); **código completo, verificado 2026-09-08** — 02-VERIFICATION.md em `human_needed`, 191/191 testes, 3 portões verdes; a caixa segue aberta só porque FPS em tier Mid/Low, teste de sensação com 3 pessoas e latência com dedo humano exigem aparelho e gente — validação adiada pelo humano em 2026-09-08 para o lote da Fase 20)
 - [ ] **Phase 3: Territory Engine** — grid, Arc rasterizado, flood fill, Seal, render incremental (auditado 2026-08-31: NÃO LIGADA — SealSolver/SealApplier sem chamador)
 - [ ] **Phase 4: Combat & Elimination** — Break, Backwash, Squeeze, respawn, aviso de ameaça (auditado 2026-08-31: parcial — auditar)
 - [ ] **Phase 5: Bot AI** — IA por utilidade, 4 arquétipos, 3 dificuldades, stress test (auditado 2026-08-31: parcial — auditar)
