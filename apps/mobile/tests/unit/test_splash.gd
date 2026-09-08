@@ -15,7 +15,13 @@ extends GutTest
 const ICONE := "res://android_splash/splash_icon.webp"
 const MARCA := "res://android_splash/splash_branding_image.webp"
 const FUNDO := "res://android_splash/icon_background.png"
-const PRESET := "res://tools/ci/export_presets.template.cfg"
+## O template canonico mora na RAIZ do repositorio, nao dentro do projeto
+## Godot: `tools/ci/make_export_presets.sh` le esse e e ele que o
+## `build_android.sh` chama antes de todo export. Existe uma copia velha em
+## `apps/mobile/tools/ci/` que ninguem le e que ja esta desatualizada na versao
+## e na arquitetura; apontar para ela faria este teste passar enquanto o APK
+## saia sem a correcao, que e o pior tipo de teste verde.
+const PRESET_RELATIVO := "tools/ci/export_presets.template.cfg"
 
 ## O Android mostra so os 2/3 centrais do icone, mascarados num circulo.
 const FRACAO_VISIVEL := 2.0 / 3.0
@@ -33,10 +39,18 @@ func _imagem(caminho: String) -> Image:
 	return img
 
 
+## Sobe do projeto Godot (apps/mobile) para a raiz do repositorio. `res://` nao
+## atravessa para fora do projeto, entao a conta e feita no caminho do sistema.
+static func _caminho_do_preset() -> String:
+	var raiz: String = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
+	return raiz.path_join(PRESET_RELATIVO)
+
+
 func _preset() -> String:
-	if not FileAccess.file_exists(PRESET):
+	var caminho: String = _caminho_do_preset()
+	if not FileAccess.file_exists(caminho):
 		return ""
-	return FileAccess.get_file_as_string(PRESET)
+	return FileAccess.get_file_as_string(caminho)
 
 
 # ------------------------------------------------------- boot splash da engine
@@ -72,7 +86,7 @@ func test_o_preset_troca_os_tres_recursos_do_modelo() -> void:
 	# keystore e por isso nao e versionado, entao ele nao existe num clone
 	# limpo nem na CI. O template e a fonte de verdade.
 	var texto: String = _preset()
-	assert_ne(texto, "", "o template do preset existe")
+	assert_ne(texto, "", "o template canonico existe em %s" % _caminho_do_preset())
 	assert_true(texto.contains("launcher_icons/adaptive_background_432x432="),
 		"o preset aponta o fundo do icone, senao a abertura fica azul do Godot")
 	assert_true(texto.contains("splash_screen/icon="), "o preset aponta o icone da abertura")
