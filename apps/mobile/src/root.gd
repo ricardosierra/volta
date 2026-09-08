@@ -55,6 +55,14 @@ func _start_match() -> void:
 	config.set_meta("bot_count", 3)
 	_match_director.setup_match(config)
 
+	_wire_match_presentation(match_screen)
+
+
+## Liga a apresentação (TerritoryView, GameCamera, MatchScreen) à partida real criada por
+## setup_match() -- só pode rodar depois que a grade e os Runners existem. Extraído de
+## _start_match() por tamanho de função (Regra 9 do CLAUDE.md, Plano 02-08); mesma ordem e
+## mesmos valores, nenhum comportamento mudou.
+func _wire_match_presentation(match_screen: MatchScreen) -> void:
 	# A grade so existe depois de setup_match(); e' o composition root que liga os dois
 	# lados, a simulacao nao conhece quem desenha.
 	_territory_view.setup(_match_director.grid, _match_director.arena.limits)
