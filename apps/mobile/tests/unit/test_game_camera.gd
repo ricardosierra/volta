@@ -114,3 +114,56 @@ func test_process_without_target_or_arena_does_not_crash() -> void:
 	add_child_autofree(camera)
 	camera._process(0.016) # nem target_visual nem arena setados
 	assert_null(camera.target_visual)
+
+
+func test_zoom_falls_back_to_zoom_base_without_a_claim_source() -> void:
+	# Comportamento de antes do Plano 02-08 (menu, teste, antes de setup_match())
+	# preservado: sem set_claim_source(), o multiplicador nunca sai de zoom_base.
+	var camera := GameCamera.new()
+	add_child_autofree(camera)
+	var balance := CameraBalance.new()
+	var arena := _small_arena()
+	camera.setup(balance, arena)
+
+	var target := InterpolatedVisual.new()
+	add_child_autofree(target)
+	camera.target_visual = target
+
+	for i in range(120):
+		camera._process(1.0 / 60.0)
+
+	assert_almost_eq(camera.zoom.x, camera._fit * balance.zoom_base, 0.01)
+
+
+func test_zoom_interpolates_from_zoom_max_at_zero_claim_to_zoom_min_at_full_claim() -> void:
+	# balance.md §11: Claim 0% -> zoom_max (mais fechada); Claim 100% -> zoom_min (mais
+	# aberta). Grade REAL (TerritoryGrid), nunca um double — claim_percent() é o contrato
+	# de produção (territory_grid.gd).
+	var camera := GameCamera.new()
+	add_child_autofree(camera)
+	var balance := CameraBalance.new()
+	var arena := _small_arena()
+	camera.setup(balance, arena)
+
+	var target := InterpolatedVisual.new()
+	add_child_autofree(target)
+	camera.target_visual = target
+
+	var grid := TerritoryGrid.new()
+	grid.setup(2, 2) # 4 células jogáveis, nenhuma bloqueada
+	camera.set_claim_source(grid, 0)
+
+	# Claim 0%: nenhuma célula é do runner 0 — converge para zoom_max.
+	for i in range(240):
+		camera._process(1.0 / 60.0)
+	assert_almost_eq(camera.zoom.x, camera._fit * balance.zoom_max, 0.01,
+		"Claim 0% deveria convergir para zoom_max (câmera mais fechada)")
+
+	# Claim 100%: as 4 células passam a ser do runner 0 — converge para zoom_min.
+	for y in range(2):
+		for x in range(2):
+			grid.set_owner(x, y, 0)
+	for i in range(240):
+		camera._process(1.0 / 60.0)
+	assert_almost_eq(camera.zoom.x, camera._fit * balance.zoom_min, 0.01,
+		"Claim 100% deveria convergir para zoom_min (câmera mais aberta)")

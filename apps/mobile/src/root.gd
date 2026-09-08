@@ -6,6 +6,7 @@ var _runner_view_spawner: RunnerViewSpawner
 var _input_router: InputRouter
 var _game_camera: GameCamera
 var _arena_view: ArenaView
+var _territory_view: TerritoryView
 var _config: ConfigService
 
 func _ready() -> void:
@@ -53,7 +54,18 @@ func _start_match() -> void:
 	var config := Resource.new()
 	config.set_meta("bot_count", 3)
 	_match_director.setup_match(config)
+
+	# A grade so existe depois de setup_match(); e' o composition root que liga os dois
+	# lados, a simulacao nao conhece quem desenha.
+	_territory_view.setup(_match_director.grid, _match_director.arena.limits)
+	_match_director.territory_changed.connect(func(_id: int, _n: int) -> void:
+		_territory_view.refresh())
 	match_screen.set_bot_count(3)
+
+	# Zoom dinamico (MOV-06, balance.md §11): a GameCamera le a % de Claim do jogador na
+	# grade real, nunca um numero fixo. gameplay/ nao conhece a camera (Regra 5) -- e' o
+	# composition root que liga os dois, do mesmo jeito que a TerritoryView acima.
+	_game_camera.set_claim_source(_match_director.grid, _match_director.player_runner.state.id)
 
 	for view in _runner_view_spawner.get_children():
 		if view.runner == _match_director.player_runner:
@@ -76,6 +88,10 @@ func _build_presentation() -> void:
 	_arena_view = ArenaView.new()
 	add_child(_arena_view)
 	_arena_view.setup(_match_director.arena)
+
+	# Entre o chao e os Runners: o territorio capturado, em 1 draw call.
+	_territory_view = TerritoryView.new()
+	add_child(_territory_view)
 
 	_runner_view_spawner = RunnerViewSpawner.new()
 	add_child(_runner_view_spawner)
@@ -112,6 +128,10 @@ func _return_to_menu() -> void:
 	if is_instance_valid(_arena_view):
 		_arena_view.queue_free()
 		_arena_view = null
+
+	if is_instance_valid(_territory_view):
+		_territory_view.queue_free()
+		_territory_view = null
 
 	if screen_stack and screen_stack.can_pop():
 		screen_stack.pop()
