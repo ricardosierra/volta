@@ -100,7 +100,7 @@ Plans:
   4. O buffer de input executa dois comandos recebidos no mesmo tick na ordem correta e descarta comando velho por idade
   5. `latency_test` mede p95 < 50 ms nos três esquemas, em dispositivo real, e o número está em `docs/performance/device-results.md` — ✅ **ATENDIDO 2026-09-06**: swipe 17,7 ms · joystick 17,9 ms · relativo 17,3 ms (Galaxy S23)
   6. A FSM do jogo cobre Boot→Menu→Loading→Countdown→Playing→Paused→Results com transições declaradas; `Paused` congela a simulação inteira (posição, contadores e timers não avançam)
-**Plans**: 7 plans
+**Plans**: 8 plans (02-08 fecha o gap MOV-06 encontrado em 02-VERIFICATION.md)
 
 Plans:
 - [x] 02-01-runner-stat-block-config-PLAN.md — StatBlock/Runner lêem RunnerBalance (fim do literal 300.0/180.0); Bootstrap registra o serviço "config"
@@ -110,6 +110,7 @@ Plans:
 - [x] 02-05-match-director-composition-root-PLAN.md — Runner do jogador real movido por InputRouter; root.gd como composition root completo (config, input, câmera, CanvasLayer)
 - [x] 02-06-match-screen-desimulation-PLAN.md — MatchScreen para de simular (fim do loop de brinquedo, 588->198 linhas); PauseScreen/ResultsScreen ganham UI real; SettingsControls empilhável ligada ao InputRouter real
 - [x] 02-07-phase-closeout-PLAN.md — latency_test.gd real (fim do print fabricado); medição feita em Galaxy S23; MOV-05 reprovado (p95 108-126 ms) e registrado, não fabricado
+- [ ] 02-08-camera-claim-zoom-PLAN.md — gap closure (02-VERIFICATION.md): GameCamera interpola zoom_min/zoom_max por % de Claim real (MOV-06); MatchScreen.play_area_rect() vira fonte única entre a moldura de HUD e o enquadramento da GameCamera
 
 ### Phase 3: Territory Engine
 **Goal**: Sair do Claim desenha um Arc e voltar captura exatamente a região cercada — correto em todos os casos topológicos, dentro do orçamento de CPU e com render de custo constante
