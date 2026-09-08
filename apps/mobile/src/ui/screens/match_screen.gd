@@ -5,10 +5,21 @@ signal restart_requested
 signal match_finished(won: bool)
 
 const FIELD_MARGIN: float = 72.0
-const FIELD_TOP: float = 260.0
-const FIELD_BOTTOM: float = 1470.0
 const PANEL_MARGIN: float = 48.0
 const MIN_TOUCH_TARGET_HEIGHT: float = 136.0
+
+## Altura do conteúdo do cabeçalho (top_bar + status_label) a partir do header_top
+## dinâmico — mesmo número usado em match_hud_builder.gd::_build_status_row
+## (header_top + 176). Uma constante só, para as duas partes nunca desalinharem quando a
+## safe area do topo mudar.
+const HEADER_CONTENT_HEIGHT: float = 176.0
+const HEADER_FIELD_GAP: float = 84.0
+
+## Altura da barra de ações, ver match_hud_builder.gd::_build_actions (offset_top=-236,
+## offset_bottom=-92 => 144 de altura).
+const ACTIONS_HEIGHT: float = 144.0
+## Faixa reservada abaixo do campo para o hint_label (ver _layout_hud: field.end.y+58 a +118).
+const HINT_BAND_HEIGHT: float = 118.0
 
 var _match_director: MatchDirector
 var _input_router: InputRouter
@@ -70,7 +81,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	MatchFieldRenderer.draw(self, {
 		"size": size,
-		"field": _field_rect(),
+		"field": play_area_rect(),
 	})
 
 
@@ -99,13 +110,13 @@ func _layout_hud() -> void:
 	_status_label.offset_top = header_top + 130.0
 	_status_label.offset_bottom = header_top + 176.0
 
-	var field := _field_rect()
+	var field := play_area_rect()
 	_hint_label.offset_top = field.end.y + 58.0
 	_hint_label.offset_bottom = field.end.y + 118.0
 
-	var bottom_offset := maxf(92.0, _safe_bottom_inset() + 48.0)
+	var bottom_offset := _actions_bottom_offset()
 	_actions.offset_bottom = -bottom_offset
-	_actions.offset_top = -bottom_offset - 144.0
+	_actions.offset_top = -bottom_offset - ACTIONS_HEIGHT
 
 
 ## Safe area do topo (notch/status bar), em pixels. Mesmo padrão de
@@ -166,20 +177,27 @@ func _on_settings_pressed() -> void:
 	(get_parent() as ScreenStack).push(settings)
 
 
-## Área útil de jogo em pixels de tela, medida da HUD real desta tela. A GameCamera enquadra
-## a partir daqui em vez de usar a viewport inteira — se a HUD mudar, o enquadramento muda
-## junto (regra de enquadramento do Jogos/CLAUDE.md).
+## Área útil de jogo em pixels de tela, medida da HUD REAL desta tela em tempo de execução
+## — nunca de um número de pixels escrito à mão (regra de enquadramento de Jogos/CLAUDE.md).
+## Fonte ÚNICA deste retângulo: GameCamera.frame_to() (root.gd::_frame_camera_to) e a
+## moldura desenhada em _draw() abaixo chamam este mesmo método — nunca duas contas
+## separadas que podem desalinhar (era exatamente esse o bug registrado em STATE.md).
 func play_area_rect() -> Rect2:
-	return _field_rect()
-
-
-func _field_rect() -> Rect2:
-	var top := minf(FIELD_TOP, size.y * 0.22)
-	var bottom := minf(FIELD_BOTTOM, size.y - 350.0)
+	var header_bottom := _hud_header_top() + HEADER_CONTENT_HEIGHT + HEADER_FIELD_GAP
+	var footer_top := size.y - _actions_bottom_offset() - ACTIONS_HEIGHT
+	var top := clampf(header_bottom, 0.0, size.y * 0.35)
+	var bottom := clampf(footer_top - HINT_BAND_HEIGHT, top + 200.0, size.y)
 	return Rect2(
 		Vector2(FIELD_MARGIN, top),
-		Vector2(maxf(420.0, size.x - FIELD_MARGIN * 2.0), maxf(480.0, bottom - top))
+		Vector2(maxf(200.0, size.x - FIELD_MARGIN * 2.0), maxf(200.0, bottom - top))
 	)
+
+
+## Offset do rodapé compartilhado entre play_area_rect() (topo da faixa de ações) e
+## _layout_hud() (posição real do botão) — uma fórmula só, nunca duplicada. A duplicação
+## era exatamente o que deixava a moldura fora de sincronia com a HUD real.
+func _actions_bottom_offset() -> float:
+	return maxf(92.0, _safe_bottom_inset() + 48.0)
 
 
 func _update_all_labels() -> void:

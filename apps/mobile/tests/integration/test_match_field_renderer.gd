@@ -37,3 +37,33 @@ func test_draw_with_zero_size_returns_early() -> void:
 	await get_tree().process_frame
 
 	assert_true(true, "size zero não tenta ler as outras chaves do state (early return)")
+
+
+func test_draw_with_field_near_top_of_screen_does_not_error() -> void:
+	var canvas := _FakeFieldCanvas.new()
+	canvas.size = Vector2(1080, 1920)
+	canvas.state = {
+		"size": canvas.size,
+		"field": Rect2(72.0, 40.0, 936.0, 1600.0),
+	}
+
+	add_child_autofree(canvas)
+	canvas.queue_redraw()
+	await get_tree().process_frame
+
+	assert_true(true, "campo colado no topo (safe area grande) não quebra o desenho das faixas")
+
+
+func test_draw_with_field_near_bottom_of_screen_does_not_error() -> void:
+	var canvas := _FakeFieldCanvas.new()
+	canvas.size = Vector2(1080, 1920)
+	canvas.state = {
+		"size": canvas.size,
+		"field": Rect2(72.0, 260.0, 936.0, 1600.0),
+	}
+
+	add_child_autofree(canvas)
+	canvas.queue_redraw()
+	await get_tree().process_frame
+
+	assert_true(true, "campo estendido até perto do rodapé não quebra o desenho das faixas")

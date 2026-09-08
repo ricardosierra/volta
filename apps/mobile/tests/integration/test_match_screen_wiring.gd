@@ -33,3 +33,39 @@ func test_opponents_label_reflects_real_match_director_runner_count() -> void:
 	screen._process(0.016)
 
 	assert_eq(screen._opponents_label.text, "RIVAIS 3")
+
+
+func test_play_area_rect_is_the_single_source_used_by_draw_and_root() -> void:
+	# _draw() (a moldura) e root.gd (GameCamera.frame_to) precisam chamar o MESMO método,
+	# não duas contas que podem desalinhar (era o bug registrado em STATE.md). Prova por
+	# inspeção de código, no mesmo estilo já usado por
+	# test_match_screen_has_no_leftover_toy_simulation acima.
+	var match_screen_script: GDScript = load("res://src/ui/screens/match_screen.gd")
+	var match_screen_source: String = match_screen_script.source_code
+	assert_true(match_screen_source.contains('"field": play_area_rect()'),
+		"_draw() deveria passar play_area_rect() para MatchFieldRenderer, não um retângulo separado")
+	assert_false(match_screen_source.contains("FIELD_TOP"),
+		"FIELD_TOP era o número de pixel escrito à mão que este plano removeu")
+	assert_false(match_screen_source.contains("FIELD_BOTTOM"),
+		"FIELD_BOTTOM era o número de pixel escrito à mão que este plano removeu")
+
+	var root_script: GDScript = load("res://src/root.gd")
+	var root_source: String = root_script.source_code
+	assert_true(root_source.contains("match_screen.play_area_rect()"),
+		"root.gd deveria enquadrar a GameCamera com o mesmo play_area_rect() que a moldura desenha")
+
+
+func test_play_area_rect_matches_pre_existing_pixel_layout_with_zero_safe_area() -> void:
+	# Em headless/editor a safe area é sempre Rect2 vazio (_hud_header_top()==0), então o
+	# topo da área útil deve bater com o valor fixo de antes deste plano (260.0) — a
+	# migração para medição real não é regressão no caso comum, só passa a acompanhar a
+	# safe area quando ela não é zero.
+	var screen: MatchScreen = add_child_autofree(MatchScreen.new())
+	screen.size = Vector2(1080, 1920)
+
+	var rect := screen.play_area_rect()
+
+	assert_almost_eq(rect.position.y, 260.0, 0.5)
+	assert_almost_eq(rect.position.x, MatchScreen.FIELD_MARGIN, 0.01)
+	assert_gt(rect.size.y, 200.0)
+	assert_lt(rect.end.y, screen.size.y)

@@ -29,9 +29,19 @@ static func draw(canvas: CanvasItem, state: Dictionary) -> void:
 	_draw_footer_band(canvas, state)
 
 
+## Faixa de HUD acima do campo — do topo da tela até a borda superior do campo real
+## (state["field"], o MESMO retângulo que a GameCamera usa para enquadrar o mundo em
+## root.gd::_frame_camera_to). Antes, este retângulo era fixo (y=28..218) e independente do
+## campo: numa tela com safe area no topo a faixa não acompanhava o cabeçalho real e podia
+## sobrepor o campo — o bug "moldura não coincide" registrado em STATE.md.
 static func _draw_header_band(canvas: CanvasItem, state: Dictionary) -> void:
 	var size: Vector2 = state["size"]
-	var header := Rect2(MatchScreen.PANEL_MARGIN, 28.0, size.x - MatchScreen.PANEL_MARGIN * 2.0, 190.0)
+	var field: Rect2 = state["field"]
+	var header := Rect2(
+		MatchScreen.PANEL_MARGIN, 28.0,
+		size.x - MatchScreen.PANEL_MARGIN * 2.0,
+		maxf(0.0, field.position.y - 28.0 - 20.0)
+	)
 	canvas.draw_rect(header, Color("0a1726", BAND_ALPHA))
 	canvas.draw_rect(Rect2(header.position, Vector2(6.0, header.size.y)), Color("2dd4bf"))
 	canvas.draw_line(
@@ -68,9 +78,17 @@ static func _draw_field_brackets(canvas: CanvasItem, field: Rect2) -> void:
 	canvas.draw_line(Vector2(right, bottom - length), Vector2(right, bottom), color, 5.0)
 
 
+## Faixa de HUD abaixo do campo — da borda inferior de state["field"] até perto do fim da
+## tela. Mesma razão do header acima: nunca um número independente do campo.
 static func _draw_footer_band(canvas: CanvasItem, state: Dictionary) -> void:
 	var size: Vector2 = state["size"]
-	var footer := Rect2(MatchScreen.PANEL_MARGIN, MatchScreen.FIELD_BOTTOM + 58.0, size.x - MatchScreen.PANEL_MARGIN * 2.0, 160.0)
+	var field: Rect2 = state["field"]
+	var footer_top := field.end.y + 20.0
+	var footer := Rect2(
+		MatchScreen.PANEL_MARGIN, footer_top,
+		size.x - MatchScreen.PANEL_MARGIN * 2.0,
+		maxf(0.0, size.y - footer_top - 28.0)
+	)
 	canvas.draw_rect(footer, Color("081521", BAND_ALPHA))
 	canvas.draw_line(
 		Vector2(footer.position.x + 24.0, footer.position.y),

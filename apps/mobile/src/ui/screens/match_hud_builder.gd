@@ -80,9 +80,11 @@ static func _build_hint_label(parent: Control, elements: Dictionary) -> void:
 	var hint_label := make_hud_label("DESLIZE OU USE AS SETAS PARA VIRAR", HORIZONTAL_ALIGNMENT_CENTER, 34)
 	hint_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hint_label.offset_left = MatchScreen.FIELD_MARGIN
-	hint_label.offset_top = MatchScreen.FIELD_BOTTOM + 88.0
+	# Posição real vem de MatchScreen._layout_hud() (chamado por call_deferred a partir de
+	# on_pushed(), antes do primeiro _draw()) — este é só um offset inicial neutro.
+	hint_label.offset_top = 0.0
 	hint_label.offset_right = -MatchScreen.FIELD_MARGIN
-	hint_label.offset_bottom = MatchScreen.FIELD_BOTTOM + 148.0
+	hint_label.offset_bottom = 60.0
 	parent.add_child(hint_label)
 
 	elements["hint_label"] = hint_label
