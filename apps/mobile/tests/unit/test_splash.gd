@@ -153,7 +153,7 @@ func test_o_boot_splash_nao_entra_duas_vezes_no_pacote() -> void:
 	var caminho: String = ProjectSettings.get_setting("application/boot_splash/image", "")
 	var relativo: String = caminho.trim_prefix("res://")
 	assert_ne(relativo, "", "o boot splash esta configurado")
-	# TODO preset, nao um qualquer: a exportacao forcada e da classe base do
+	# Cada preset, nao um qualquer: a exportacao forcada e da classe base do
 	# exportador, nao do backend Android, entao a duplicata acontece em
 	# qualquer plataforma. No iOS nao ha apksigner para recusar, e o sintoma
 	# seria um .ipa com entrada repetida em vez de um build quebrado.

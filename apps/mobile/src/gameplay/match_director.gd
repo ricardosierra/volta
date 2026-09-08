@@ -30,6 +30,10 @@ signal match_ended(result: MatchResult)
 ## Emitido quando um Seal fecha e a grade muda. A camada de apresentacao redesenha ouvindo
 ## isto; a simulacao segue sem conhecer quem desenha (CLAUDE.md regra 5).
 signal territory_changed(runner_id: int, captured: int)
+## Emitido quando um Runner e' eliminado (R5). A camada de apresentacao reage ouvindo isto.
+signal runner_died(victim: int, killer: int, cause: EliminationService.Cause)
+## Emitido quando um Runner sofre Backwash (R6): o Arc dele foi descartado e reiniciou.
+signal runner_backwashed(runner_id: int)
 signal final_push_started
 
 var time_limit_sec: float = 180.0
@@ -88,6 +92,7 @@ func step(delta: float) -> void:
 			arena.resolve_boundaries(r.state)
 
 	_advance_territory()
+	_resolve_combat()
 
 	clock.advance()
 
@@ -160,6 +165,54 @@ func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
 	else:
 		tracker.clear()
 	r.state.fsm_state = RunnerState.State.SAFE
+
+
+## Passos 4 e 6 do step(): detecta as colisoes de combate e aplica as mortes. A deteccao
+## acontece inteira ANTES de qualquer aplicacao porque R5.4 exige simultaneidade — resolver
+## um de cada vez faria o primeiro morrer e o segundo escapar por ordem de lista.
+func _resolve_combat() -> void:
+	if not grid or not resolver:
+		return
+
+	var outcome := resolver.detect(runners, grid)
+
+	for runner_id in outcome.backwashes:
+		_apply_backwash(runner_id)
+
+	for runner_id in resolver.detect_boundary_backwash(runners, grid):
+		_apply_backwash(runner_id)
+
+	for brk in outcome.breaks:
+		_apply_break(brk.victim, brk.killer)
+
+
+## R6.3: o Arc inteiro e' apagado, nada e' capturado, e um NOVO Arc comeca na posicao atual —
+## o Runner continua vulneravel. E' penalidade, nao rota de fuga (ADR-0007).
+func _apply_backwash(runner_id: int) -> void:
+	var tracker: ArcTracker = _trackers.get(runner_id)
+	if tracker == null:
+		return
+	tracker.clear()
+	runner_backwashed.emit(runner_id)
+
+
+func _apply_break(victim: int, killer: int) -> void:
+	var victim_runner := _runner_by_id(victim)
+	if victim_runner == null or victim_runner.state.fsm_state == RunnerState.State.ELIMINATED:
+		return
+
+	var cause := EliminationService.Cause.MUTUAL if killer == -1 else EliminationService.Cause.BREAK
+	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
+	elimination.eliminate(victim, killer, cause, grid, _trackers.get(victim))
+	territory_changed.emit(victim, 0)
+	runner_died.emit(victim, killer, cause)
+
+
+func _runner_by_id(runner_id: int) -> Runner:
+	for r in runners:
+		if r.state.id == runner_id:
+			return r
+	return null
 
 
 ## Posição de nascimento do runner `index`, vinda dos spawn_points da ArenaDefinition —
