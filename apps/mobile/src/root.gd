@@ -124,7 +124,12 @@ func _build_presentation() -> void:
 	_territory_view.visible = false
 
 	_runner_view_spawner = RunnerViewSpawner.new()
-	add_child(_runner_view_spawner)
+	# Os Runners 2D seguem existindo (a GameCamera segue o do jogador), mas escondidos:
+	# no palco 3D eles apareciam duplicados por cima dos pods, em outra escala.
+	var hidden_2d := Node2D.new()
+	hidden_2d.visible = false
+	add_child(hidden_2d)
+	hidden_2d.add_child(_runner_view_spawner)
 	# O Runner, o Arc que ele desenha, o territorio que ele fecha e a moldura da HUD sao a
 	# MESMA cor -- a do papel player.N. Cada um tinha a sua antes, e o jogador aparecia em
 	# quatro tons diferentes na mesma tela.
@@ -156,7 +161,7 @@ func _return_to_menu() -> void:
 		_match_director = null
 
 	if is_instance_valid(_runner_view_spawner):
-		_runner_view_spawner.queue_free()
+		_runner_view_spawner.get_parent().queue_free()
 		_runner_view_spawner = null
 
 	if is_instance_valid(_input_router):

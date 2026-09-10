@@ -1,14 +1,6 @@
 class_name State
-extends RefCounted
+extends JogosState
 
-## Called when the state is entered
-func enter() -> void:
-	pass
+## Estado de uma StateMachine.
+## Estende JogosState de jogos-core.
 
-## Called when the state is exited
-func exit() -> void:
-	pass
-
-## Called every simulation tick while this state is active
-func update(_delta: float) -> void:
-	pass

@@ -57,10 +57,10 @@ func _build_stage() -> void:
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.size = 1740.0
-	_camera.position = _map_point(center) + Vector3(0.0, 1550.0, 880.0)
-	_camera.look_at(_map_point(center), Vector3.UP)
-	_camera.current = true
 	add_child(_camera)
+	# look_at só funciona com o nó na árvore; fora dela falha e a câmera fica olhando o vazio.
+	_camera.look_at_from_position(_map_point(center) + Vector3(0.0, 1550.0, 880.0), _map_point(center), Vector3.UP)
+	_camera.current = true
 
 	var floor := MeshInstance3D.new()
 	var floor_mesh := BoxMesh.new()
@@ -188,7 +188,7 @@ func _refresh_territory(_runner_id: int, _captured: int) -> void:
 	for y in range(_director.grid.height):
 		for x in range(_director.grid.width):
 			var owner := _director.grid.owner_of(x, y)
-			if owner >= 0:
+			if _is_player_owner(owner):
 				counts[owner] = int(counts.get(owner, 0)) + 1
 	for owner in counts:
 		var multimesh := MultiMesh.new()
@@ -208,13 +208,17 @@ func _refresh_territory(_runner_id: int, _captured: int) -> void:
 	for y in range(_director.grid.height):
 		for x in range(_director.grid.width):
 			var owner := _director.grid.owner_of(x, y)
-			if owner < 0:
+			if not _is_player_owner(owner):
 				continue
 			var tiles := _territory_nodes[owner] as MultiMeshInstance3D
 			var instance := int(offsets[owner])
 			var transform := Transform3D(Basis.IDENTITY, _map_point(Vector2((x + 0.5) * cell_size, (y + 0.5) * cell_size)) + Vector3.UP * 2.0)
 			tiles.multimesh.set_instance_transform(instance, transform)
 			offsets[owner] = instance + 1
+
+
+func _is_player_owner(owner: int) -> bool:
+	return owner >= 0 and owner != TerritoryGrid.NEUTRAL_OWNER and owner != TerritoryGrid.BLOCKED
 
 
 func _map_point(point: Vector2) -> Vector3:
