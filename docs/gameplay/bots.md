@@ -90,6 +90,12 @@ teleporte nem caminho perfeito.
 - **Orçamento de CPU:** decisões são escalonadas por bot (round-robin) — no máximo **2 bots
   decidem por tick** (ver `performance/performance-budget.md`).
 
+Na implementação, `BotBrain` escolhe a fronteira real do Claim para iniciar cada expansão e
+volta para casa para fechar o Seal. Arcs expostos são percebidos por célula dentro do raio,
+mesmo quando o corpo do inimigo está mais distante; `intercept` então aponta para o Arc e usa
+o mesmo fluxo de colisão do jogador. Isso evita o bot ficar preso em uma rota decorativa sem
+crescer território ou produzir Breaks.
+
 ---
 
 ## Dificuldade

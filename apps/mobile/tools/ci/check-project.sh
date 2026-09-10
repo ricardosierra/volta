@@ -15,7 +15,7 @@ if [ -z "$GODOT_BIN" ]; then
   else echo "ERRO: binário do Godot não encontrado. Defina GODOT_BIN." >&2; exit 1
   fi
 fi
-out=$("$GODOT_BIN" --headless --path apps/mobile --import 2>&1; "$GODOT_BIN" --headless --path apps/mobile --quit 2>&1)
+out=$("$GODOT_BIN" --headless --path apps/mobile --import --quit 2>&1; "$GODOT_BIN" --headless --path apps/mobile --quit 2>&1)
 problems=$(echo "$out" | grep -E 'SCRIPT ERROR|ERROR:|WARNING:' || true)
 if [ -n "$problems" ]; then
   echo "❌ check-project: apps/mobile reporta erro/aviso:"

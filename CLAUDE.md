@@ -134,3 +134,9 @@ não presumido**.
 
 ## Regra de Ouro da GSD (Anti-Burla)
 11. **Nunca burle o planejamento ou a execução da GSD.** Você não deve jamais gerar "stubs" vazios, classes contendo apenas `pass` ou funções não-implementadas com a intenção de fingir que uma fase foi concluída. Cada passo da GSD exige código real, testável e robusto. Arquivos de configuração, ferramentas, shaders e lógicas internas devem ser programados por completo antes de avançar o tracker.
+
+## Uso restrito de APIs / Modelos GPT (OpenAI)
+- As APIs do GPT (OpenAI) devem ser usadas **exclusivamente** para:
+  1. **Geração de imagens** (chamadas diretas a scripts/endpoints de imagem, sem subagentes analíticos nem loops de chat).
+  2. **Tradução de idioma e localização**.
+- É **terminantemente proibido** usar APIs ou chamadas do GPT para raciocínio, análise de código, planejamento de tarefas, testes ou orquestração geral. Toda análise e raciocínio são de responsabilidade do próprio ambiente de trabalho/modelo primário.

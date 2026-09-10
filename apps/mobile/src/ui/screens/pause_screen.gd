@@ -12,6 +12,9 @@ signal restart_requested
 signal settings_requested
 signal quit_requested
 
+## Opacidade do véu que separa o overlay do que está atrás.
+const OVERLAY_ALPHA: float = 0.88
+
 func on_pushed(_args: Dictionary = {}) -> void:
 	get_tree().paused = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,9 +30,13 @@ func handle_back_button() -> bool:
 	return true
 
 func _build_ui() -> void:
+	var colors := palette()
+
 	var dimmer := ColorRect.new()
 	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dimmer.color = Color(0.02, 0.04, 0.08, 0.88)
+	# Véu do overlay: o papel `overlay_dim` do tema sobre o fundo profundo
+	# (design-system.md §1 "Elevação").
+	dimmer.color = colors.tint(colors.background, OVERLAY_ALPHA)
 	add_child(dimmer)
 
 	var center := CenterContainer.new()
@@ -43,14 +50,16 @@ func _build_ui() -> void:
 	var label := Label.new()
 	label.text = "PAUSADO"
 	label.add_theme_font_size_override("font_size", 64)
-	label.add_theme_color_override("font_color", Color("f8fbff"))
+	label.add_theme_color_override("font_color", colors.text_main)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 
-	var resume_button := MatchHudBuilder.make_button("CONTINUAR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40)
+	var resume_button := MatchHudBuilder.make_button(
+		"CONTINUAR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40, colors)
 	resume_button.pressed.connect(func(): resume_requested.emit())
 	box.add_child(resume_button)
 
-	var quit_button := MatchHudBuilder.make_button("DESISTIR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38)
+	var quit_button := MatchHudBuilder.make_button(
+		"DESISTIR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38, colors)
 	quit_button.pressed.connect(func(): quit_requested.emit())
 	box.add_child(quit_button)

@@ -25,35 +25,32 @@ class Outcome:
 	var backwashes: Array[int] = []
 
 
-func detect(runners: Array, grid: TerritoryGrid) -> Outcome:
+func detect(runners: Array[Runner], grid: TerritoryGrid, crossed_arc_owners: Dictionary = {}, self_intersections: Dictionary = {}) -> Outcome:
 	var outcome := Outcome.new()
 	if not grid:
 		return outcome
 
-	# runner_id -> id do dono do Arc que ele pisou neste tick. Serve para achar o par mútuo
-	# de R5.4 sem varrer a lista duas vezes.
+	# victim_id -> ids dos Runners que cruzaram o Arc da vítima. A lista permite escolher o
+	# menor id no caso de dois Runners cortarem o mesmo Arc no mesmo tick (E05).
 	var stepped_on: Dictionary = {}
 
 	for r in runners:
 		if not _is_alive(r):
 			continue
+		if self_intersections.has(r.state.id):
+			outcome.backwashes.append(r.state.id)
 
-		var cell := grid.cell_at(r.state.position)
-		if not grid.is_valid(cell.x, cell.y):
-			continue
+		var owners := _find_contacted_arc_owners(r, grid, crossed_arc_owners)
 
-		var arc_owner := grid.arc_owner_of(cell.x, cell.y)
-		if arc_owner == TerritoryGrid.NO_ARC:
-			continue
-
-		if arc_owner == r.state.id:
-			# R5.2 / R6.1: pisar no próprio Arc não mata, dá Backwash — e só faz sentido
-			# enquanto se está desenhando.
-			if r.state.fsm_state == RunnerState.State.DRAWING_TRAIL:
-				outcome.backwashes.append(r.state.id)
-		else:
-			# R5.1: quem morre é o DONO do Arc pisado, não quem pisou.
-			stepped_on[r.state.id] = arc_owner
+		for arc_owner in owners:
+			if arc_owner == r.state.id:
+				# R5.2 / R6.1: pisar no próprio Arc não mata, dá Backwash — e só faz sentido
+				# enquanto se está desenhando.
+				if r.state.fsm_state == RunnerState.State.DRAWING_TRAIL and not outcome.backwashes.has(r.state.id):
+					outcome.backwashes.append(r.state.id)
+			else:
+				# R5.1: quem morre é o DONO do Arc pisado, não quem pisou.
+				_add_cut(stepped_on, arc_owner, r.state.id)
 
 	_collect_breaks(stepped_on, outcome)
 	return outcome
@@ -64,24 +61,53 @@ func detect(runners: Array, grid: TerritoryGrid) -> Outcome:
 ## o crédito (R5.6).
 func _collect_breaks(stepped_on: Dictionary, outcome: Outcome) -> void:
 	var already_mutual: Dictionary = {}
+	var victims: Array[int] = []
+	for victim in stepped_on.keys():
+		victims.append(victim)
+	victims.sort()
 
-	for cutter in stepped_on:
-		var victim: int = stepped_on[cutter]
-		if already_mutual.has(cutter):
+	for victim in victims:
+		var killers: Array = stepped_on[victim]
+		killers.sort()
+		for killer in killers:
+			if stepped_on.has(killer):
+				var killer_targets: Array = stepped_on[killer]
+				if not killer_targets.has(victim):
+					continue
+				already_mutual[victim] = true
+				already_mutual[killer] = true
+
+	for runner_id in already_mutual.keys():
+		if not _has_break(outcome.breaks, runner_id):
+			outcome.breaks.append(Break.new(runner_id, -1))
+
+	for victim in victims:
+		if already_mutual.has(victim):
 			continue
+		var killers: Array = stepped_on[victim]
+		killers.sort()
+		if not killers.is_empty():
+			outcome.breaks.append(Break.new(victim, killers[0]))
 
-		if stepped_on.has(victim) and stepped_on[victim] == cutter:
-			outcome.breaks.append(Break.new(cutter, -1))
-			outcome.breaks.append(Break.new(victim, -1))
-			already_mutual[cutter] = true
-			already_mutual[victim] = true
-		else:
-			outcome.breaks.append(Break.new(victim, cutter))
+
+func _add_cut(cuts: Dictionary, victim: int, killer: int) -> void:
+	if not cuts.has(victim):
+		cuts[victim] = []
+	var killers: Array = cuts[victim]
+	if not killers.has(killer):
+		killers.append(killer)
+
+
+func _has_break(breaks: Array[Break], victim: int) -> bool:
+	for brk in breaks:
+		if brk.victim == victim:
+			return true
+	return false
 
 
 ## R6.2: bater na borda ou em obstáculo sólido enquanto desenha também dá Backwash. A
 ## deflexão do vetor de movimento é da Arena (`resolve_boundaries`), aqui só a penalidade.
-func detect_boundary_backwash(runners: Array, grid: TerritoryGrid) -> Array[int]:
+func detect_boundary_backwash(runners: Array, grid: TerritoryGrid, arena: Arena = null) -> Array[int]:
 	var hits: Array[int] = []
 	if not grid:
 		return hits
@@ -90,7 +116,8 @@ func detect_boundary_backwash(runners: Array, grid: TerritoryGrid) -> Array[int]
 		if not _is_alive(r) or r.state.fsm_state != RunnerState.State.DRAWING_TRAIL:
 			continue
 		var cell := grid.cell_at(r.state.position)
-		if not grid.is_valid(cell.x, cell.y) or grid.is_blocked(cell.x, cell.y):
+		var at_boundary := arena != null and _at_arena_boundary(r.state.position, arena.limits)
+		if at_boundary or not grid.is_valid(cell.x, cell.y) or grid.is_blocked(cell.x, cell.y):
 			hits.append(r.state.id)
 
 	return hits
@@ -98,3 +125,35 @@ func detect_boundary_backwash(runners: Array, grid: TerritoryGrid) -> Array[int]
 
 func _is_alive(r: Runner) -> bool:
 	return r.state.fsm_state != RunnerState.State.ELIMINATED
+
+
+func _at_arena_boundary(position: Vector2, limits: Rect2) -> bool:
+	return (
+		is_equal_approx(position.x, limits.position.x)
+		or is_equal_approx(position.x, limits.end.x)
+		or is_equal_approx(position.y, limits.position.y)
+		or is_equal_approx(position.y, limits.end.y)
+	)
+
+
+func _find_contacted_arc_owners(r: Runner, grid: TerritoryGrid, crossed_arc_owners: Dictionary) -> Array[int]:
+	var owners: Array[int] = []
+	if crossed_arc_owners.has(r.state.id):
+		var crossed: Array = crossed_arc_owners[r.state.id]
+		for o in crossed:
+			owners.append(int(o))
+	else:
+		var cell := grid.cell_at(r.state.position)
+		if grid.is_valid(cell.x, cell.y):
+			var arc_owner := grid.arc_owner_of(cell.x, cell.y)
+			if arc_owner != TerritoryGrid.NO_ARC:
+				owners.append(arc_owner)
+
+	var cur_cell := grid.cell_at(r.state.position)
+	if grid.is_valid(cur_cell.x, cur_cell.y):
+		var cur_arc_owner := grid.arc_owner_of(cur_cell.x, cur_cell.y)
+		if cur_arc_owner != TerritoryGrid.NO_ARC and cur_arc_owner != r.state.id:
+			if not owners.has(cur_arc_owner):
+				owners.append(cur_arc_owner)
+	return owners
+

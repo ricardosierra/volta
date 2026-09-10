@@ -9,7 +9,7 @@ func on_pushed(_args: Dictionary = {}) -> void:
 
 	var background := ColorRect.new()
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.color = Color("07111e")
+	background.color = palette().background
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 

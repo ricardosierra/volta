@@ -1,8 +1,31 @@
 class_name Screen
 extends Control
 
+## Base de toda tela. A paleta chega por injeção da ScreenStack, nunca por singleton
+## (docs/ui/design-system.md §1, ADR-0009): a tela pede **papéis** de cor, nunca hex.
+
 signal back_requested
 signal exit_requested
+
+var _theme: ThemeService
+var _fallback_palette: ThemePalette
+
+
+## Chamado pela ScreenStack antes de on_pushed(), porque é on_pushed() que monta a UI.
+func set_theme_service(service: ThemeService) -> void:
+	_theme = service
+
+
+## Os papéis de cor da tela. Fora da árvore montada — num teste unitário que instancia a
+## tela sozinha — cai num ThemePalette padrão, cujos valores são os mesmos de neon.tres.
+## Devolver null aqui trocaria um defeito de cor por um crash.
+func palette() -> ThemePalette:
+	if _theme != null:
+		return _theme.palette()
+	if _fallback_palette == null:
+		_fallback_palette = ThemePalette.new()
+	return _fallback_palette
+
 
 func on_pushed(args: Dictionary = {}) -> void:
 	pass

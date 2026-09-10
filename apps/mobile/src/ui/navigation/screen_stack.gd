@@ -3,6 +3,12 @@ extends Control
 
 var _stack: Array[Screen] = []
 
+## Injetado pelo composition root. Toda tela empilhada recebe o mesmo serviço, para que
+## trocar de tema troque o app inteiro de uma vez.
+##
+## O nome não é `theme`: Control já tem essa propriedade, e redefinir dá erro de parse.
+var theme_service: ThemeService
+
 
 func _init() -> void:
 	# O stack e um conteiner de navegacao, nunca uma superficie de toque. Com o
@@ -18,6 +24,10 @@ func push(screen: Screen, args: Dictionary = {}) -> void:
 		_stack.back().hide()
 		
 	_stack.append(screen)
+	# Antes do add_child e do on_pushed: e' on_pushed que monta a UI, e ela ja pergunta a
+	# paleta na primeira linha.
+	if theme_service != null:
+		screen.set_theme_service(theme_service)
 	add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.on_pushed(args)

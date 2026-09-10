@@ -19,5 +19,5 @@ func apply(result: SealResult, grid: TerritoryGrid, tracker: ArcTracker) -> void
 		arc_swallowed.emit(victim, result.runner_id)
 		
 	for victim in result.stolen_from_owners:
-		if grid._claim_count[victim] == 0:
+		if grid.claim_cells(victim) == 0:
 			squeezed.emit(victim, result.runner_id)

@@ -8,6 +8,9 @@ extends Screen
 
 signal driver_changed(new_driver: InputDriver)
 
+## Opacidade do véu que separa o overlay do que está atrás.
+const OVERLAY_ALPHA: float = 0.88
+
 func on_pushed(_args: Dictionary = {}) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -18,9 +21,13 @@ func handle_back_button() -> bool:
 	return true
 
 func _build_ui() -> void:
+	var colors := palette()
+
 	var dimmer := ColorRect.new()
 	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dimmer.color = Color(0.02, 0.04, 0.08, 0.88)
+	# Véu do overlay: o papel `overlay_dim` do tema sobre o fundo profundo
+	# (design-system.md §1 "Elevação").
+	dimmer.color = colors.tint(colors.background, OVERLAY_ALPHA)
 	add_child(dimmer)
 
 	var center := CenterContainer.new()
@@ -34,26 +41,26 @@ func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "ESCOLHA O CONTROLE (test drive ao vivo)"
 	title.add_theme_font_size_override("font_size", 32)
-	title.add_theme_color_override("font_color", Color("f8fbff"))
+	title.add_theme_color_override("font_color", colors.text_main)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 
-	var btn_swipe := Button.new()
+	var btn_swipe := VButton.new()
 	btn_swipe.text = "Swipe"
 	btn_swipe.pressed.connect(func(): driver_changed.emit(SwipeDriver.new()))
 	vbox.add_child(btn_swipe)
 
-	var btn_joy := Button.new()
+	var btn_joy := VButton.new()
 	btn_joy.text = "Joystick"
 	btn_joy.pressed.connect(func(): driver_changed.emit(JoystickDriver.new()))
 	vbox.add_child(btn_joy)
 
-	var btn_rel := Button.new()
+	var btn_rel := VButton.new()
 	btn_rel.text = "Relative"
 	btn_rel.pressed.connect(func(): driver_changed.emit(RelativeDriver.new()))
 	vbox.add_child(btn_rel)
 
-	var btn_close := Button.new()
+	var btn_close := VButton.new()
 	btn_close.text = "Fechar"
 	btn_close.pressed.connect(func(): exit_requested.emit())
 	vbox.add_child(btn_close)

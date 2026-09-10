@@ -25,6 +25,25 @@ func _ready() -> void:
 	set_process_unhandled_input(true)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key_dir := _direction_from_key(event.keycode)
+		if key_dir != Vector2.ZERO:
+			buffer.push_command(key_dir)
+			_last_pushed_direction = key_dir
+			var vp := get_viewport()
+			if vp:
+				vp.set_input_as_handled()
+			return
+
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if driver and driver.has_method("process_event"):
+			driver.process_event(event)
+			_last_pushed_direction = driver.poll(0.0)
+		var vp := get_viewport()
+		if vp:
+			vp.set_input_as_handled()
+		return
+
 	if driver and driver.has_method("process_event"):
 		driver.process_event(event)
 		var direction := driver.poll(0.0)
@@ -32,10 +51,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			buffer.push_command(direction)
 			_last_pushed_direction = direction
 
-	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
 		var vp := get_viewport()
 		if vp:
 			vp.set_input_as_handled()
+
+
+func _direction_from_key(code: Key) -> Vector2:
+	match code:
+		KEY_UP, KEY_W:
+			return Vector2.UP
+		KEY_DOWN, KEY_S:
+			return Vector2.DOWN
+		KEY_LEFT, KEY_A:
+			return Vector2.LEFT
+		KEY_RIGHT, KEY_D:
+			return Vector2.RIGHT
+		_:
+			return Vector2.ZERO
 
 func poll_direction(delta: float) -> Vector2:
 	buffer.tick(delta)

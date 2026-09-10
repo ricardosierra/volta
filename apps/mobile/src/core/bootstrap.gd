@@ -47,6 +47,7 @@ func boot() -> void:
 func _default_steps() -> Array[Dictionary]:
 	return [
 		{"name": "config", "factory": func() -> Object: return _make_config_service()},
+		{"name": "theme", "factory": func() -> Object: return _make_theme_service()},
 		{"name": "log", "factory": func(): return Log},
 		{"name": "quality", "factory": func(): return QualityService.new()},
 		{"name": "haptics", "factory": func(): return HapticService.new()},
@@ -55,6 +56,16 @@ func _default_steps() -> Array[Dictionary]:
 		{"name": "catalog", "factory": func(): return Catalog.new()},
 		{"name": "profile_repo", "factory": func(): return LocalProfileRepository.new()}
 	]
+
+func _make_theme_service() -> Object:
+	# O tema tem de existir antes da primeira tela: a ScreenStack injeta a paleta em cada
+	# Screen ANTES de on_pushed(), que é quem monta a HUD. Sem isto as telas caíam no
+	# fallback e o jogo pintava hex fora do tema — o defeito que o canvas "VOLTA —
+	# Redesenho" aponta no campo.
+	var svc := ThemeService.new()
+	svc.load_theme()
+	return svc
+
 
 func _make_config_service() -> Object:
 	# Factory nomeada (não lambda multilinha) porque um bloco de função com mais de uma

@@ -5,7 +5,11 @@ signal restart_requested
 signal match_finished(won: bool)
 
 const FIELD_MARGIN: float = 72.0
-const PANEL_MARGIN: float = 48.0
+
+## Margem lateral das faixas de HUD. O design system manda `lg` (24 dp) e proíbe menos que
+## `md` (16 dp) em qualquer borda — os 48 unidades que estavam aqui davam 17,3 dp, no limite
+## de baixo, e a captura mostrava o rótulo "RIVAIS" colado na lateral.
+const PANEL_MARGIN_DP: float = 24.0
 const MIN_TOUCH_TARGET_HEIGHT: float = 136.0
 
 ## Altura do conteúdo do cabeçalho (top_bar + status_label) a partir do header_top
@@ -62,6 +66,25 @@ func set_input_router(router: InputRouter) -> void:
 	_input_router = router
 
 
+func show_backwash(runner_id: int) -> void:
+	if runner_id == 0 and is_instance_valid(_status_label):
+		_status_label.text = "BACKWASH  •  RASTRO REINICIADO"
+
+
+func show_runner_died(victim: int, killer: int, cause: EliminationService.Cause) -> void:
+	if not is_instance_valid(_status_label):
+		return
+	if victim == 0:
+		_status_label.text = "VOCÊ FOI CORTADO" if cause == EliminationService.Cause.BREAK else "VOCÊ PERDEU TERRITÓRIO"
+	else:
+		_status_label.text = "RIVAL %d ELIMINADO" % victim
+
+
+func show_player_won() -> void:
+	if is_instance_valid(_status_label):
+		_status_label.text = "VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS"
+
+
 func _process(delta: float) -> void:
 	if not _match_director or not _match_director.game_state:
 		return
@@ -82,12 +105,13 @@ func _draw() -> void:
 	MatchFieldRenderer.draw(self, {
 		"size": size,
 		"field": play_area_rect(),
+		"palette": palette(),
 	})
 
 
 func _build_hud() -> void:
 	var header_top := _hud_header_top()
-	var elements := MatchHudBuilder.build_hud(self, header_top)
+	var elements := MatchHudBuilder.build_hud(self, header_top, palette())
 	_top_bar = elements["top_bar"]
 	_opponents_label = elements["opponents_label"]
 	_time_label = elements["time_label"]
@@ -119,22 +143,23 @@ func _layout_hud() -> void:
 	_actions.offset_top = -bottom_offset - ACTIONS_HEIGHT
 
 
-## Safe area do topo (notch/status bar), em pixels. Mesmo padrão de
-## ui/components/safe_area_container.gd — headless/editor sem safe area reportada cai em 0.
+## Margem lateral das faixas de HUD em unidades da viewport. Função, e não `const`, porque
+## a conversão de dp depende da viewport base do projeto, que só existe em tempo de execução.
+static func panel_margin() -> float:
+	return DesignUnits.to_units(PANEL_MARGIN_DP)
+
+
+## Safe area do topo (notch/barra de status) em UNIDADES DA VIEWPORT — o espaço em que os
+## offsets desta tela vivem. A conversão e a checagem de sanidade estão em `SafeArea`: o
+## número cru do DisplayServer vem em pixels do sistema e, em desktop, descreve a área de
+## trabalho, não a janela.
 func _hud_header_top() -> float:
-	var safe_area := DisplayServer.get_display_safe_area()
-	if safe_area.size.y > 0:
-		return float(safe_area.position.y)
-	return 0.0
+	return SafeArea.top(get_viewport())
 
 
-## Safe area de baixo (gesture bar/home indicator), em pixels.
+## Safe area de baixo (barra de gestos/home indicator), em unidades da viewport.
 func _safe_bottom_inset() -> float:
-	var safe_area := DisplayServer.get_display_safe_area()
-	var window_size := DisplayServer.window_get_size()
-	if safe_area.size.y > 0:
-		return float(window_size.y - (safe_area.position.y + safe_area.size.y))
-	return 0.0
+	return SafeArea.bottom(get_viewport())
 
 
 func _on_pause_pressed() -> void:

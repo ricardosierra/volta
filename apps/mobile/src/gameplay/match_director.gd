@@ -10,6 +10,12 @@ var runners: Array[Runner] = []
 var player_runner: Runner
 var arena: Arena
 var input_router: InputRouter
+var simulation_tick: int = 0
+
+## O servidor mantém um único MatchDirector por mundo. Entradas remotas alimentam o mesmo
+## pipeline do Runner local; não existe uma segunda cópia da grade para quem entra depois.
+var _remote_inputs: Dictionary = {}
+var _peer_runner_ids: Dictionary = {}
 
 var _runner_balance: RunnerBalance = RunnerBalance.new()
 var _territory_balance: TerritoryBalance = TerritoryBalance.new()
@@ -21,6 +27,13 @@ var seal_applier: SealApplier
 var _trackers: Dictionary = {}
 ## runner_id -> ultima celula ocupada, para marcar o Arc so quando ele muda de celula.
 var _last_cells: Dictionary = {}
+## runner_id -> donos de Arc encontrados antes de o Arc do Runner ser escrito neste tick.
+## Necessario porque uma passagem rapida pode atravessar varias celulas e sobrescrever o
+## marcador antigo antes da fase de combate.
+var _pending_arc_crossings: Dictionary = {}
+## runner_id -> true quando o Runner reentra num ponto antigo do proprio Arc neste tick.
+## A ponta criada pelo proprio movimento nao conta como auto-colisao (R6.1).
+var _pending_self_intersections: Dictionary = {}
 
 ## Emitido quando um novo Runner passa a existir na partida. gameplay/ não conhece a
 ## camada de apresentação (CLAUDE.md §5, docs/architecture/overview.md §1) — quem cria a
@@ -34,11 +47,14 @@ signal territory_changed(runner_id: int, captured: int)
 signal runner_died(victim: int, killer: int, cause: EliminationService.Cause)
 ## Emitido quando um Runner sofre Backwash (R6): o Arc dele foi descartado e reiniciou.
 signal runner_backwashed(runner_id: int)
+signal player_won
 signal final_push_started
+signal remote_runner_joined(peer_id: int, runner: Runner)
 
 var time_limit_sec: float = 180.0
 var time_elapsed: float = 0.0
 var is_final_push: bool = false
+var _victory_emitted: bool = false
 
 
 func _ready() -> void:
@@ -85,6 +101,10 @@ func step(delta: float) -> void:
 
 	if player_runner and input_router:
 		player_runner.set_desired_direction(input_router.poll_direction(delta))
+	_apply_remote_inputs()
+
+	if ai_scheduler and grid:
+		ai_scheduler.tick(delta, grid)
 
 	for r in runners:
 		r.tick(delta)
@@ -95,6 +115,7 @@ func step(delta: float) -> void:
 	_resolve_combat()
 
 	clock.advance()
+	simulation_tick += 1
 
 
 ## Cria a grade da partida a partir da Arena e prepara o aplicador de Seal. A grade e a
@@ -103,10 +124,40 @@ func _setup_grid() -> void:
 	if not arena or not arena.definition:
 		return
 	grid = TerritoryGrid.new()
-	grid.setup(arena.definition.width_cells, arena.definition.height_cells, [])
+	grid.setup(
+		arena.definition.width_cells,
+		arena.definition.height_cells,
+		_blocked_cells(arena.definition)
+	)
 	grid.configure_grid_space(arena.definition.cell_size)
 	seal_applier = SealApplier.new()
+	seal_applier.arc_swallowed.connect(_on_arc_swallowed)
+	seal_applier.squeezed.connect(_on_squeezed)
 	_trackers.clear()
+	_last_cells.clear()
+	_pending_arc_crossings.clear()
+	_pending_self_intersections.clear()
+
+
+func _blocked_cells(definition: ArenaDefinition) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var cell_size := definition.cell_size
+	if cell_size <= 0.0:
+		return cells
+
+	for blocked_rect in definition.blocked_rects:
+		if blocked_rect.size.x <= 0.0 or blocked_rect.size.y <= 0.0:
+			continue
+		var min_x := clampi(int(floor(blocked_rect.position.x / cell_size)), 0, definition.width_cells - 1)
+		var min_y := clampi(int(floor(blocked_rect.position.y / cell_size)), 0, definition.height_cells - 1)
+		var max_x := clampi(int(ceil(blocked_rect.end.x / cell_size)) - 1, 0, definition.width_cells - 1)
+		var max_y := clampi(int(ceil(blocked_rect.end.y / cell_size)) - 1, 0, definition.height_cells - 1)
+		for y in range(min_y, max_y + 1):
+			for x in range(min_x, max_x + 1):
+				var cell := Vector2i(x, y)
+				if not cells.has(cell):
+					cells.append(cell)
+	return cells
 
 
 ## Semeia o Claim inicial do Runner (balance.md secao 3: spawn_claim de 5x5 celulas) e cria o
@@ -118,6 +169,7 @@ func _seed_runner_territory(r: Runner) -> void:
 	var cell := grid.cell_at(r.state.position)
 	grid.seed_claim(r.state.id, cell.x, cell.y, _territory_balance.spawn_claim_cells)
 	_trackers[r.state.id] = ArcTracker.new(r.state.id, grid)
+	_last_cells[r.state.id] = cell
 	r.state.fsm_state = RunnerState.State.SAFE
 
 
@@ -127,6 +179,8 @@ func _seed_runner_territory(r: Runner) -> void:
 func _advance_territory() -> void:
 	if not grid:
 		return
+	_pending_arc_crossings.clear()
+	_pending_self_intersections.clear()
 	for r in runners:
 		if r.state.fsm_state == RunnerState.State.ELIMINATED:
 			continue
@@ -137,12 +191,21 @@ func _advance_territory() -> void:
 		var cell := grid.cell_at(r.state.position)
 		if not grid.is_valid(cell.x, cell.y):
 			continue
+		# Mesmo sem trocar de célula, o Runner pode continuar sobre a ponta do próprio Arc.
+		# Registrar a ausência de travessia impede que CollisionResolver use a célula atual
+		# como fallback e transforme essa ponta legítima em Backwash.
+		var no_crossings: Array[int] = []
+		_pending_arc_crossings[r.state.id] = no_crossings
 
 		var inside_own_claim := grid.owner_of(cell.x, cell.y) == r.state.id
 		var last: Vector2i = _last_cells.get(r.state.id, cell)
 
 		if inside_own_claim:
 			if tracker.length() > 0:
+				if last != cell:
+					tracker.mark(last, cell)
+					var crossed := tracker.crossed_arc_owners()
+					_pending_arc_crossings[r.state.id] = crossed
 				_resolve_seal(r, tracker)
 			else:
 				r.state.fsm_state = RunnerState.State.SAFE
@@ -150,6 +213,12 @@ func _advance_territory() -> void:
 			r.state.fsm_state = RunnerState.State.DRAWING_TRAIL
 			if last != cell:
 				tracker.mark(last, cell)
+				if tracker.self_intersected():
+					_pending_self_intersections[r.state.id] = true
+				var crossed := tracker.crossed_arc_owners()
+				# A chave existe mesmo quando crossed esta vazio: ela informa ao resolver que a
+				# celula atual foi criada pelo proprio movimento e nao e uma auto-colisao.
+				_pending_arc_crossings[r.state.id] = crossed
 
 		_last_cells[r.state.id] = cell
 
@@ -174,16 +243,24 @@ func _resolve_combat() -> void:
 	if not grid or not resolver:
 		return
 
-	var outcome := resolver.detect(runners, grid)
+	var outcome := resolver.detect(
+		runners,
+		grid,
+		_pending_arc_crossings,
+		_pending_self_intersections
+	)
+	var boundary_hits := resolver.detect_boundary_backwash(runners, grid, arena)
 
 	for runner_id in outcome.backwashes:
 		_apply_backwash(runner_id)
 
-	for runner_id in resolver.detect_boundary_backwash(runners, grid):
+	for runner_id in boundary_hits:
 		_apply_backwash(runner_id)
 
 	for brk in outcome.breaks:
 		_apply_break(brk.victim, brk.killer)
+
+	_check_player_victory()
 
 
 ## R6.3: o Arc inteiro e' apagado, nada e' capturado, e um NOVO Arc comeca na posicao atual —
@@ -194,6 +271,22 @@ func _apply_backwash(runner_id: int) -> void:
 		return
 	tracker.clear()
 	runner_backwashed.emit(runner_id)
+
+
+func _on_arc_swallowed(victim: int, _by_runner: int) -> void:
+	_apply_backwash(victim)
+
+
+func _on_squeezed(victim: int, by_runner: int) -> void:
+	var victim_runner := _runner_by_id(victim)
+	if victim_runner == null or victim_runner.state.fsm_state == RunnerState.State.ELIMINATED:
+		return
+
+	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
+	elimination.squeeze(victim, by_runner, grid, _trackers.get(victim))
+	territory_changed.emit(victim, 0)
+	runner_died.emit(victim, by_runner, EliminationService.Cause.SQUEEZE)
+	_check_player_victory()
 
 
 func _apply_break(victim: int, killer: int) -> void:
@@ -213,6 +306,119 @@ func _runner_by_id(runner_id: int) -> Runner:
 		if r.state.id == runner_id:
 			return r
 	return null
+
+
+func _check_player_victory() -> void:
+	if _victory_emitted or not player_runner or player_runner.state.fsm_state == RunnerState.State.ELIMINATED:
+		return
+	if runners.size() <= 1:
+		return
+	for runner in runners:
+		if runner.state.id != player_runner.state.id and runner.state.fsm_state != RunnerState.State.ELIMINATED:
+			return
+	_victory_emitted = true
+	if game_state and game_state.current_state() == GameState.Id.PLAYING:
+		_end_match(player_runner.state.id, _build_match_placements(), "LAST_MAN_STANDING")
+	player_won.emit()
+
+
+func _build_match_placements() -> Array:
+	var placements: Array = []
+	for runner in runners:
+		placements.append({
+			"id": runner.state.id,
+			"claim": grid.claim_percent(runner.state.id) if grid else 0.0,
+			"score": 0,
+		})
+	return placements
+
+
+func arc_tracker_for(runner_id: int) -> ArcTracker:
+	return _trackers.get(runner_id)
+
+
+## Adiciona um jogador ao mundo já em andamento. O Runner entra na mesma lista, grade e
+## relógio dos participantes atuais; portanto um Seal ou Break visto por ele é exatamente o
+## mesmo evento que os demais recebem.
+func add_remote_player(peer_id: int) -> Runner:
+	if _peer_runner_ids.has(peer_id):
+		return _runner_by_id(_peer_runner_ids[peer_id])
+	if _peer_runner_ids.is_empty() and player_runner:
+		_peer_runner_ids[peer_id] = player_runner.state.id
+		_remote_inputs[peer_id] = Vector2.UP
+		if ai_scheduler:
+			ai_scheduler.all_runners = runners
+		remote_runner_joined.emit(peer_id, player_runner)
+		return player_runner
+	var runner_id := _next_runner_id()
+	var spawn_pos := _spawn_position(runners.size(), runners.size() + 1) if arena else Vector2.ZERO
+	var runner := Runner.new(runner_id, spawn_pos, Vector2.UP, _runner_balance)
+	runners.append(runner)
+	_seed_runner_territory(runner)
+	_peer_runner_ids[peer_id] = runner_id
+	_remote_inputs[peer_id] = Vector2.UP
+	if ai_scheduler:
+		ai_scheduler.all_runners = runners
+	runner_spawned.emit(runner)
+	remote_runner_joined.emit(peer_id, runner)
+	return runner
+
+
+func set_remote_input(peer_id: int, direction: Vector2) -> bool:
+	if not _peer_runner_ids.has(peer_id):
+		return false
+	if direction.length_squared() > 1.01:
+		return false
+	_remote_inputs[peer_id] = direction.normalized() if direction.length_squared() > 0.01 else Vector2.ZERO
+	return true
+
+
+func remove_remote_player(peer_id: int) -> bool:
+	if not _peer_runner_ids.has(peer_id):
+		return false
+	var runner_id: int = _peer_runner_ids[peer_id]
+	var runner := _runner_by_id(runner_id)
+	if runner:
+		runner.state.fsm_state = RunnerState.State.ELIMINATED
+		elimination.eliminate(runner_id, -1, EliminationService.Cause.BREAK, grid, _trackers.get(runner_id))
+	_peer_runner_ids.erase(peer_id)
+	_remote_inputs.erase(peer_id)
+	return true
+
+
+func world_snapshot() -> Dictionary:
+	var runner_states: Array[Dictionary] = []
+	for runner in runners:
+		runner_states.append({
+			"id": runner.state.id,
+			"position": runner.state.position,
+			"direction": runner.state.direction,
+			"state": runner.state.fsm_state
+		})
+	return {
+		"tick": simulation_tick,
+		"time": time_elapsed,
+		"width": grid.width if grid else 0,
+		"height": grid.height if grid else 0,
+		"owners": grid.owner_snapshot() if grid else PackedByteArray(),
+		"arcs": grid.arc_snapshot() if grid else PackedByteArray(),
+		"runners": runner_states
+	}
+
+
+func _apply_remote_inputs() -> void:
+	for peer_id in _peer_runner_ids.keys():
+		var runner_id: int = _peer_runner_ids[peer_id]
+		var runner := _runner_by_id(runner_id)
+		if runner and runner.state.fsm_state != RunnerState.State.ELIMINATED:
+			runner.set_desired_direction(_remote_inputs.get(peer_id, Vector2.UP))
+
+
+func _next_runner_id() -> int:
+	var candidate := 0
+	while _runner_by_id(candidate) != null:
+		candidate += 1
+	return candidate
 
 
 ## Posição de nascimento do runner `index`, vinda dos spawn_points da ArenaDefinition —
@@ -240,6 +446,14 @@ func _spawn_position(index: int, total: int) -> Vector2:
 
 
 func setup_match(mode_config: Resource) -> void:
+	runners.clear()
+	player_runner = null
+	_victory_emitted = false
+	simulation_tick = 0
+	_remote_inputs.clear()
+	_peer_runner_ids.clear()
+	if is_instance_valid(ai_scheduler):
+		ai_scheduler.queue_free()
 	ai_scheduler = AIScheduler.new()
 	add_child(ai_scheduler)
 
@@ -255,16 +469,9 @@ func setup_match(mode_config: Resource) -> void:
 	runner_spawned.emit(player_runner)
 
 	for i in range(bot_count):
-		var r := Runner.new(i + 1, _spawn_position(i + 1, total_runners), Vector2.UP, _runner_balance)
-		runners.append(r)
+		_spawn_bot(i, total_runners)
 
-		# Load archetype based on config
-		var profile := BotProfile.new() # Default for now
-		var brain := BotBrain.new(profile)
-		ai_scheduler.register_bot(r, brain)
-
-		_seed_runner_territory(r)
-		runner_spawned.emit(r)
+	ai_scheduler.configure(arena.definition if arena else null, runners)
 
 	# A match is created from the menu, so advance the gameplay FSM through its
 	# loading/countdown states before the fixed-step simulation starts.
@@ -275,6 +482,19 @@ func setup_match(mode_config: Resource) -> void:
 			game_state.request_transition(GameState.Id.LOADING)
 		if game_state.current_state() == GameState.Id.LOADING:
 			game_state.request_transition(GameState.Id.COUNTDOWN)
+
+
+func _spawn_bot(index: int, total_runners: int) -> void:
+	var runner := Runner.new(index + 1, _spawn_position(index + 1, total_runners), Vector2.UP, _runner_balance)
+	runners.append(runner)
+	var archetypes: Array[String] = ["grazer", "raider", "warden", "hunter"]
+	var archetype := archetypes[index % archetypes.size()]
+	var profile := load("res://resources/config/bots/archetypes/%s.tres" % archetype) as BotProfile
+	if not profile:
+		profile = BotProfile.new()
+	ai_scheduler.register_bot(runner, BotBrain.new(profile))
+	_seed_runner_territory(runner)
+	runner_spawned.emit(runner)
 
 
 func update_time(delta: float) -> void:
@@ -324,7 +544,7 @@ func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService) -> v
 
 
 func _end_match(winner: int, placements: Array, cause: String) -> void:
-	game_state.request_transition(GameState.Id.PAUSED) # Or RESULTS state
+	game_state.request_transition(GameState.Id.RESULTS)
 	var res := MatchResult.new(winner, placements, time_elapsed, cause)
 	match_ended.emit(res)
 

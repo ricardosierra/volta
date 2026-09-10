@@ -13,6 +13,14 @@ com núcleo brilhante. Nada de textura fotográfica, nada de gradiente sujo, nad
 Referências de linguagem (não de conteúdo): design de interface de ficção científica sóbrio,
 tipografia geométrica suíça, arte generativa de linhas, neon fotografado com lente limpa.
 
+## 1.1 Pass visual atual do protótipo
+
+O fluxo jogável já usa o vocabulário visual base desta direção: o Field tem gradiente, vinheta
+e grid pulsante; o Claim é renderizado por textura indexada em uma única draw call, com padrão
+por jogador e borda viva; o Arc tem núcleo pulsante e alerta âmbar proporcional ao comprimento;
+e o Runner usa o sprite neon, halo e marcador geométrico. O acabamento completo continua
+rastreado nas tarefas ART-001..011, especialmente temas, Seal e presets de qualidade.
+
 ## 2. Hierarquia visual — a regra que manda em tudo
 
 ```text

@@ -61,6 +61,13 @@
 | BL-019 | feature | Trilha e captura de território desenhadas em MatchScreen (MatchFieldRenderer perdeu _draw_claim_and_trail ao remover a simulação própria da tela) | 02 | 03 |
 | BL-020 | feature | Feedback visual de eliminação/combate em MatchScreen (flash de bot eliminado, corte de rastro, hoje sem territ/combate para mostrar) | 02 | 04 |
 | BL-021 | feature | ResultsScreen.show_results() com placar/colocação reais e PLAY AGAIN reiniciando sem passar pelo menu (hoje os dois botões só voltam ao menu) | 02 | 06 |
+| BL-022 | feature | Campo ocupando 100% da tela, com a HUD flutuando por cima (artboard Campo do canvas). Hoje `play_area_rect()` reserva faixa de cabeçalho e de ações e o campo fica em ~74% da altura; mudar isso mexe no enquadramento de `GameCamera.frame_to()` | 02 | 03 |
+| BL-023 | feature | Menu principal completo do canvas: pílulas de moeda, barra de rank/XP, cartões MODO e DESAFIOS, navegação inferior e o preview do Runner desenhando um Arc em loop. Depende de Wallet, progressão e modos — a marca e o botão JOGAR já estão aplicados | 02 | 06+ |
+| BL-024 | feature | Eco de grade e brilho do campo no fundo do menu. A malha já existe em `field_background.gdshader` (ArenaView); falta reaproveitá-la fora da partida | 02 | 08 |
+| BL-025 | debt | Espaçamento e tamanho de fonte da HUD da partida ainda em número solto (offsets de `match_hud_builder.gd`, `HEADER_CONTENT_HEIGHT`, `ACTIONS_HEIGHT`). Cor e raio já saem dos tokens; medida de espaço e tipografia ainda não | 02 | 08 |
+| BL-026 | debt | A contagem regressiva nasce no centro exato e cai por cima do Runner do jogador, que também nasce centrado (visto na captura de `tools/dev/shot.gd`) | 02 | 06 |
+| BL-027 | debt | `apps/mobile/src/` e `src/` na raiz são duas cópias da mesma árvore (113 e 194 arquivos), as duas versionadas. Só `apps/mobile/` tem `project.godot`; os gates (`lint_gdscript.sh`, `validate-repo.sh`) só olham `apps/`. Decidir e apagar a morta | 02 | sem fase |
+| BL-028 | debt | `MatchScreen.show_backwash()` e `show_runner_died()` montam texto de UI em código (`"BACKWASH • RASTRO REINICIADO"`), contra a regra 2 do design system: tudo por chave de tradução | 02 | 07 |
 
 ## Bugs conhecidos
 

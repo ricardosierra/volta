@@ -10,12 +10,12 @@ config_version=5
 
 [application]
 
-boot_splash/bg_color=Color(0.0431373, 0.0509804, 0.0705882, 1)
-boot_splash/image="res://assets/brand/volta_boot_splash.png"
 config/name="VOLTA"
 config/version="0.1.2"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.0431373, 0.0509804, 0.0705882, 1)
+boot_splash/image="res://assets/brand/volta_boot_splash.png"
 config/icon="res://assets/brand/volta_app_icon.png"
 config/macos_native_icon="res://assets/brand/volta_app_icon.png"
 config/windows_native_icon="res://assets/brand/volta_app_icon.png"
@@ -34,11 +34,14 @@ window/size/viewport_width=1080
 window/size/viewport_height=1920
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation="portrait"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
 
 [physics]
 
-common/physics_ticks_per_second=60
 common/max_physics_steps_per_frame=4
 
 [rendering]

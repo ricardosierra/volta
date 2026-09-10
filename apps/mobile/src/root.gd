@@ -8,8 +8,15 @@ var _game_camera: GameCamera
 var _arena_view: ArenaView
 var _territory_view: TerritoryView
 var _config: ConfigService
+var _theme: ThemeService
+var _server_main: ServerMain
+var _arena_3d_view: Arena3DView
 
 func _ready() -> void:
+	if "--server" in OS.get_cmdline_args():
+		_server_main = ServerMain.new()
+		add_child(_server_main)
+		return
 	# Mesma razao do ScreenStack: o composition root nao e um widget. Sem isso ele
 	# consome o toque antes de virar unhandled_input (GSD 02, Plano 02-07).
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -17,11 +24,14 @@ func _ready() -> void:
 	var ui_layer := CanvasLayer.new()
 	add_child(ui_layer)
 
+	_config = Bootstrap.registry.resolve("config") as ConfigService
+	_theme = Bootstrap.registry.resolve("theme") as ThemeService
+
 	screen_stack = ScreenStack.new()
+	# Antes de qualquer push: a paleta precisa estar na pilha antes da primeira tela.
+	screen_stack.theme_service = _theme
 	ui_layer.add_child(screen_stack)
 	screen_stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	_config = Bootstrap.registry.resolve("config") as ConfigService
 
 	var splash := SplashScreen.new()
 	splash.finished.connect(_show_main_menu)
@@ -65,9 +75,14 @@ func _start_match() -> void:
 func _wire_match_presentation(match_screen: MatchScreen) -> void:
 	# A grade so existe depois de setup_match(); e' o composition root que liga os dois
 	# lados, a simulacao nao conhece quem desenha.
-	_territory_view.setup(_match_director.grid, _match_director.arena.limits)
+	_territory_view.setup(_match_director.grid, _match_director.arena.limits, _palette())
+	_arena_3d_view.setup(_match_director, _palette())
 	_match_director.territory_changed.connect(func(_id: int, _n: int) -> void:
 		_territory_view.refresh())
+	_match_director.runner_backwashed.connect(match_screen.show_backwash)
+	_match_director.runner_died.connect(match_screen.show_runner_died)
+	_match_director.player_won.connect(match_screen.show_player_won)
+	_match_director.match_ended.connect(_on_match_ended)
 	match_screen.set_bot_count(3)
 
 	# Zoom dinamico (MOV-06, balance.md §11): a GameCamera le a % de Claim do jogador na
@@ -95,14 +110,25 @@ func _build_presentation() -> void:
 	# Antes do spawner: a ArenaView e o chao sob os Runners (z_index -100).
 	_arena_view = ArenaView.new()
 	add_child(_arena_view)
-	_arena_view.setup(_match_director.arena)
+	_arena_view.setup(_match_director.arena, _palette())
 
 	# Entre o chao e os Runners: o territorio capturado, em 1 draw call.
 	_territory_view = TerritoryView.new()
 	add_child(_territory_view)
 
+	_arena_3d_view = Arena3DView.new()
+	add_child(_arena_3d_view)
+	# O modo 3D assume a apresentação da partida; os nós 2D continuam disponíveis para
+	# comparação/debug, mas não cobrem o palco 3D.
+	_arena_view.visible = false
+	_territory_view.visible = false
+
 	_runner_view_spawner = RunnerViewSpawner.new()
 	add_child(_runner_view_spawner)
+	# O Runner, o Arc que ele desenha, o territorio que ele fecha e a moldura da HUD sao a
+	# MESMA cor -- a do papel player.N. Cada um tinha a sua antes, e o jogador aparecia em
+	# quatro tons diferentes na mesma tela.
+	_runner_view_spawner.set_palette(_palette())
 	_runner_view_spawner.watch(_match_director)
 
 	_game_camera = GameCamera.new()
@@ -110,6 +136,14 @@ func _build_presentation() -> void:
 	if _config:
 		_game_camera.setup(_config.camera(), _match_director.arena)
 	_game_camera.make_current()
+
+
+## Os papeis de cor do tema ativo. Fora da arvore montada -- num teste que instancia o root
+## sozinho -- cai no ThemePalette padrao, que tem os mesmos valores de neon.tres.
+func _palette() -> ThemePalette:
+	if _theme != null:
+		return _theme.palette()
+	return ThemePalette.new()
 
 
 func _frame_camera_to(match_screen: MatchScreen) -> void:
@@ -141,5 +175,28 @@ func _return_to_menu() -> void:
 		_territory_view.queue_free()
 		_territory_view = null
 
+	if is_instance_valid(_arena_3d_view):
+		_arena_3d_view.queue_free()
+		_arena_3d_view = null
+
 	if screen_stack and screen_stack.can_pop():
 		screen_stack.pop()
+
+
+func _on_match_ended(result: MatchResult) -> void:
+	if not screen_stack or not is_instance_valid(_match_director):
+		return
+
+	var results := ResultsScreen.new()
+	results.menu_requested.connect(_on_results_menu_requested)
+	# O restart completo continua sendo tratado pelo fluxo de menu até a fase de Match Loop;
+	# mesmo assim a partida encerrada precisa sempre entregar o jogador a uma tela de resultado.
+	results.play_again_requested.connect(_on_results_menu_requested)
+	screen_stack.push(results)
+	results.show_results(result)
+
+
+func _on_results_menu_requested() -> void:
+	if screen_stack and screen_stack.can_pop():
+		screen_stack.pop()
+	_return_to_menu()

@@ -18,8 +18,12 @@ Margem lateral padrão da tela: `lg` (24). Nunca menos que `md` (16) em nenhuma 
 ### Raio
 
 ```text
-sm 8 · md 16 · lg 24 · pill 999
+sm 4 · md 8 · lg 16 · pill 999
 ```
+
+Valores conferidos contra o canvas `VOLTA — Redesenho` (artboard Tokens) e contra
+`ThemePalette`. O texto anterior desta seção dizia `sm 8 · md 16 · lg 24` e discordava dos
+dois — era o texto que estava errado.
 
 ### Tipografia
 
@@ -78,7 +82,7 @@ Nada acima de 300 ms. Transição de tela: 250 ms.
 
 | Componente | Regras |
 |---|---|
-| `VButton` | altura mínima 56 dp, alvo de toque ≥ 48 dp, 3 variantes (primary, secondary, ghost), estados: normal, pressed, disabled, loading; háptico mínimo no toque |
+| `VButton` | altura mínima 60 dp, alvo de toque ≥ 48 dp, 3 variantes (primary, secondary, ghost), estados: normal, pressed, disabled, loading; háptico mínimo no toque |
 | `VIconButton` | 48 × 48 dp mínimo, sempre com rótulo acessível |
 | `VCard` | `bg.surface`, raio `md`, padding `md` |
 | `VToggle` | rótulo à esquerda, estado à direita, área de toque cobre a linha inteira |
@@ -111,8 +115,41 @@ no gate de acessibilidade, GSD 20).
 ## 5. Regras invioláveis
 
 1. Nenhum valor de espaçamento, cor, raio ou duração fora dos tokens.
+   **Verificado por máquina:** `tools/ci/lint_design_tokens.sh` recusa `Color("…")` e
+   `Color(r, g, b)` fora de `ui/design_system/tokens/`, e cobra que o `Bootstrap` registre o
+   serviço `theme` e que a `ScreenStack` o injete — sem essas duas ligações o design system
+   volta a ser código morto, que foi exatamente o estado encontrado em 2026-09-09.
+   Um `Color` que carrega **dado** e não cor (índice de dono numa textura de paleta, por
+   exemplo) passa marcado com `color-data:` e uma explicação.
 2. Nenhum texto hardcoded: tudo por chave de tradução, desde GSD 07.
 3. Todo estado interativo tem feedback visual em < 100 ms.
 4. Nenhum elemento crítico depende só de cor (Pilar 3 e acessibilidade).
 5. Toda tela funciona em 16:9 e em 20:9 sem ajuste manual.
 6. Nenhum popup pode aparecer durante `Playing` sem ação do jogador.
+
+## 6. Onde o CSS do canvas não cabe no Godot
+
+O canvas é desenhado em HTML. Duas coisas dele não têm equivalente direto e a tradução fica
+registrada aqui, não escondida no código:
+
+| No canvas | No Godot | Por quê |
+|---|---|---|
+| `text-shadow: 0 0 40px rgba(0,229,255,.35)` no título | sem halo | `Label` não desfoca sombra; `shadow_outline_size` engrossa um contorno **duro** e no corpo do título vira adesivo com keyline. Volta quando o título virar arte gerada |
+| grade e brilho de fundo do menu em SVG | ainda não | a mesma malha já existe em `field_background.gdshader` (ArenaView); reaproveitá-la no menu é item de backlog, não tradução |
+
+## 7. Como o tema chega na tela
+
+```text
+Bootstrap (autoload)  registra "theme" → ThemeService.load_theme()
+      ↓
+root.gd               resolve do ServiceRegistry, entrega à ScreenStack e à apresentação
+      ↓
+ScreenStack.push()    injeta em cada Screen ANTES de on_pushed() — é on_pushed que monta a UI
+      ↓
+Screen.palette()      papéis de cor; fora da árvore cai num ThemePalette padrão, nunca null
+```
+
+Na apresentação a injeção é do composition root: `ArenaView.setup()`, `TerritoryView.setup()`
+e `RunnerViewSpawner.set_palette()`, que repassa para cada `RunnerView` e `ArcRenderer`.
+É isso que faz o Runner, o Arc que ele desenha, o território que ele fecha e a moldura da
+HUD serem a **mesma** cor. Cada uma dessas quatro camadas tinha a sua própria lista antes.

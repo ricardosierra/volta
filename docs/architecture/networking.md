@@ -77,6 +77,15 @@ Cliente                                  Servidor (Godot headless)
 **Explicitamente proibido:** sincronizar `Node`s do Godot pela rede e torcer para a física
 concordar. Sincronizamos **estado de simulação**, que é determinístico por construção (R8.5).
 
+### Implementação do protótipo
+
+`Matchmaker` cria uma sessão autoritativa quando o primeiro jogador chega. Entradas posteriores
+com vaga são adicionadas ao mesmo `MatchDirector`, e recebem um snapshot binário contendo tick,
+tempo, Runners, Claim e Arc atuais. Assim, entrar no meio da partida não cria uma segunda arena
+nem reinicia o território; o novo Runner passa a usar o mesmo relógio e a mesma resolução de
+Seal/Break. A sessão também rejeita entradas fora de ordem ou direção impossível antes de tocar
+na simulação.
+
 ## 4. Ordem de implementação
 
 | Fase | Entrega |

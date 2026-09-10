@@ -5,8 +5,15 @@
 [resource]
 script = ExtResource("1_profile")
 difficulty_level = "rookie"
+risk_tolerance = 0.3
+aggression = 0.15
+target_selection = "nearest"
+expansion_preference = "frontier"
+enemy_awareness = 0.3
+escape_threshold = 0.6
 reaction_delay_ms = 450.0
 error_rate = 0.35
+patrol_radius_cells = 5
 weight_expand_frontier = 1.0
 weight_expand_deep = 0.2
 weight_steal_from = 0.1

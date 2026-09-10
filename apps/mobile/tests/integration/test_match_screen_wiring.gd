@@ -69,3 +69,21 @@ func test_play_area_rect_matches_pre_existing_pixel_layout_with_zero_safe_area()
 	assert_almost_eq(rect.position.x, MatchScreen.FIELD_MARGIN, 0.01)
 	assert_gt(rect.size.y, 200.0)
 	assert_lt(rect.end.y, screen.size.y)
+
+
+func test_combat_feedback_updates_the_match_status() -> void:
+	var screen: MatchScreen = add_child_autofree(MatchScreen.new())
+	screen.size = Vector2(1080, 1920)
+	screen.on_pushed()
+
+	screen.show_backwash(0)
+	assert_eq(screen._status_label.text, "BACKWASH  •  RASTRO REINICIADO")
+
+	screen.show_runner_died(0, 1, EliminationService.Cause.BREAK)
+	assert_eq(screen._status_label.text, "VOCÊ FOI CORTADO")
+
+	screen.show_runner_died(2, 0, EliminationService.Cause.BREAK)
+	assert_eq(screen._status_label.text, "RIVAL 2 ELIMINADO")
+
+	screen.show_player_won()
+	assert_eq(screen._status_label.text, "VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS")

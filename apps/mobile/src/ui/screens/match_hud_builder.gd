@@ -9,33 +9,51 @@ extends RefCounted
 ## overlay de fim de partida virou a tela dedicada ResultsScreen
 ## (apps/mobile/src/ui/screens/results_screen.gd), empilhada quando o jogo entra em
 ## GameState.Id.RESULTS — não existe mais build_result_overlay() aqui.
+##
+## Toda cor daqui vem de `ThemePalette` (papéis) e todo StyleBox sai do `StyleKit`, que é a
+## fábrica do design system. A paleta é sempre um parâmetro: esta é uma fábrica estática, e
+## uma fábrica estática que resolve o próprio tema vira singleton disfarçado.
 
-static func build_hud(parent: Control, header_top: float) -> Dictionary:
+## Opacidade da sombra de texto sobre o campo. O texto da HUD flutua sobre a partida; sem
+## sombra ele some quando o Runner passa por baixo.
+const SHADOW_ALPHA_STRONG: float = 0.7
+const SHADOW_ALPHA_SOFT: float = 0.55
+
+static func build_hud(parent: Control, header_top: float, palette: ThemePalette = null) -> Dictionary:
+	var colors := _colors(palette)
 	var elements: Dictionary = {}
-	_build_top_bar(parent, header_top, elements)
-	_build_status_row(parent, header_top, elements)
-	_build_countdown_label(parent, elements)
-	_build_hint_label(parent, elements)
-	_build_actions(parent, elements)
+	_build_top_bar(parent, header_top, elements, colors)
+	_build_status_row(parent, header_top, elements, colors)
+	_build_countdown_label(parent, elements, colors)
+	_build_hint_label(parent, elements, colors)
+	_build_actions(parent, elements, colors)
 	return elements
 
 
-static func _build_top_bar(parent: Control, header_top: float, elements: Dictionary) -> void:
+## Os papéis de cor do tema. Sem injeção — num teste que chama a fábrica direto — cai no
+## ThemePalette padrão, cujos valores são os mesmos de neon.tres.
+static func _colors(palette: ThemePalette) -> ThemePalette:
+	if palette != null:
+		return palette
+	return ThemePalette.new()
+
+
+static func _build_top_bar(parent: Control, header_top: float, elements: Dictionary, colors: ThemePalette) -> void:
 	var top_bar := HBoxContainer.new()
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_left = MatchScreen.PANEL_MARGIN
+	top_bar.offset_left = MatchScreen.panel_margin()
 	top_bar.offset_top = header_top + 14.0
-	top_bar.offset_right = -MatchScreen.PANEL_MARGIN
+	top_bar.offset_right = -MatchScreen.panel_margin()
 	top_bar.offset_bottom = header_top + 112.0
 	top_bar.add_theme_constant_override("separation", 12)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(top_bar)
 
-	var opponents_label := make_hud_label("RIVAIS 0", HORIZONTAL_ALIGNMENT_LEFT, 38)
+	var opponents_label := make_hud_label("RIVAIS 0", HORIZONTAL_ALIGNMENT_LEFT, 38, colors)
 	opponents_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(opponents_label)
 
-	var time_label := make_hud_label("00:00", HORIZONTAL_ALIGNMENT_RIGHT, 38)
+	var time_label := make_hud_label("00:00", HORIZONTAL_ALIGNMENT_RIGHT, 38, colors)
 	time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(time_label)
 
@@ -44,8 +62,8 @@ static func _build_top_bar(parent: Control, header_top: float, elements: Diction
 	elements["time_label"] = time_label
 
 
-static func _build_status_row(parent: Control, header_top: float, elements: Dictionary) -> void:
-	var status_label := make_hud_label("PARTIDA  •  VIRE PARA EXPLORAR A ARENA", HORIZONTAL_ALIGNMENT_CENTER, 36)
+static func _build_status_row(parent: Control, header_top: float, elements: Dictionary, colors: ThemePalette) -> void:
+	var status_label := make_hud_label("PARTIDA  •  VIRE PARA EXPLORAR A ARENA", HORIZONTAL_ALIGNMENT_CENTER, 36, colors)
 	status_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	status_label.offset_left = MatchScreen.FIELD_MARGIN
 	status_label.offset_top = header_top + 130.0
@@ -56,7 +74,7 @@ static func _build_status_row(parent: Control, header_top: float, elements: Dict
 	elements["status_label"] = status_label
 
 
-static func _build_countdown_label(parent: Control, elements: Dictionary) -> void:
+static func _build_countdown_label(parent: Control, elements: Dictionary, colors: ThemePalette) -> void:
 	var countdown_label := Label.new()
 	countdown_label.set_anchors_preset(Control.PRESET_CENTER)
 	countdown_label.offset_left = -180.0
@@ -64,8 +82,9 @@ static func _build_countdown_label(parent: Control, elements: Dictionary) -> voi
 	countdown_label.offset_right = 180.0
 	countdown_label.offset_bottom = 40.0
 	countdown_label.add_theme_font_size_override("font_size", 108)
-	countdown_label.add_theme_color_override("font_color", Color("f8fbff"))
-	countdown_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.7))
+	countdown_label.add_theme_color_override("font_color", colors.text_main)
+	countdown_label.add_theme_color_override(
+		"font_shadow_color", colors.tint(colors.background, SHADOW_ALPHA_STRONG))
 	countdown_label.add_theme_constant_override("shadow_offset_x", 4)
 	countdown_label.add_theme_constant_override("shadow_offset_y", 6)
 	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -76,8 +95,8 @@ static func _build_countdown_label(parent: Control, elements: Dictionary) -> voi
 	elements["countdown_label"] = countdown_label
 
 
-static func _build_hint_label(parent: Control, elements: Dictionary) -> void:
-	var hint_label := make_hud_label("DESLIZE OU USE AS SETAS PARA VIRAR", HORIZONTAL_ALIGNMENT_CENTER, 34)
+static func _build_hint_label(parent: Control, elements: Dictionary, colors: ThemePalette) -> void:
+	var hint_label := make_hud_label("DESLIZE OU USE AS SETAS PARA VIRAR", HORIZONTAL_ALIGNMENT_CENTER, 34, colors)
 	hint_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hint_label.offset_left = MatchScreen.FIELD_MARGIN
 	# Posição real vem de MatchScreen._layout_hud() (chamado por call_deferred a partir de
@@ -90,7 +109,7 @@ static func _build_hint_label(parent: Control, elements: Dictionary) -> void:
 	elements["hint_label"] = hint_label
 
 
-static func _build_actions(parent: Control, elements: Dictionary) -> void:
+static func _build_actions(parent: Control, elements: Dictionary, colors: ThemePalette) -> void:
 	var actions := CenterContainer.new()
 	actions.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	actions.offset_top = -236.0
@@ -102,13 +121,13 @@ static func _build_actions(parent: Control, elements: Dictionary) -> void:
 	row.add_theme_constant_override("separation", 20)
 	actions.add_child(row)
 
-	var pause_button := make_button("PAUSAR", Vector2(260.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36)
+	var pause_button := make_button("PAUSAR", Vector2(260.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(pause_button)
 
-	var settings_button := make_button("CONTROLES", Vector2(280.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36)
+	var settings_button := make_button("CONTROLES", Vector2(280.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(settings_button)
 
-	var exit_button := make_button("VOLTAR AO MENU", Vector2(360.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36)
+	var exit_button := make_button("VOLTAR AO MENU", Vector2(360.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(exit_button)
 
 	elements["actions"] = actions
@@ -117,12 +136,14 @@ static func _build_actions(parent: Control, elements: Dictionary) -> void:
 	elements["exit_button"] = exit_button
 
 
-static func make_hud_label(text: String, alignment: HorizontalAlignment, font_size: int) -> Label:
+static func make_hud_label(text: String, alignment: HorizontalAlignment, font_size: int, palette: ThemePalette = null) -> Label:
+	var colors := _colors(palette)
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Color("e5f1ff"))
-	label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
+	label.add_theme_color_override("font_color", colors.text_main)
+	label.add_theme_color_override(
+		"font_shadow_color", colors.tint(colors.background, SHADOW_ALPHA_SOFT))
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	label.horizontal_alignment = alignment
@@ -131,29 +152,15 @@ static func make_hud_label(text: String, alignment: HorizontalAlignment, font_si
 	return label
 
 
-static func make_button(text: String, minimum_size: Vector2, font_size: int) -> Button:
-	var button := Button.new()
+## Botão de ação de apoio da HUD. A caixa e os estados vêm do próprio `VButton`, que é o
+## componente do design system — esta fábrica só decide texto, tamanho de alvo e corpo.
+static func make_button(text: String, minimum_size: Vector2, font_size: int, palette: ThemePalette = null) -> VButton:
+	var button := VButton.new()
 	button.text = text
 	var touch_size := minimum_size
 	touch_size.y = maxf(touch_size.y, MatchScreen.MIN_TOUCH_TARGET_HEIGHT)
 	button.custom_minimum_size = touch_size
 	button.add_theme_font_size_override("font_size", font_size)
-	button.add_theme_color_override("font_color", Color("f7fbff"))
-	button.add_theme_color_override("font_hover_color", Color("ffffff"))
-	button.add_theme_stylebox_override("normal", style_box(Color("13283a"), Color("28506a"), 1, 12))
-	button.add_theme_stylebox_override("hover", style_box(Color("1a3d4f"), Color("6fffe9"), 2, 12))
-	button.add_theme_stylebox_override("pressed", style_box(Color("0d1e2e"), Color("f9c74f"), 2, 12))
+	button.variant = VButton.Variant.SECONDARY
+	button.set_palette(_colors(palette))
 	return button
-
-
-static func style_box(background: Color, border: Color, border_width: int, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = background
-	box.border_color = border
-	box.set_border_width_all(border_width)
-	box.set_corner_radius_all(radius)
-	box.content_margin_left = 20.0
-	box.content_margin_right = 20.0
-	box.content_margin_top = 12.0
-	box.content_margin_bottom = 12.0
-	return box

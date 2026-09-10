@@ -18,6 +18,8 @@ signal self_intersect(runner_id: int, intersection_cell: Vector2i)
 var runner_id: int
 var grid: TerritoryGrid
 var _cells: PackedInt32Array
+var _crossed_arc_owners: Array[int] = []
+var _self_intersected: bool = false
 
 
 func _init(id: int, target_grid: TerritoryGrid) -> void:
@@ -31,28 +33,49 @@ func _init(id: int, target_grid: TerritoryGrid) -> void:
 ## dispara self_intersect — exceto quando é simplesmente a ponta atual sendo revisitada
 ## (o runner parado na mesma célula entre dois ticks não é uma auto-interseção).
 func mark(from_cell: Vector2i, to_cell: Vector2i) -> void:
+	_crossed_arc_owners.clear()
+	_self_intersected = false
 	var path := ArcRasterizer.supercover_line(from_cell, to_cell)
 	for cell in path:
 		if not grid.is_valid(cell.x, cell.y):
 			continue
 
 		var idx := grid.cell_index(cell.x, cell.y)
+		var existing_arc_owner: int = grid._arc[idx]
+		if existing_arc_owner != TerritoryGrid.NO_ARC and existing_arc_owner != runner_id:
+			if not _crossed_arc_owners.has(existing_arc_owner):
+				_crossed_arc_owners.append(existing_arc_owner)
 
-		if grid._arc[idx] == runner_id:
+		if existing_arc_owner == runner_id:
 			var is_current_tip: bool = _cells.size() > 0 and _cells[_cells.size() - 1] == idx
 			if not is_current_tip:
+				_self_intersected = true
 				self_intersect.emit(runner_id, cell)
 			continue
 
 		grid._arc[idx] = runner_id
+		grid.register_arc_cell(runner_id, idx)
 		_cells.append(idx)
+
+
+## Donos de Arc encontrados antes de a célula ser sobrescrita. O MatchDirector consome isto
+## no mesmo tick para que atravessar um Arc longo não apague a evidência do Break.
+func crossed_arc_owners() -> Array[int]:
+	return _crossed_arc_owners.duplicate()
+
+
+func self_intersected() -> bool:
+	return _self_intersected
 
 
 func clear() -> void:
 	for idx in _cells:
 		if grid._arc[idx] == runner_id:
 			grid._arc[idx] = TerritoryGrid.NO_ARC
+		grid.unregister_arc_cell(runner_id, idx)
 	_cells.clear()
+	_crossed_arc_owners.clear()
+	_self_intersected = false
 
 
 func length() -> int:

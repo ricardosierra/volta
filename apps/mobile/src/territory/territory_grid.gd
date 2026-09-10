@@ -14,6 +14,9 @@ extends RefCounted
 const NEUTRAL_OWNER: int = 254
 const BLOCKED: int = 255
 const NO_ARC: int = 255
+const NEIGHBOR_DX: Array[int] = [1, -1, 0, 0]
+const NEIGHBOR_DY: Array[int] = [0, 0, 1, -1]
+const FRONTIER_SCAN_LIMIT_CELLS: int = 16
 
 var width: int
 var height: int
@@ -24,6 +27,7 @@ var _arc: PackedByteArray
 var _claim_count: PackedInt32Array
 var _playable_count: int = 0
 var _space: GridSpace
+var _arc_cells_by_owner: Dictionary = {}
 
 
 ## Redimensiona os arrays e aplica a geometria bloqueada (obstáculos estáticos do Field —
@@ -44,6 +48,7 @@ func setup(w: int, h: int, blocked: Array[Vector2i] = []) -> void:
 	_arc.fill(NO_ARC)
 
 	_claim_count = PackedInt32Array()
+	_arc_cells_by_owner.clear()
 
 	for b in blocked:
 		if is_valid(b.x, b.y):
@@ -62,6 +67,7 @@ func reset() -> void:
 			_owner[i] = NEUTRAL_OWNER
 	_arc.fill(NO_ARC)
 	_claim_count.fill(0)
+	_arc_cells_by_owner.clear()
 
 
 func is_valid(x: int, y: int) -> bool:
@@ -86,6 +92,52 @@ func arc_owner_of(x: int, y: int) -> int:
 	return BLOCKED
 
 
+func nearest_arc_point(owner_id: int, origin: Vector2, radius: float) -> Vector2:
+	if _space == null or radius <= 0.0:
+		return Vector2(-1.0, -1.0)
+
+	var nearest := Vector2(-1.0, -1.0)
+	var nearest_distance := INF
+	var radius_squared := radius * radius
+	var arc_cells: Dictionary = _arc_cells_by_owner.get(owner_id, {})
+	for raw_idx in arc_cells.keys():
+		var idx: int = raw_idx
+		var x := idx % width
+		var y := idx / width
+		if arc_owner_of(x, y) != owner_id:
+			arc_cells.erase(raw_idx)
+			continue
+		var point := _space.cell_to_world_center(Vector2i(x, y))
+		var distance := origin.distance_squared_to(point)
+		if distance <= radius_squared and distance < nearest_distance:
+			nearest_distance = distance
+			nearest = point
+	return nearest
+
+
+## Retorna o ponto jogável mais próximo que encosta no Claim do Runner. A IA usa este
+## ponto para sair de casa por uma fronteira real, em vez de repetir um quadrado fixo que
+## pode ficar todo dentro do Claim depois de uma captura grande.
+func nearest_claim_frontier(owner_id: int, origin: Vector2, radius: float) -> Vector2:
+	if _space == null or radius <= 0.0:
+		return Vector2(-1.0, -1.0)
+
+	var center := cell_at(origin)
+	var radius_cells := mini(maxi(1, int(ceil(radius / _space.cell_size))), FRONTIER_SCAN_LIMIT_CELLS)
+	var nearest := Vector2(-1.0, -1.0)
+	var nearest_distance := INF
+	for y in range(maxi(0, center.y - radius_cells), mini(height, center.y + radius_cells + 1)):
+		for x in range(maxi(0, center.x - radius_cells), mini(width, center.x + radius_cells + 1)):
+			if not _is_frontier_cell(x, y, owner_id):
+				continue
+			var point := _space.cell_to_world_center(Vector2i(x, y))
+			var distance := origin.distance_squared_to(point)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest = point
+	return nearest
+
+
 func is_blocked(x: int, y: int) -> bool:
 	return owner_of(x, y) == BLOCKED
 
@@ -103,6 +155,10 @@ func configure_grid_space(cell_size: float) -> void:
 func cell_at(world_pos: Vector2) -> Vector2i:
 	assert(_space != null, "TerritoryGrid.cell_at() chamado antes de configure_grid_space()")
 	return _space.world_to_cell(world_pos)
+
+
+func grid_space() -> GridSpace:
+	return _space
 
 
 func set_owner(x: int, y: int, runner_id: int) -> void:
@@ -156,6 +212,26 @@ func claim_percent(runner_id: int) -> float:
 	return float(claim_cells(runner_id)) / float(_playable_count)
 
 
+func owner_snapshot() -> PackedByteArray:
+	return _owner.duplicate()
+
+
+func arc_snapshot() -> PackedByteArray:
+	return _arc.duplicate()
+
+
+func register_arc_cell(owner_id: int, cell_index_value: int) -> void:
+	if not _arc_cells_by_owner.has(owner_id):
+		_arc_cells_by_owner[owner_id] = {}
+	var cells: Dictionary = _arc_cells_by_owner[owner_id]
+	cells[cell_index_value] = true
+
+
+func unregister_arc_cell(owner_id: int, cell_index_value: int) -> void:
+	var cells: Dictionary = _arc_cells_by_owner.get(owner_id, {})
+	cells.erase(cell_index_value)
+
+
 func _ensure_claim_capacity(runner_id: int) -> void:
 	if runner_id >= _claim_count.size():
 		_claim_count.resize(runner_id + 1)
@@ -167,3 +243,12 @@ func _recompute_playable_count() -> void:
 		if _owner[i] != BLOCKED:
 			playable += 1
 	_playable_count = playable
+
+
+func _is_frontier_cell(x: int, y: int, owner_id: int) -> bool:
+	if not is_valid(x, y) or is_blocked(x, y) or owner_of(x, y) == owner_id:
+		return false
+	for i in range(4):
+		if owner_of(x + NEIGHBOR_DX[i], y + NEIGHBOR_DY[i]) == owner_id:
+			return true
+	return false

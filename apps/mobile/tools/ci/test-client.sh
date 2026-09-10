@@ -20,7 +20,7 @@ fi
 
 # --import primeiro: gera .godot/ e o cache de classes. Sem isso, a primeira execução
 # headless num checkout limpo não resolve autoloads/class_name (verificado desde a 4.3; segue valendo na 4.7.2).
-"$GODOT_BIN" --headless --path "$mobile_dir" --import >/dev/null 2>&1 || true
+"$GODOT_BIN" --headless --path "$mobile_dir" --import --quit >/dev/null 2>&1 || true
 "$GODOT_BIN" --headless --path "$mobile_dir" -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
 code=$?
 if [ $code -eq 0 ]; then
