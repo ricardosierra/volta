@@ -52,6 +52,9 @@ signal final_push_started
 signal remote_runner_joined(peer_id: int, runner: Runner)
 
 var time_limit_sec: float = 180.0
+## Meta de dominio (R7.1): fracao de Claim que encerra a partida. Vem do MatchRules do modo
+## (balance.md §8); 0.0 significa "sem meta" ate setup_match() ler o modo.
+var domination_target: float = 0.0
 var time_elapsed: float = 0.0
 var is_final_push: bool = false
 var _victory_emitted: bool = false
@@ -446,6 +449,7 @@ func _spawn_position(index: int, total: int) -> Vector2:
 
 
 func setup_match(mode_config: Resource) -> void:
+	_read_mode_rules(mode_config)
 	runners.clear()
 	player_runner = null
 	_victory_emitted = false
@@ -497,17 +501,31 @@ func _spawn_bot(index: int, total_runners: int) -> void:
 	runner_spawned.emit(runner)
 
 
+## Le tempo e meta de dominio do modo. MatchRules (packages/shared/config/modes/*.tres) e a
+## fonte; um Resource generico so pode trazer os mesmos campos como metadado.
+func _read_mode_rules(mode_config: Resource) -> void:
+	time_elapsed = 0.0
+	is_final_push = false
+	if mode_config is MatchRules:
+		var rules := mode_config as MatchRules
+		time_limit_sec = rules.time_limit_sec
+		domination_target = rules.domination_target
+		return
+	time_limit_sec = float(mode_config.get_meta("time_limit_sec", time_limit_sec))
+	domination_target = float(mode_config.get_meta("domination_target", domination_target))
+
+
 func update_time(delta: float) -> void:
 	if game_state.current_state() == GameState.Id.PLAYING:
 		time_elapsed += delta
 		var remaining: float = time_limit_sec - time_elapsed
 
-		if remaining <= 30.0 and not is_final_push:
+		if time_limit_sec > 0.0 and remaining <= 30.0 and not is_final_push:
 			is_final_push = true
 			final_push_started.emit()
 
 
-func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService) -> void:
+func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService = null) -> void:
 	if game_state.current_state() != GameState.Id.PLAYING:
 		return
 
@@ -517,7 +535,7 @@ func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService) -> v
 
 	for r in runners:
 		var claim: float = grid.claim_percent(r.state.id)
-		var s: Variant = score_service.runner_scores.get(r.state.id)
+		var s: Variant = score_service.runner_scores.get(r.state.id) if score_service else null
 		var total_score: int = s.total_score if s else 0
 
 		placements.append({"id": r.state.id, "claim": claim, "score": total_score})
@@ -526,11 +544,11 @@ func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService) -> v
 			active_count += 1
 			last_alive = r.state.id
 
-		if claim >= 0.8: # Domination
+		if domination_target > 0.0 and claim >= domination_target:
 			_end_match(r.state.id, placements, "DOMINATION")
 			return
 
-	if time_elapsed >= time_limit_sec:
+	if time_limit_sec > 0.0 and time_elapsed >= time_limit_sec:
 		# Sort placements: claim desc, then score desc
 		placements.sort_custom(func(a, b):
 			if abs(a.claim - b.claim) > 0.001: return a.claim > b.claim
@@ -541,6 +559,13 @@ func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService) -> v
 
 	if active_count <= 1 and runners.size() > 1:
 		_end_match(last_alive, placements, "LAST_MAN_STANDING")
+		return
+
+	# Sem respawn implementado, o jogador eliminado ficaria assistindo uma partida que nunca
+	# acaba para ele. O vencedor e quem lidera em Claim no instante final (R7.2).
+	if player_runner and player_runner.state.fsm_state == RunnerState.State.ELIMINATED:
+		placements.sort_custom(func(a, b): return a.claim > b.claim)
+		_end_match(placements[0].id, placements, "PLAYER_ELIMINATED")
 
 
 func _end_match(winner: int, placements: Array, cause: String) -> void:
@@ -557,3 +582,5 @@ func _physics_process(delta: float) -> void:
 	if game_state.current_state() == GameState.Id.PLAYING:
 		step(delta)
 		update_time(delta)
+		if game_state.current_state() == GameState.Id.PLAYING:
+			check_end_conditions(grid)

@@ -9,5 +9,5 @@ bot_count = 3
 player_respawn = true
 respawn_delay_sec = 2.0
 win_condition = 0
-domination_target = 0.5
+domination_target = 0.6
 rules = []

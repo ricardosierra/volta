@@ -63,6 +63,10 @@ func _start_match() -> void:
 
 	var config := Resource.new()
 	config.set_meta("bot_count", 3)
+	var rules := load("res://resources/config/modes/classic.tres") as MatchRules
+	if rules:
+		config.set_meta("time_limit_sec", rules.time_limit_sec)
+		config.set_meta("domination_target", rules.domination_target)
 	_match_director.setup_match(config)
 
 	_wire_match_presentation(match_screen)

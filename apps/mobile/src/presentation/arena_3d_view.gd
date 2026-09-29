@@ -116,27 +116,76 @@ func _build_rim() -> void:
 
 func _build_landmarks() -> void:
 	var colors := _colors()
-	var ring := TorusMesh.new()
-	ring.inner_radius = 72.0
-	ring.outer_radius = 76.0
-	ring.rings = 32
-	ring.ring_segments = 12
-	var center := MeshInstance3D.new()
-	center.mesh = ring
-	center.position = _map_point(Vector2(_field_size.x * 0.5, _field_size.y * 0.5)) + Vector3.UP * 3.0
-	center.material_override = _material(colors.tint(colors.primary, 0.32), 1.0)
-	add_child(center)
+	var accent := colors.tint(colors.primary, 0.32)
+	var center := _map_point(Vector2(_field_size.x * 0.5, _field_size.y * 0.5))
+	var ring_model := ArtModels.instantiate("arena", "arena_center_ring", accent, 1.0)
+	if ring_model:
+		ring_model.position = center + Vector3.UP * 3.0
+		ring_model.scale = Vector3(76.0, 76.0, 76.0)
+		add_child(ring_model)
+	else:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 72.0
+		ring.outer_radius = 76.0
+		var fallback := MeshInstance3D.new()
+		fallback.mesh = ring
+		fallback.position = center + Vector3.UP * 3.0
+		fallback.material_override = _material(accent, 1.0)
+		add_child(fallback)
+	_build_arena_props(accent)
+
+
+## Pylons de canto, obstaculos, perigos e pontos de largada vindos da ArenaDefinition.
+func _build_arena_props(accent: Color) -> void:
+	var colors := _colors()
+	var definition := _director.arena.definition
+	for corner in [Vector2.ZERO, Vector2(_field_size.x, 0.0), _field_size, Vector2(0.0, _field_size.y)]:
+		_place_prop("arena_pylon", accent, _map_point(corner), Vector3(30.0, 30.0, 30.0), 1.0)
+	for spawn in definition.spawn_points:
+		_place_prop("arena_spawn_pad", accent, _map_point(spawn) + Vector3.UP * 1.0, Vector3(46.0, 46.0, 46.0), 0.8)
+	for rect in definition.blocked_rects:
+		_place_rect_prop("arena_block", accent, rect, 44.0, 0.6)
+	# Vermelho e reservado a perigo (art-direction §4).
+	for rect in definition.hazard_rects:
+		_place_rect_prop("arena_hazard", colors.danger, rect, 26.0, 1.4)
+
+
+func _place_prop(model: String, tint: Color, position: Vector3, scale: Vector3, emission: float) -> void:
+	var node := ArtModels.instantiate("arena", model, tint, emission)
+	if node == null:
+		return
+	node.position = position
+	node.scale = scale
+	add_child(node)
+
+
+## Preenche um retangulo do mundo (em unidades da simulacao) com um modelo de 1x1.
+func _place_rect_prop(model: String, tint: Color, rect: Rect2, height: float, emission: float) -> void:
+	var corner_a := _map_point(rect.position)
+	var corner_b := _map_point(rect.end)
+	var node := ArtModels.instantiate("arena", model, tint, emission)
+	if node == null:
+		return
+	node.position = (corner_a + corner_b) * 0.5
+	node.scale = Vector3(absf(corner_b.x - corner_a.x), height, absf(corner_b.z - corner_a.z))
+	add_child(node)
 
 
 func _add_runner(runner: Runner) -> void:
-	var pod := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 23.0
-	mesh.height = 46.0
-	mesh.radial_segments = 16
-	mesh.rings = 8
-	pod.mesh = mesh
-	pod.material_override = _material(_colors().player_color(runner.state.id), 1.5)
+	var color := _colors().player_color(runner.state.id)
+	var pod: Node3D = ArtModels.instantiate("runners", ArtModels.runner_shape(runner.state.id), color, 1.5)
+	if pod:
+		pod.scale = Vector3.ONE * 23.0
+	else:
+		var fallback := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 23.0
+		mesh.height = 46.0
+		mesh.radial_segments = 16
+		mesh.rings = 8
+		fallback.mesh = mesh
+		fallback.material_override = _material(color, 1.5)
+		pod = fallback
 	pod.position = _map_point(runner.state.position) + Vector3.UP * RUNNER_Y
 	add_child(pod)
 	_runner_nodes[runner.state.id] = pod
@@ -152,11 +201,11 @@ func _process(delta: float) -> void:
 	if not _director:
 		return
 	for runner in _director.runners:
-		var pod: MeshInstance3D = _runner_nodes.get(runner.state.id)
+		var pod: Node3D = _runner_nodes.get(runner.state.id)
 		if pod:
 			pod.visible = runner.state.fsm_state != RunnerState.State.ELIMINATED
 			pod.position = _map_point(runner.state.position) + Vector3.UP * (RUNNER_Y + sin(_elapsed * 5.0 + runner.state.id) * 3.0)
-			pod.rotation.y = runner.state.direction.angle()
+			pod.rotation.y = -runner.state.direction.angle()
 		_update_trail(runner)
 
 
