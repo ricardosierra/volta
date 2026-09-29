@@ -9,7 +9,28 @@
 - [ ] Season pass cosmético (GSD 25)
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
-## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.2.0...develop)
+## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.3.0...develop)
+
+---
+
+## [v0.3.0 (2026-09-29)](https://github.com/ricardosierra/volta/compare/v0.2.0...v0.3.0)
+
+### ✨ Novidades
+
+- [x] **Power-ups Bulwark e Overdrive na partida** — antes o sistema inteiro era código morto. Agora orbes nascem de 18 em 18 s (no máximo 3, nunca a menos de 10 células de um Runner, sorteio com semente para manter o determinismo), o Runner coleta ao tocar, e o efeito vale: Bulwark absorve **um** Break e não protege de Squeeze; Overdrive dá +45 % de velocidade sem mexer no giro, por 3,0 s. Números em `packages/shared/config/balance/powerups.tres`; Domination não tem power-ups
+- [x] **Respawn** — o passo 7 do `step()` era só um comentário. Runner eliminado renasce após 1,5 s (3,0 s no Time Attack; Survival não renasce) no ponto de largada mais distante dos vivos, evitando Claim alheio (R8.4, E10)
+- [x] **Pontuação** — `ScoreService` nunca era instanciado e usava números próprios (10/15/500). Agora usa o `ScoreBalance`: célula 4 (roubada ×1,6), risco de 1,0× a 2,5× pelo comprimento do Arc, Final Push ×1,25, Break 600 + 300 por Break encadeado (teto de 5 degraus), 5 pontos por segundo vivo. A classificação de fim de partida passa a desempatar por pontos
+- [x] **Orbes e efeitos na arena 3D** — orbes verdes com forma própria (cristal para Bulwark, setas para Overdrive), casca translúcida no Runner com escudo e corpo alongado no Overdrive
+
+### 🐛 Correções
+
+- [x] **Overdrive não mudava a velocidade** — `StatBlock.get_speed()` ignorava `speed_multiplier`
+
+### 🔧 Técnico
+
+**Extrações por causa da regra dos 600 linhas:** `MatchDirector` chegou a 755 linhas; saíram `RespawnPlanner`, `MatchPowerUps`, `MatchEndRules`, `RemoteRoster`, `WorldSnapshot` e `ArenaDefinition.blocked_cells()`. A API pública do diretor não mudou.
+
+**Fora desta versão:** Surge (janelas de cadeia de Seal e Break) segue sem ligação; Arc Guard, Pulse, Amplify e Drag Field não existem como efeito; falta o aviso de spawn do orbe (pisca antes de existir). Os arquivos de terceiros do SuperTux em `assets/characters` e `assets/tiles` (1.068 arquivos, nenhuma referência no código, fora do `CREDITS.md` e contra a direção de arte) aguardam decisão de remoção.
 
 ---
 

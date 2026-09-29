@@ -14,10 +14,13 @@ var simulation_tick: int = 0
 
 ## O servidor mantém um único MatchDirector por mundo. Entradas remotas alimentam o mesmo
 ## pipeline do Runner local; não existe uma segunda cópia da grade para quem entra depois.
-var _remote_inputs: Dictionary = {}
-var _peer_runner_ids: Dictionary = {}
+var _remote := RemoteRoster.new()
 
 var _runner_balance: RunnerBalance = RunnerBalance.new()
+var _score_balance: ScoreBalance = ScoreBalance.new()
+var _surge_balance: SurgeBalance = SurgeBalance.new()
+## Pontuacao da partida (balance.md §4); recriada a cada setup_match().
+var score_service: ScoreService
 var _territory_balance: TerritoryBalance = TerritoryBalance.new()
 
 ## Grade de territorio da partida. Simulacao pura: a apresentacao le, nunca escreve.
@@ -50,12 +53,27 @@ signal runner_backwashed(runner_id: int)
 signal player_won
 signal final_push_started
 signal remote_runner_joined(peer_id: int, runner: Runner)
+## Um Bulwark absorveu um Break (power-ups.md §1). A apresentacao quebra a casca do escudo.
+signal shield_absorbed(runner_id: int, killer: int)
+## Um Runner eliminado renasceu (R7 / balance.md §8). A apresentacao volta a mostra-lo.
+signal runner_respawned(runner_id: int)
 
 var time_limit_sec: float = 180.0
 ## Meta de dominio (R7.1): fracao de Claim que encerra a partida. Vem do MatchRules do modo
 ## (balance.md §8); 0.0 significa "sem meta" ate setup_match() ler o modo.
 var domination_target: float = 0.0
 var time_elapsed: float = 0.0
+## Power-ups so existem nos modos que os habilitam (game-modes.md); comeca desligado.
+var powerups_enabled: bool = false
+## Respawn por modo (balance.md §8): Survival nao tem; os demais renascem apos o atraso.
+var respawn_enabled: bool = false
+var respawn_delay: float = 1.5
+var _respawn_planner := RespawnPlanner.new()
+## Semente da partida: o sorteio de orbes e determinístico dado (seed, inputs) (R8.5).
+var match_seed: int = 0
+var power_ups: PowerUpSpawner
+var power_up_service: PowerUpService
+var _match_power_ups: MatchPowerUps
 var is_final_push: bool = false
 var _victory_emitted: bool = false
 
@@ -86,6 +104,12 @@ func configure(config: ConfigService, arena_definition: ArenaDefinition, router:
 		var territory_balance := config.territory()
 		if territory_balance:
 			_territory_balance = territory_balance
+		var score_balance := config.score()
+		if score_balance:
+			_score_balance = score_balance
+		var surge_balance := config.surge()
+		if surge_balance:
+			_surge_balance = surge_balance
 	if arena_definition:
 		arena = Arena.new(arena_definition)
 	input_router = router
@@ -114,6 +138,9 @@ func step(delta: float) -> void:
 		if arena:
 			arena.resolve_boundaries(r.state)
 
+	_tick_power_ups(delta)
+	_tick_respawns(delta)
+	score_service.handle_survival_tick(runners, delta)
 	_advance_territory()
 	_resolve_combat()
 
@@ -130,7 +157,7 @@ func _setup_grid() -> void:
 	grid.setup(
 		arena.definition.width_cells,
 		arena.definition.height_cells,
-		_blocked_cells(arena.definition)
+		arena.definition.blocked_cells()
 	)
 	grid.configure_grid_space(arena.definition.cell_size)
 	seal_applier = SealApplier.new()
@@ -140,27 +167,6 @@ func _setup_grid() -> void:
 	_last_cells.clear()
 	_pending_arc_crossings.clear()
 	_pending_self_intersections.clear()
-
-
-func _blocked_cells(definition: ArenaDefinition) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var cell_size := definition.cell_size
-	if cell_size <= 0.0:
-		return cells
-
-	for blocked_rect in definition.blocked_rects:
-		if blocked_rect.size.x <= 0.0 or blocked_rect.size.y <= 0.0:
-			continue
-		var min_x := clampi(int(floor(blocked_rect.position.x / cell_size)), 0, definition.width_cells - 1)
-		var min_y := clampi(int(floor(blocked_rect.position.y / cell_size)), 0, definition.height_cells - 1)
-		var max_x := clampi(int(ceil(blocked_rect.end.x / cell_size)) - 1, 0, definition.width_cells - 1)
-		var max_y := clampi(int(ceil(blocked_rect.end.y / cell_size)) - 1, 0, definition.height_cells - 1)
-		for y in range(min_y, max_y + 1):
-			for x in range(min_x, max_x + 1):
-				var cell := Vector2i(x, y)
-				if not cells.has(cell):
-					cells.append(cell)
-	return cells
 
 
 ## Semeia o Claim inicial do Runner (balance.md secao 3: spawn_claim de 5x5 celulas) e cria o
@@ -232,7 +238,10 @@ func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
 	var result := SealSolver.solve(r.state.id, grid, tracker)
 	var captured := result.captured_cells.size()
 	if captured > 0:
+		var arc_length := tracker.length()
 		seal_applier.apply(result, grid, tracker)
+		score_service.handle_seal(r.state.id, captured, result.stolen_from_owners, arc_length,
+				_surge_push_multiplier())
 		territory_changed.emit(r.state.id, captured)
 	else:
 		tracker.clear()
@@ -242,6 +251,11 @@ func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
 ## Passos 4 e 6 do step(): detecta as colisoes de combate e aplica as mortes. A deteccao
 ## acontece inteira ANTES de qualquer aplicacao porque R5.4 exige simultaneidade — resolver
 ## um de cada vez faria o primeiro morrer e o segundo escapar por ordem de lista.
+## PUSH_MULT (R7.3): bonus de pontuacao nos ultimos 30 s.
+func _surge_push_multiplier() -> float:
+	return _score_balance.push_mult if is_final_push else 1.0
+
+
 func _resolve_combat() -> void:
 	if not grid or not resolver:
 		return
@@ -286,9 +300,11 @@ func _on_squeezed(victim: int, by_runner: int) -> void:
 		return
 
 	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
+	score_service.handle_break(by_runner, time_elapsed, _surge_balance.break_chain_window)
 	elimination.squeeze(victim, by_runner, grid, _trackers.get(victim))
 	territory_changed.emit(victim, 0)
 	runner_died.emit(victim, by_runner, EliminationService.Cause.SQUEEZE)
+	_schedule_respawn(victim)
 	_check_player_victory()
 
 
@@ -297,11 +313,21 @@ func _apply_break(victim: int, killer: int) -> void:
 	if victim_runner == null or victim_runner.state.fsm_state == RunnerState.State.ELIMINATED:
 		return
 
+	# Bulwark absorve UM Break; nao protege de Squeeze (por isso so aqui, nunca em _on_squeezed).
+	if power_up_service and power_up_service.consume_bulwark(victim, victim_runner.stats):
+		shield_absorbed.emit(victim, killer)
+		return
+
 	var cause := EliminationService.Cause.MUTUAL if killer == -1 else EliminationService.Cause.BREAK
+	if power_up_service:
+		power_up_service.clear_runner(victim, victim_runner.stats)
 	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
+	if killer != -1:
+		score_service.handle_break(killer, time_elapsed, _surge_balance.break_chain_window)
 	elimination.eliminate(victim, killer, cause, grid, _trackers.get(victim))
 	territory_changed.emit(victim, 0)
 	runner_died.emit(victim, killer, cause)
+	_schedule_respawn(victim)
 
 
 func _runner_by_id(runner_id: int) -> Runner:
@@ -312,7 +338,7 @@ func _runner_by_id(runner_id: int) -> Runner:
 
 
 func _check_player_victory() -> void:
-	if _victory_emitted or not player_runner or player_runner.state.fsm_state == RunnerState.State.ELIMINATED:
+	if respawn_enabled or _victory_emitted or not player_runner or player_runner.state.fsm_state == RunnerState.State.ELIMINATED:
 		return
 	if runners.size() <= 1:
 		return
@@ -321,19 +347,8 @@ func _check_player_victory() -> void:
 			return
 	_victory_emitted = true
 	if game_state and game_state.current_state() == GameState.Id.PLAYING:
-		_end_match(player_runner.state.id, _build_match_placements(), "LAST_MAN_STANDING")
+		_end_match(player_runner.state.id, MatchEndRules.placements(runners, grid, score_service), "LAST_MAN_STANDING")
 	player_won.emit()
-
-
-func _build_match_placements() -> Array:
-	var placements: Array = []
-	for runner in runners:
-		placements.append({
-			"id": runner.state.id,
-			"claim": grid.claim_percent(runner.state.id) if grid else 0.0,
-			"score": 0,
-		})
-	return placements
 
 
 func arc_tracker_for(runner_id: int) -> ArcTracker:
@@ -344,11 +359,10 @@ func arc_tracker_for(runner_id: int) -> ArcTracker:
 ## relógio dos participantes atuais; portanto um Seal ou Break visto por ele é exatamente o
 ## mesmo evento que os demais recebem.
 func add_remote_player(peer_id: int) -> Runner:
-	if _peer_runner_ids.has(peer_id):
-		return _runner_by_id(_peer_runner_ids[peer_id])
-	if _peer_runner_ids.is_empty() and player_runner:
-		_peer_runner_ids[peer_id] = player_runner.state.id
-		_remote_inputs[peer_id] = Vector2.UP
+	if _remote.has_peer(peer_id):
+		return _runner_by_id(_remote.runner_id_of(peer_id))
+	if _remote.is_empty() and player_runner:
+		_remote.bind(peer_id, player_runner.state.id)
 		if ai_scheduler:
 			ai_scheduler.all_runners = runners
 		remote_runner_joined.emit(peer_id, player_runner)
@@ -358,8 +372,7 @@ func add_remote_player(peer_id: int) -> Runner:
 	var runner := Runner.new(runner_id, spawn_pos, Vector2.UP, _runner_balance)
 	runners.append(runner)
 	_seed_runner_territory(runner)
-	_peer_runner_ids[peer_id] = runner_id
-	_remote_inputs[peer_id] = Vector2.UP
+	_remote.bind(peer_id, runner_id)
 	if ai_scheduler:
 		ai_scheduler.all_runners = runners
 	runner_spawned.emit(runner)
@@ -368,53 +381,30 @@ func add_remote_player(peer_id: int) -> Runner:
 
 
 func set_remote_input(peer_id: int, direction: Vector2) -> bool:
-	if not _peer_runner_ids.has(peer_id):
-		return false
-	if direction.length_squared() > 1.01:
-		return false
-	_remote_inputs[peer_id] = direction.normalized() if direction.length_squared() > 0.01 else Vector2.ZERO
-	return true
+	return _remote.set_input(peer_id, direction)
 
 
 func remove_remote_player(peer_id: int) -> bool:
-	if not _peer_runner_ids.has(peer_id):
+	if not _remote.has_peer(peer_id):
 		return false
-	var runner_id: int = _peer_runner_ids[peer_id]
+	var runner_id := _remote.runner_id_of(peer_id)
 	var runner := _runner_by_id(runner_id)
 	if runner:
 		runner.state.fsm_state = RunnerState.State.ELIMINATED
 		elimination.eliminate(runner_id, -1, EliminationService.Cause.BREAK, grid, _trackers.get(runner_id))
-	_peer_runner_ids.erase(peer_id)
-	_remote_inputs.erase(peer_id)
+	_remote.unbind(peer_id)
 	return true
 
 
 func world_snapshot() -> Dictionary:
-	var runner_states: Array[Dictionary] = []
-	for runner in runners:
-		runner_states.append({
-			"id": runner.state.id,
-			"position": runner.state.position,
-			"direction": runner.state.direction,
-			"state": runner.state.fsm_state
-		})
-	return {
-		"tick": simulation_tick,
-		"time": time_elapsed,
-		"width": grid.width if grid else 0,
-		"height": grid.height if grid else 0,
-		"owners": grid.owner_snapshot() if grid else PackedByteArray(),
-		"arcs": grid.arc_snapshot() if grid else PackedByteArray(),
-		"runners": runner_states
-	}
+	return WorldSnapshot.build(runners, grid, simulation_tick, time_elapsed)
 
 
 func _apply_remote_inputs() -> void:
-	for peer_id in _peer_runner_ids.keys():
-		var runner_id: int = _peer_runner_ids[peer_id]
-		var runner := _runner_by_id(runner_id)
+	for peer_id in _remote.peers():
+		var runner := _runner_by_id(_remote.runner_id_of(peer_id))
 		if runner and runner.state.fsm_state != RunnerState.State.ELIMINATED:
-			runner.set_desired_direction(_remote_inputs.get(peer_id, Vector2.UP))
+			runner.set_desired_direction(_remote.input_of(peer_id))
 
 
 func _next_runner_id() -> int:
@@ -450,12 +440,16 @@ func _spawn_position(index: int, total: int) -> Vector2:
 
 func setup_match(mode_config: Resource) -> void:
 	_read_mode_rules(mode_config)
+	_respawn_planner.reset()
+	if is_instance_valid(score_service):
+		score_service.queue_free()
+	score_service = ScoreService.new(_score_balance)
+	add_child(score_service)
 	runners.clear()
 	player_runner = null
 	_victory_emitted = false
 	simulation_tick = 0
-	_remote_inputs.clear()
-	_peer_runner_ids.clear()
+	_remote = RemoteRoster.new()
 	if is_instance_valid(ai_scheduler):
 		ai_scheduler.queue_free()
 	ai_scheduler = AIScheduler.new()
@@ -465,6 +459,7 @@ func setup_match(mode_config: Resource) -> void:
 	var total_runners := bot_count + 1
 
 	_setup_grid()
+	_setup_power_ups()
 
 	var spawn_pos: Vector2 = _spawn_position(0, total_runners) if arena else Vector2(540, 960)
 	player_runner = Runner.new(0, spawn_pos, Vector2.UP, _runner_balance)
@@ -488,6 +483,52 @@ func setup_match(mode_config: Resource) -> void:
 			game_state.request_transition(GameState.Id.COUNTDOWN)
 
 
+func _schedule_respawn(runner_id: int) -> void:
+	if respawn_enabled:
+		_respawn_planner.schedule(runner_id, respawn_delay)
+
+
+func _tick_respawns(delta: float) -> void:
+	for runner_id in _respawn_planner.tick(delta):
+		_respawn(runner_id)
+
+
+## Renasce no ponto de largada mais distante dos vivos (R8.4), sem cair em Claim alheio (E10).
+func _respawn(runner_id: int) -> void:
+	var runner := _runner_by_id(runner_id)
+	if runner == null or runner.state.fsm_state != RunnerState.State.ELIMINATED or grid == null:
+		return
+	var candidates: Array[Vector2] = []
+	if arena and arena.definition:
+		candidates.assign(arena.definition.spawn_points)
+	if candidates.is_empty():
+		candidates.append(_spawn_position(runner_id, runners.size()))
+	runner.state.position = _respawn_planner.pick_position(runner_id, runners, grid, candidates,
+			_territory_balance.spawn_claim_cells)
+	runner.state.direction = Vector2.UP
+	runner.state.desired_direction = Vector2.UP
+	runner.stats.speed_multiplier = 1.0
+	_seed_runner_territory(runner)
+	territory_changed.emit(runner_id, 0)
+	runner_respawned.emit(runner_id)
+
+
+func _setup_power_ups() -> void:
+	if is_instance_valid(_match_power_ups):
+		_match_power_ups.queue_free()
+	_match_power_ups = MatchPowerUps.new() if powerups_enabled else null
+	if _match_power_ups:
+		add_child(_match_power_ups)
+		_match_power_ups.setup(match_seed, runners)
+	power_ups = _match_power_ups.spawner if _match_power_ups else null
+	power_up_service = _match_power_ups.service if _match_power_ups else null
+
+
+func _tick_power_ups(delta: float) -> void:
+	if _match_power_ups:
+		_match_power_ups.tick(delta, runners, grid)
+
+
 func _spawn_bot(index: int, total_runners: int) -> void:
 	var runner := Runner.new(index + 1, _spawn_position(index + 1, total_runners), Vector2.UP, _runner_balance)
 	runners.append(runner)
@@ -501,8 +542,8 @@ func _spawn_bot(index: int, total_runners: int) -> void:
 	runner_spawned.emit(runner)
 
 
-## Le tempo e meta de dominio do modo. MatchRules (packages/shared/config/modes/*.tres) e a
-## fonte; um Resource generico so pode trazer os mesmos campos como metadado.
+## Le do modo tempo, meta de dominio, power-ups e respawn. MatchRules e a fonte; um Resource
+## generico so pode traze-los como metadado (root.gd e o matchmaker do servidor).
 func _read_mode_rules(mode_config: Resource) -> void:
 	time_elapsed = 0.0
 	is_final_push = false
@@ -510,9 +551,15 @@ func _read_mode_rules(mode_config: Resource) -> void:
 		var rules := mode_config as MatchRules
 		time_limit_sec = rules.time_limit_sec
 		domination_target = rules.domination_target
+		powerups_enabled = rules.powerups_enabled
+		respawn_enabled = rules.player_respawn
+		respawn_delay = rules.respawn_delay_sec
 		return
 	time_limit_sec = float(mode_config.get_meta("time_limit_sec", time_limit_sec))
 	domination_target = float(mode_config.get_meta("domination_target", domination_target))
+	powerups_enabled = bool(mode_config.get_meta("powerups_enabled", powerups_enabled))
+	respawn_enabled = bool(mode_config.get_meta("respawn_enabled", respawn_enabled))
+	respawn_delay = float(mode_config.get_meta("respawn_delay", respawn_delay))
 
 
 func update_time(delta: float) -> void:
@@ -525,47 +572,13 @@ func update_time(delta: float) -> void:
 			final_push_started.emit()
 
 
-func check_end_conditions(grid: TerritoryGrid, score_service: ScoreService = null) -> void:
+func check_end_conditions(grid_to_check: TerritoryGrid, scores: ScoreService = null) -> void:
 	if game_state.current_state() != GameState.Id.PLAYING:
 		return
-
-	var active_count: int = 0
-	var last_alive: int = -1
-	var placements: Array = []
-
-	for r in runners:
-		var claim: float = grid.claim_percent(r.state.id)
-		var s: Variant = score_service.runner_scores.get(r.state.id) if score_service else null
-		var total_score: int = s.total_score if s else 0
-
-		placements.append({"id": r.state.id, "claim": claim, "score": total_score})
-
-		if r.state.fsm_state != RunnerState.State.ELIMINATED:
-			active_count += 1
-			last_alive = r.state.id
-
-		if domination_target > 0.0 and claim >= domination_target:
-			_end_match(r.state.id, placements, "DOMINATION")
-			return
-
-	if time_limit_sec > 0.0 and time_elapsed >= time_limit_sec:
-		# Sort placements: claim desc, then score desc
-		placements.sort_custom(func(a, b):
-			if abs(a.claim - b.claim) > 0.001: return a.claim > b.claim
-			return a.score > b.score
-		)
-		_end_match(placements[0].id, placements, "TIME")
-		return
-
-	if active_count <= 1 and runners.size() > 1:
-		_end_match(last_alive, placements, "LAST_MAN_STANDING")
-		return
-
-	# Sem respawn implementado, o jogador eliminado ficaria assistindo uma partida que nunca
-	# acaba para ele. O vencedor e quem lidera em Claim no instante final (R7.2).
-	if player_runner and player_runner.state.fsm_state == RunnerState.State.ELIMINATED:
-		placements.sort_custom(func(a, b): return a.claim > b.claim)
-		_end_match(placements[0].id, placements, "PLAYER_ELIMINATED")
+	var verdict := MatchEndRules.evaluate(runners, grid_to_check, scores, time_elapsed, time_limit_sec,
+			domination_target, respawn_enabled, player_runner)
+	if not verdict.is_empty():
+		_end_match(verdict.winner, verdict.placements, verdict.cause)
 
 
 func _end_match(winner: int, placements: Array, cause: String) -> void:
@@ -583,4 +596,4 @@ func _physics_process(delta: float) -> void:
 		step(delta)
 		update_time(delta)
 		if game_state.current_state() == GameState.Id.PLAYING:
-			check_end_conditions(grid)
+			check_end_conditions(grid, score_service)

@@ -11,3 +11,4 @@ respawn_delay_sec = 3.0
 win_condition = 0
 domination_target = 0.0
 rules = []
+powerups_enabled = true

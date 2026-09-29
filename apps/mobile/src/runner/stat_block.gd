@@ -39,7 +39,7 @@ func get_speed() -> float:
 	var s := base_speed
 	for m in _speed_modifiers:
 		s += m
-	return maxf(0.0, s)
+	return maxf(0.0, s) * speed_multiplier
 
 func get_turn_rate() -> float:
 	var tr := base_turn_rate

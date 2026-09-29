@@ -1,29 +1,76 @@
 class_name PowerUpSpawner
 extends Node
 
-var orbs: Array[Vector2] = []
-var time_to_spawn: float = 15.0
+## Orbes coletáveis (power-ups.md, balance.md §9): 1 a cada `spawn_interval_sec`, no máximo
+## `max_orbs`, nunca a menos de `spawn_min_distance_cells` de um Runner ou de outro orbe.
+## O sorteio usa um RNG semeado — a simulação é determinística dado (seed, inputs) (R8.5).
+
+signal orb_spawned(orb: PowerUpOrb)
+signal orb_collected(orb: PowerUpOrb, runner_id: int)
+
+## Só os power-ups que existem como efeito. Os outros quatro do documento entram sem mexer aqui.
+const KINDS: Array[String] = ["bulwark", "overdrive"]
+const PLACEMENT_TRIES := 32
+
+var orbs: Array[PowerUpOrb] = []
+var time_to_spawn: float = 0.0
+
+var _balance: PowerUpBalance
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(balance: PowerUpBalance, match_seed: int) -> void:
+	_balance = balance if balance else PowerUpBalance.new()
+	_rng.seed = match_seed
+	orbs.clear()
+	time_to_spawn = _balance.spawn_interval_sec
+
 
 func tick(delta: float, runners: Array[Runner], grid: TerritoryGrid) -> void:
+	if _balance == null:
+		return
 	time_to_spawn -= delta
-	if time_to_spawn <= 0:
+	if time_to_spawn <= 0.0:
+		time_to_spawn = _balance.spawn_interval_sec
 		_spawn_orb(runners, grid)
-		time_to_spawn = randf_range(10.0, 25.0)
-		
 	_check_collection(runners)
 
+
 func _spawn_orb(runners: Array[Runner], grid: TerritoryGrid) -> void:
-	if orbs.size() >= 3:
+	if grid == null or orbs.size() >= _balance.max_orbs:
 		return
-		
-	# Find a random valid cell that is at least 300px away from all runners
-	var valid_pos := Vector2.ZERO
-	# In reality, this would search the grid
-	orbs.append(valid_pos)
+	var space := grid.grid_space()
+	var min_distance := float(_balance.spawn_min_distance_cells) * space.cell_size
+	for _attempt in PLACEMENT_TRIES:
+		var cell := Vector2i(_rng.randi_range(0, grid.width - 1), _rng.randi_range(0, grid.height - 1))
+		if grid.owner_of(cell.x, cell.y) == TerritoryGrid.BLOCKED:
+			continue
+		var position := space.cell_to_world_center(cell)
+		if _too_close(position, min_distance, runners):
+			continue
+		var orb := PowerUpOrb.new(position, KINDS[_rng.randi_range(0, KINDS.size() - 1)])
+		orbs.append(orb)
+		orb_spawned.emit(orb)
+		return
+
+
+func _too_close(position: Vector2, min_distance: float, runners: Array[Runner]) -> bool:
+	for r in runners:
+		if r.state.fsm_state != RunnerState.State.ELIMINATED and r.state.position.distance_to(position) < min_distance:
+			return true
+	for orb in orbs:
+		if orb.position.distance_to(position) < min_distance:
+			return true
+	return false
+
 
 func _check_collection(runners: Array[Runner]) -> void:
-	for r in runners:
-		for i in range(orbs.size() - 1, -1, -1):
-			if r.state.position.distance_to(orbs[i]) < 50.0:
+	for i in range(orbs.size() - 1, -1, -1):
+		for r in runners:
+			if r.state.fsm_state == RunnerState.State.ELIMINATED:
+				continue
+			if r.state.position.distance_to(orbs[i].position) <= _balance.pickup_radius:
+				var orb := orbs[i]
 				orbs.remove_at(i)
-				# Trigger effect logic via event bus
+				orb_collected.emit(orb, r.state.id)
+				break

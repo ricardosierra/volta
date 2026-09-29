@@ -67,6 +67,9 @@ func _start_match() -> void:
 	if rules:
 		config.set_meta("time_limit_sec", rules.time_limit_sec)
 		config.set_meta("domination_target", rules.domination_target)
+		config.set_meta("powerups_enabled", rules.powerups_enabled)
+		config.set_meta("respawn_enabled", rules.player_respawn)
+		config.set_meta("respawn_delay", rules.respawn_delay_sec)
 	_match_director.setup_match(config)
 
 	_wire_match_presentation(match_screen)
