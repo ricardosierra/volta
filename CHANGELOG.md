@@ -9,7 +9,29 @@
 - [ ] Season pass cosmético (GSD 25)
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
-## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.3.0...develop)
+## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.4.0...develop)
+
+---
+
+## [v0.4.0 (2026-09-29)](https://github.com/ricardosierra/volta/compare/v0.3.0...v0.4.0)
+
+### ✨ Novidades
+
+- [x] **Os seis power-ups do documento** — Arc Guard (4,0 s; células do Arc com mais de 1,5 s ficam incortáveis, a ponta continua vulnerável), Pulse (5,0 s; marcadores na borda do campo para cada Runner e cada Arc aberto), Amplify (o próximo Seal vale +75 % de pontos, teto de 12 s, nunca mais área) e Drag Field (6,0 s, raio de 6 células, −35 % de velocidade para todos que entram, inclusive quem o soltou; não ocupa o slot de efeito). Todos os números em `powerups.tres`
+- [x] **Aviso de spawn** — o orbe pisca 1,5 s antes de poder ser coletado (power-ups.md, regra 3); o valor entrou em `balance.md §9`
+- [x] **Surge** — Seals e Breaks em sequência sobem um nível de multiplicador (+15 % por nível, teto 1,90×), com janelas de 8 s (Seal) e 10 s (Break) e queda de um nível a cada 8 s parado. Antes o `SurgeService` nunca era instanciado e usava números próprios
+- [x] **Mais quatro modelos do Blender** — `item_arc_guard`, `item_pulse`, `item_amplify` e `item_drag_field` (21 modelos no total); cada power-up tem silhueta própria
+- [x] **Bônus de Seal composto** — Surge × Amplify × Final Push num único multiplicador de pontos
+
+### 🎨 Melhorias
+
+- [x] **Quem tem o efeito se vê de longe** — casca translúcida no Bulwark (cor do jogador) e no Amplify (dourada), corpo alongado no Overdrive, rastro branco com Arc Guard ativo
+
+### 🔧 Técnico
+
+**`PowerUpVisuals`:** toda a apresentação de power-ups saiu do `Arena3DView` para uma classe própria. `ArcTracker` ganhou idade por célula e um `guard` opcional; `StatBlock` ganhou `zone_multiplier` (Drag Field), separado do `speed_multiplier` do Overdrive. `Arena.spawn_position()` saiu do `MatchDirector`.
+
+**Ainda de fora:** ícone de power-up ativo na HUD e som próprio de cada efeito; o Pulse mostra a borda do campo, não a borda da tela.
 
 ---
 

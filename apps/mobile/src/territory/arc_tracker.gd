@@ -20,6 +20,12 @@ var grid: TerritoryGrid
 var _cells: PackedInt32Array
 var _crossed_arc_owners: Array[int] = []
 var _self_intersected: bool = false
+## Relogio da partida, atualizado pelo MatchDirector antes de cada `mark`. Da a idade das celulas.
+var now: float = 0.0
+## Arc Guard: Callable(owner_id: int, cell_index: int) -> bool. Devolve true quando a celula do
+## Arc de `owner_id` esta incortavel; atravessa-la nao conta como corte. Vazio = sem protecao.
+var guard: Callable = Callable()
+var _born: Dictionary = {} # cell index -> instante em que entrou no Arc
 
 
 func _init(id: int, target_grid: TerritoryGrid) -> void:
@@ -43,7 +49,8 @@ func mark(from_cell: Vector2i, to_cell: Vector2i) -> void:
 		var idx := grid.cell_index(cell.x, cell.y)
 		var existing_arc_owner: int = grid._arc[idx]
 		if existing_arc_owner != TerritoryGrid.NO_ARC and existing_arc_owner != runner_id:
-			if not _crossed_arc_owners.has(existing_arc_owner):
+			var guarded: bool = guard.is_valid() and bool(guard.call(existing_arc_owner, idx))
+			if not guarded and not _crossed_arc_owners.has(existing_arc_owner):
 				_crossed_arc_owners.append(existing_arc_owner)
 
 		if existing_arc_owner == runner_id:
@@ -56,10 +63,16 @@ func mark(from_cell: Vector2i, to_cell: Vector2i) -> void:
 		grid._arc[idx] = runner_id
 		grid.register_arc_cell(runner_id, idx)
 		_cells.append(idx)
+		_born[idx] = now
 
 
 ## Donos de Arc encontrados antes de a célula ser sobrescrita. O MatchDirector consome isto
 ## no mesmo tick para que atravessar um Arc longo não apague a evidência do Break.
+## Idade (s) de uma celula do Arc; 0.0 se a celula nao e deste Arc.
+func cell_age(cell_index: int) -> float:
+	return now - float(_born[cell_index]) if _born.has(cell_index) else 0.0
+
+
 func crossed_arc_owners() -> Array[int]:
 	return _crossed_arc_owners.duplicate()
 
@@ -74,6 +87,7 @@ func clear() -> void:
 			grid._arc[idx] = TerritoryGrid.NO_ARC
 		grid.unregister_arc_cell(runner_id, idx)
 	_cells.clear()
+	_born.clear()
 	_crossed_arc_owners.clear()
 	_self_intersected = false
 

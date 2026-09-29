@@ -1,46 +1,49 @@
 class_name SurgeService
-extends Node
+extends RefCounted
 
-var runner_surge: Dictionary = {} # id -> level (float)
-var config: Resource
+## Surge (docs/design/balance.md §5): Seals e Breaks em sequencia rapida sobem um nivel de
+## multiplicador; sem novos eventos o nivel cai um degrau a cada `surge_decay_interval`.
+## Multiplicador = 1 + nivel × surge_step, com teto em `surge_max_level` (1,90).
 
-signal surge_level_changed(runner_id: int, old_level: int, new_level: int)
+enum Kind { SEAL, BREAK }
 
-func _init(cfg: Resource) -> void:
-	config = cfg
+signal level_changed(runner_id: int, old_level: int, new_level: int)
 
-func ensure_runner(id: int) -> void:
-	if not runner_surge.has(id):
-		runner_surge[id] = 0.0
+var balance: SurgeBalance
+var _level: Dictionary = {} # runner id -> nivel no ultimo evento
+var _last_event: Dictionary = {} # runner id -> instante do ultimo evento
 
-func add_surge(runner_id: int, amount: float) -> void:
-	ensure_runner(runner_id)
-	var old: int = int(floor(runner_surge[runner_id]))
-	var max_lvl: int = config.get_meta("max_level", 5)
-	
-	runner_surge[runner_id] = min(runner_surge[runner_id] + amount, max_lvl)
-	
-	var new_lvl: int = int(floor(runner_surge[runner_id]))
-	if new_lvl != old:
-		surge_level_changed.emit(runner_id, old, new_lvl)
 
-func get_multiplier(runner_id: int) -> float:
-	ensure_runner(runner_id)
-	var lvl: int = int(floor(runner_surge[runner_id]))
-	return config.get_meta("base_mult", 1.0) + (lvl * config.get_meta("level_mult_step", 0.5))
+func _init(surge_balance: SurgeBalance = null) -> void:
+	balance = surge_balance if surge_balance else SurgeBalance.new()
 
-func tick(delta: float) -> void:
-	var decay: float = config.get_meta("decay_rate_per_sec", 0.5) * delta
-	for id in runner_surge.keys():
-		var old := int(floor(runner_surge[id]))
-		runner_surge[id] = max(0.0, runner_surge[id] - decay)
-		var new_lvl := int(floor(runner_surge[id]))
-		if new_lvl != old:
-			surge_level_changed.emit(id, old, new_lvl)
 
-func reset_surge(runner_id: int) -> void:
-	ensure_runner(runner_id)
-	var old := int(floor(runner_surge[runner_id]))
-	runner_surge[runner_id] = 0.0
-	if old != 0:
-		surge_level_changed.emit(runner_id, old, 0)
+## Nivel efetivo em `now`, ja com o decaimento aplicado.
+func level_at(runner_id: int, now: float) -> int:
+	var level: int = _level.get(runner_id, 0)
+	if level == 0:
+		return 0
+	var idle: float = now - float(_last_event[runner_id])
+	return maxi(0, level - int(floor(idle / balance.surge_decay_interval)))
+
+
+func multiplier(runner_id: int, now: float) -> float:
+	return 1.0 + float(level_at(runner_id, now)) * balance.surge_step
+
+
+## Registra um Seal ou Break. Sobe um nivel se cair dentro da janela do ultimo evento, ou se a
+## cadeia recomecou do zero; fora da janela, com nivel ainda vivo, so renova o relogio.
+func register(runner_id: int, kind: Kind, now: float) -> void:
+	var window := balance.seal_chain_window if kind == Kind.SEAL else balance.break_chain_window
+	var old := level_at(runner_id, now)
+	var within: bool = now - float(_last_event.get(runner_id, -INF)) <= window
+	var new_level := mini(old + 1, balance.surge_max_level) if (within or old == 0) else old
+	_level[runner_id] = new_level
+	_last_event[runner_id] = now
+	if new_level != old:
+		level_changed.emit(runner_id, old, new_level)
+
+
+func reset() -> void:
+	_level.clear()
+	_last_event.clear()

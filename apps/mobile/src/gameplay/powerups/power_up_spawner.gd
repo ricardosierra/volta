@@ -8,8 +8,8 @@ extends Node
 signal orb_spawned(orb: PowerUpOrb)
 signal orb_collected(orb: PowerUpOrb, runner_id: int)
 
-## Só os power-ups que existem como efeito. Os outros quatro do documento entram sem mexer aqui.
-const KINDS: Array[String] = ["bulwark", "overdrive"]
+## Os seis do documento (power-ups.md).
+const KINDS: Array[String] = ["bulwark", "overdrive", "arc_guard", "pulse", "amplify", "drag_field"]
 const PLACEMENT_TRIES := 32
 
 var orbs: Array[PowerUpOrb] = []
@@ -33,6 +33,8 @@ func tick(delta: float, runners: Array[Runner], grid: TerritoryGrid) -> void:
 	if time_to_spawn <= 0.0:
 		time_to_spawn = _balance.spawn_interval_sec
 		_spawn_orb(runners, grid)
+	for orb in orbs:
+		orb.warning_left = maxf(0.0, orb.warning_left - delta)
 	_check_collection(runners)
 
 
@@ -48,7 +50,7 @@ func _spawn_orb(runners: Array[Runner], grid: TerritoryGrid) -> void:
 		var position := space.cell_to_world_center(cell)
 		if _too_close(position, min_distance, runners):
 			continue
-		var orb := PowerUpOrb.new(position, KINDS[_rng.randi_range(0, KINDS.size() - 1)])
+		var orb := PowerUpOrb.new(position, KINDS[_rng.randi_range(0, KINDS.size() - 1)], _balance.spawn_warning_sec)
 		orbs.append(orb)
 		orb_spawned.emit(orb)
 		return
@@ -66,6 +68,8 @@ func _too_close(position: Vector2, min_distance: float, runners: Array[Runner]) 
 
 func _check_collection(runners: Array[Runner]) -> void:
 	for i in range(orbs.size() - 1, -1, -1):
+		if not orbs[i].is_armed():
+			continue
 		for r in runners:
 			if r.state.fsm_state == RunnerState.State.ELIMINATED:
 				continue

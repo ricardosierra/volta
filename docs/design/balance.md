@@ -126,6 +126,7 @@ Orçamento: no máximo **2 decisões de bot por tick**; ciclo de decisão de 150
 | Drag Field | 6,0 s | raio de 6 células, −35 % velocidade dentro |
 
 Spawn: 1 orbe a cada 18 s 🎯, máximo 3 simultâneos, nunca a menos de 10 células de um Runner.
+Aviso de spawn: o orbe pisca 1,5 s 🎯 antes de poder ser coletado.
 
 ## 10. Progressão e economia
 

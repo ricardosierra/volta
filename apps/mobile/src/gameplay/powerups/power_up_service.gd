@@ -36,6 +36,18 @@ func consume_bulwark(runner_id: int, stats: StatBlock) -> bool:
 	return true
 
 
+## Gasta o Amplify no Seal que acabou de fechar. Devolve o multiplicador de pontos (1.0 sem Amplify).
+func consume_amplify(runner_id: int, stats: StatBlock) -> float:
+	if active_id(runner_id) != "amplify":
+		return 1.0
+	var effect: AmplifyEffect = active_effects[runner_id]
+	var multiplier := 1.0 + effect.bonus
+	effect.on_expire(stats)
+	active_effects.erase(runner_id)
+	effect_ended.emit(runner_id, effect.id)
+	return multiplier
+
+
 ## Remove o efeito de quem saiu da partida (eliminado), sem deixar multiplicador para trás.
 func clear_runner(runner_id: int, stats: StatBlock) -> void:
 	if not active_effects.has(runner_id):

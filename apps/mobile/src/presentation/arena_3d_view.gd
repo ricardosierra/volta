@@ -16,8 +16,7 @@ var _palette: ThemePalette
 var _camera: Camera3D
 var _runner_nodes: Dictionary = {}
 var _trail_nodes: Dictionary = {}
-var _orb_nodes: Dictionary = {} # PowerUpOrb -> Node3D
-var _shield_nodes: Dictionary = {} # runner id -> MeshInstance3D
+var _power_up_visuals: PowerUpVisuals
 var _territory_nodes: Dictionary = {}
 var _elapsed := 0.0
 var _field_size := Vector2.ZERO
@@ -28,6 +27,9 @@ func setup(director: MatchDirector, palette: ThemePalette = null) -> void:
 	_palette = palette
 	_field_size = director.arena.limits.size
 	_build_stage()
+	_power_up_visuals = PowerUpVisuals.new()
+	add_child(_power_up_visuals)
+	_power_up_visuals.setup(director, _colors(), _map_point, _runner_nodes)
 	director.territory_changed.connect(_refresh_territory)
 	_refresh_territory(0, 0)
 
@@ -209,8 +211,7 @@ func _process(delta: float) -> void:
 			pod.position = _map_point(runner.state.position) + Vector3.UP * (RUNNER_Y + sin(_elapsed * 5.0 + runner.state.id) * 3.0)
 			pod.rotation.y = -runner.state.direction.angle()
 		_update_trail(runner)
-		_update_effect_visual(runner, pod)
-	_sync_orbs()
+	_power_up_visuals.refresh(_elapsed)
 
 
 func _update_trail(runner: Runner) -> void:
@@ -218,6 +219,12 @@ func _update_trail(runner: Runner) -> void:
 	var tracker := _director.arc_tracker_for(runner.state.id)
 	if not trail or not tracker:
 		return
+	# Arc Guard: as celulas incortaveis "brilham em branco" (power-ups.md §3).
+	var guarded: bool = _director.power_up_service != null and _director.power_up_service.active_id(runner.state.id) == "arc_guard"
+	var trail_color: Color = Color.WHITE if guarded else _colors().player_color(runner.state.id)
+	var trail_material := trail.material_override as StandardMaterial3D
+	trail_material.albedo_color = trail_color
+	trail_material.emission = trail_color
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, trail.material_override)
 	var space := _director.grid.grid_space()
@@ -294,61 +301,3 @@ func _colors() -> ThemePalette:
 	if _palette == null:
 		_palette = ThemePalette.new()
 	return _palette
-
-
-const ORB_SCALE := 34.0
-const ORB_Y := 22.0
-const SHIELD_RADIUS := 34.0
-const OVERDRIVE_STRETCH := 1.3
-
-
-## Orbes coletaveis: um modelo por orbe vivo, criado e removido conforme a simulacao.
-func _sync_orbs() -> void:
-	if not _director or not _director.power_ups:
-		return
-	var alive: Dictionary = {}
-	for orb in _director.power_ups.orbs:
-		alive[orb] = true
-		var node: Node3D = _orb_nodes.get(orb)
-		if node == null:
-			node = ArtModels.instantiate("items", "item_%s" % orb.kind, _colors().success, 1.6)
-			if node == null:
-				continue
-			node.scale = Vector3.ONE * ORB_SCALE
-			add_child(node)
-			_orb_nodes[orb] = node
-		node.position = _map_point(orb.position) + Vector3.UP * (ORB_Y + sin(_elapsed * 3.0) * 4.0)
-		node.rotation.y = _elapsed * 1.5
-	for orb in _orb_nodes.keys():
-		if not alive.has(orb):
-			(_orb_nodes[orb] as Node3D).queue_free()
-			_orb_nodes.erase(orb)
-
-
-## Quem esta com o efeito e identificavel de longe (power-ups.md, regra 2): Bulwark ganha uma
-## casca translucida; Overdrive alonga o corpo na direcao do movimento.
-func _update_effect_visual(runner: Runner, pod: Node3D) -> void:
-	var effect_id := ""
-	if _director.power_up_service:
-		effect_id = _director.power_up_service.active_id(runner.state.id)
-	var stretch := OVERDRIVE_STRETCH if effect_id == "overdrive" else 1.0
-	pod.scale = Vector3(23.0 * stretch, 23.0, 23.0)
-
-	var shield: MeshInstance3D = _shield_nodes.get(runner.state.id)
-	if effect_id == "bulwark" and runner.state.fsm_state != RunnerState.State.ELIMINATED:
-		if shield == null:
-			shield = MeshInstance3D.new()
-			var sphere := SphereMesh.new()
-			sphere.radius = SHIELD_RADIUS
-			sphere.height = SHIELD_RADIUS * 2.0
-			shield.mesh = sphere
-			var color := _colors().player_color(runner.state.id)
-			var material := _material(Color(color, 0.28), 0.9)
-			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			shield.material_override = material
-			add_child(shield)
-			_shield_nodes[runner.state.id] = shield
-		shield.position = pod.position
-	elif shield != null:
-		shield.queue_free()
-		_shield_nodes.erase(runner.state.id)

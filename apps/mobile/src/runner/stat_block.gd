@@ -10,6 +10,8 @@ extends RefCounted
 var base_speed: float
 var base_turn_rate: float
 var speed_multiplier: float = 1.0
+## Vem do ambiente (Drag Field), recalculado a cada tick; nunca de um efeito do proprio Runner.
+var zone_multiplier: float = 1.0
 
 var _speed_modifiers: Array[float] = []
 var _turn_rate_modifiers: Array[float] = []
@@ -39,7 +41,7 @@ func get_speed() -> float:
 	var s := base_speed
 	for m in _speed_modifiers:
 		s += m
-	return maxf(0.0, s) * speed_multiplier
+	return maxf(0.0, s) * speed_multiplier * zone_multiplier
 
 func get_turn_rate() -> float:
 	var tr := base_turn_rate

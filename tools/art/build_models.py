@@ -271,6 +271,44 @@ def item_prism() -> None:
     export("items", "item_prism", "bipiramide octogonal + nucleo")
 
 
+def item_arc_guard() -> None:
+    """Arc Guard: escudo em cunha (prisma triangular) com faixa branca, le como 'protege o rastro'."""
+    prism("body", 3, 0.85, 1.3, "body", 0.07, rot=math.pi / 2)
+    for i, x in enumerate((-0.3, 0.0, 0.3)):
+        box(f"band{i}", (0.1, 0.9, 0.06), "core", (x, 0, 0.66), 0.01)
+    torus("ring", 1.0, 0.04, "ring")
+    export("items", "item_arc_guard", "cunha triangular + 3 faixas emissivas + anel")
+
+
+def item_pulse() -> None:
+    """Pulse: nucleo com dois aneis cruzados, le como 'radar'."""
+    sphere("core", 0.32, "core", (0, 0, 0), 14)
+    torus("ring", 0.62, 0.05, "ring")
+    torus("ring2", 0.95, 0.04, "ring")
+    bpy.context.scene.objects[-1].rotation_euler = (math.pi / 2, 0, 0)
+    prism("body", 6, 0.22, 0.5, "body", 0.04)
+    export("items", "item_pulse", "nucleo + 2 aneis (um vertical) + pino hexagonal")
+
+
+def item_amplify() -> None:
+    """Amplify: estrela de 4 pontas, le como 'mais pontos'."""
+    star_prism("body", 4, 1.0, 0.42, 0.5, "body")
+    sphere("core", 0.24, "core", (0, 0, 0), 12)
+    export("items", "item_amplify", "estrela de 4 pontas extrudada + nucleo")
+
+
+def item_drag_field() -> None:
+    """Drag Field: ampulheta achatada sobre um disco, le como 'lentidao'."""
+    prism("disc", 24, 0.95, 0.08, "trim", 0.02, z=-0.5)
+    cone("upper", 8, 0.55, 0.8, "body", 0.4)
+    cone("lower", 8, 0.55, 0.8, "body", -0.4)
+    for o in bpy.context.scene.objects:
+        if o.name.startswith("lower"):
+            o.rotation_euler = (math.pi, 0, 0)
+    sphere("core", 0.16, "core", (0, 0, 0), 10)
+    export("items", "item_drag_field", "disco + ampulheta (dois cones) + nucleo")
+
+
 # ---------------------------------------------------------------- Cenario
 def arena_floor_tile() -> None:
     """Uma celula de piso: placa fina biselada com filete neutro."""
@@ -330,7 +368,8 @@ def arena_spawn_pad() -> None:
 
 BUILDERS = [
     runner_orb, runner_diamond, runner_triangle, runner_square, runner_hexagon, runner_star,
-    item_bulwark, item_overdrive, item_spark, item_prism,
+    item_bulwark, item_overdrive, item_arc_guard, item_pulse, item_amplify, item_drag_field,
+    item_spark, item_prism,
     arena_floor_tile, arena_rim_segment, arena_pylon, arena_center_ring,
     arena_block, arena_hazard, arena_spawn_pad,
 ]

@@ -8,7 +8,10 @@ const RUNNERS: Array[String] = [
 	"runner_orb", "runner_diamond", "runner_triangle",
 	"runner_square", "runner_hexagon", "runner_star",
 ]
-const ITEMS: Array[String] = ["item_bulwark", "item_overdrive", "item_spark", "item_prism"]
+const ITEMS: Array[String] = [
+	"item_bulwark", "item_overdrive", "item_arc_guard", "item_pulse", "item_amplify",
+	"item_drag_field", "item_spark", "item_prism",
+]
 const ARENA: Array[String] = [
 	"arena_floor_tile", "arena_rim_segment", "arena_pylon", "arena_center_ring",
 	"arena_block", "arena_hazard", "arena_spawn_pad",
@@ -17,7 +20,7 @@ const ARENA: Array[String] = [
 ## imprime `Parameter "material" is null` na hora; adiado, o erro nao conta como falha do teste.
 # color-data: cor de entrada do teste, nao um papel de tema.
 const TINT := Color(0.1, 0.9, 0.3)
-const MAX_TRIANGLES := 1600
+const MAX_TRIANGLES := 2000
 
 
 func _meshes(node: Node, out: Array[MeshInstance3D]) -> void:

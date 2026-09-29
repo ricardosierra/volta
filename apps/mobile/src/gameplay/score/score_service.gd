@@ -19,8 +19,8 @@ func ensure_runner(id: int) -> void:
 
 ## Seal: celulas novas valem `cell_value`; as roubadas, `cell_value * stolen_cell_mult`.
 ## Fechar um Arc longo paga mais: multiplicador de risco 1,0 a (1 + risk_cap).
-## `push_mult` vale nos ultimos 30 s (R7.3).
-func handle_seal(runner_id: int, cells_count: int, stolen: Dictionary, arc_length: int, push_mult: float = 1.0) -> void:
+## `bonus_mult` junta Surge, Amplify e o Final Push (R7.3); quem chama compoe.
+func handle_seal(runner_id: int, cells_count: int, stolen: Dictionary, arc_length: int, bonus_mult: float = 1.0) -> void:
 	ensure_runner(runner_id)
 	var state: ScoreState = runner_scores[runner_id]
 
@@ -31,7 +31,7 @@ func handle_seal(runner_id: int, cells_count: int, stolen: Dictionary, arc_lengt
 
 	var base := float(fresh * balance.cell_value) + float(stolen_count * balance.cell_value) * balance.stolen_cell_mult
 	var risk := 1.0 + minf(float(arc_length) / balance.risk_divisor, balance.risk_cap)
-	state.territory_points += int(round(base * risk * push_mult))
+	state.territory_points += int(round(base * risk * bonus_mult))
 	state.largest_seal = maxi(state.largest_seal, cells_count)
 	_recalc(runner_id)
 

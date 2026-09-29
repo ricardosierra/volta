@@ -21,6 +21,7 @@ var _score_balance: ScoreBalance = ScoreBalance.new()
 var _surge_balance: SurgeBalance = SurgeBalance.new()
 ## Pontuacao da partida (balance.md §4); recriada a cada setup_match().
 var score_service: ScoreService
+var surge_service: SurgeService
 var _territory_balance: TerritoryBalance = TerritoryBalance.new()
 
 ## Grade de territorio da partida. Simulacao pura: a apresentacao le, nunca escreve.
@@ -178,6 +179,8 @@ func _seed_runner_territory(r: Runner) -> void:
 	var cell := grid.cell_at(r.state.position)
 	grid.seed_claim(r.state.id, cell.x, cell.y, _territory_balance.spawn_claim_cells)
 	_trackers[r.state.id] = ArcTracker.new(r.state.id, grid)
+	if _match_power_ups:
+		_trackers[r.state.id].guard = _match_power_ups.arc_cell_guarded
 	_last_cells[r.state.id] = cell
 	r.state.fsm_state = RunnerState.State.SAFE
 
@@ -196,6 +199,7 @@ func _advance_territory() -> void:
 		var tracker: ArcTracker = _trackers.get(r.state.id)
 		if tracker == null:
 			continue
+		tracker.now = time_elapsed
 
 		var cell := grid.cell_at(r.state.position)
 		if not grid.is_valid(cell.x, cell.y):
@@ -240,8 +244,8 @@ func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
 	if captured > 0:
 		var arc_length := tracker.length()
 		seal_applier.apply(result, grid, tracker)
-		score_service.handle_seal(r.state.id, captured, result.stolen_from_owners, arc_length,
-				_surge_push_multiplier())
+		score_service.handle_seal(r.state.id, captured, result.stolen_from_owners, arc_length, _seal_bonus(r))
+		surge_service.register(r.state.id, SurgeService.Kind.SEAL, time_elapsed)
 		territory_changed.emit(r.state.id, captured)
 	else:
 		tracker.clear()
@@ -251,9 +255,12 @@ func _resolve_seal(r: Runner, tracker: ArcTracker) -> void:
 ## Passos 4 e 6 do step(): detecta as colisoes de combate e aplica as mortes. A deteccao
 ## acontece inteira ANTES de qualquer aplicacao porque R5.4 exige simultaneidade — resolver
 ## um de cada vez faria o primeiro morrer e o segundo escapar por ordem de lista.
-## PUSH_MULT (R7.3): bonus de pontuacao nos ultimos 30 s.
-func _surge_push_multiplier() -> float:
-	return _score_balance.push_mult if is_final_push else 1.0
+## Multiplicador de pontos do Seal: Surge (§5) x Amplify (power-ups.md §5) x PUSH_MULT (R7.3,
+## ultimos 30 s). O Surge e lido ANTES de registrar este Seal.
+func _seal_bonus(r: Runner) -> float:
+	var amplify := _match_power_ups.seal_multiplier(r) if _match_power_ups else 1.0
+	var push := _score_balance.push_mult if is_final_push else 1.0
+	return surge_service.multiplier(r.state.id, time_elapsed) * amplify * push
 
 
 func _resolve_combat() -> void:
@@ -301,6 +308,7 @@ func _on_squeezed(victim: int, by_runner: int) -> void:
 
 	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
 	score_service.handle_break(by_runner, time_elapsed, _surge_balance.break_chain_window)
+	surge_service.register(by_runner, SurgeService.Kind.BREAK, time_elapsed)
 	elimination.squeeze(victim, by_runner, grid, _trackers.get(victim))
 	territory_changed.emit(victim, 0)
 	runner_died.emit(victim, by_runner, EliminationService.Cause.SQUEEZE)
@@ -324,6 +332,7 @@ func _apply_break(victim: int, killer: int) -> void:
 	victim_runner.state.fsm_state = RunnerState.State.ELIMINATED
 	if killer != -1:
 		score_service.handle_break(killer, time_elapsed, _surge_balance.break_chain_window)
+		surge_service.register(killer, SurgeService.Kind.BREAK, time_elapsed)
 	elimination.eliminate(victim, killer, cause, grid, _trackers.get(victim))
 	territory_changed.emit(victim, 0)
 	runner_died.emit(victim, killer, cause)
@@ -414,28 +423,8 @@ func _next_runner_id() -> int:
 	return candidate
 
 
-## Posição de nascimento do runner `index`, vinda dos spawn_points da ArenaDefinition —
-## nunca de literal no código (CLAUDE.md regra 4). Antes disto os bots nasciam todos em
-## Vector2(100 + i*50, 100): empilhados no canto da arena, a 1300 unidades do jogador, que
-## nasce no centro. Se faltarem pontos para todos, distribui os que sobram num círculo em
-## volta do centro, para nunca empilhar dois runners no mesmo lugar.
 func _spawn_position(index: int, total: int) -> Vector2:
-	if arena and arena.definition:
-		var points: Array[Vector2] = arena.definition.spawn_points
-		if index < points.size():
-			return points[index]
-
-	if not arena:
-		return Vector2.ZERO
-
-	var spawn_count := arena.definition.spawn_points.size() if arena.definition else 0
-	var center := arena.limits.get_center()
-	var radius := minf(arena.limits.size.x, arena.limits.size.y) * 0.25
-	var placed := maxi(spawn_count, 1)
-	var extra := index - placed
-	var remaining := maxi(1, total - placed)
-	var angle := TAU * float(extra) / float(remaining)
-	return center + Vector2.RIGHT.rotated(angle) * radius
+	return arena.spawn_position(index, total) if arena else Vector2.ZERO
 
 
 func setup_match(mode_config: Resource) -> void:
@@ -444,6 +433,7 @@ func setup_match(mode_config: Resource) -> void:
 	if is_instance_valid(score_service):
 		score_service.queue_free()
 	score_service = ScoreService.new(_score_balance)
+	surge_service = SurgeService.new(_surge_balance)
 	add_child(score_service)
 	runners.clear()
 	player_runner = null
@@ -519,9 +509,15 @@ func _setup_power_ups() -> void:
 	_match_power_ups = MatchPowerUps.new() if powerups_enabled else null
 	if _match_power_ups:
 		add_child(_match_power_ups)
-		_match_power_ups.setup(match_seed, runners)
+		_match_power_ups.setup(match_seed, runners, _trackers,
+				grid.grid_space().cell_size if grid else _territory_balance.cell_size)
 	power_ups = _match_power_ups.spawner if _match_power_ups else null
 	power_up_service = _match_power_ups.service if _match_power_ups else null
+
+
+## Drag Fields no chao, para a apresentacao desenhar.
+func power_up_fields() -> Array[DragField]:
+	return _match_power_ups.fields if _match_power_ups else []
 
 
 func _tick_power_ups(delta: float) -> void:
