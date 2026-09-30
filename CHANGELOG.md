@@ -9,7 +9,19 @@
 - [ ] Season pass cosmético (GSD 25)
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
-## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.4.0...develop)
+## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.4.1...develop)
+
+---
+
+## [v0.4.1 (2026-09-30)](https://github.com/ricardosierra/volta/compare/v0.4.0...v0.4.1)
+
+### 🎨 Melhorias
+
+- [x] **Arte de terceiros fora do repositório** — 1.068 arquivos do SuperTux (`assets/characters` e `assets/tiles`) saíram do volta. Nada no código os referenciava, não constavam no `CREDITS.md` e a direção de arte proíbe assets derivados de outro jogo. Pertencem à biblioteca compartilhada de assets (`Jogos/Assets/`, usada por todos os jogos): conferido por hash, os 1.068 já existem lá. O volta fica só com a arte própria, feita no Blender
+
+### 🔧 Técnico
+
+**Caches `.import` locais:** 534 arquivos gerados pelo Godot (ignorados pelo git) ficam nas pastas antigas até alguém limpá-los; o Godot os descarta sozinho.
 
 ---
 
