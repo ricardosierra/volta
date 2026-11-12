@@ -1,9 +1,9 @@
 class_name CloudSaveService
 extends Node
 
-var api: ApiClient
+var api: VoltaApiClient
 
-func _init(api_client: ApiClient) -> void:
+func _init(api_client: VoltaApiClient) -> void:
 	api = api_client
 
 func sync_up(state: Dictionary) -> void:

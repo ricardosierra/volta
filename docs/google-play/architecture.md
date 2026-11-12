@@ -223,7 +223,7 @@ fecha explicitamente a lacuna já registrada em `docs/google-play/compatibility-
 **`OfflineQueue` hoje não tem nenhum mecanismo de drenagem/retry** ("os itens só entram, nunca
 são explicitamente removidos ou reenviados por este arquivo") — a Fase 27 não pode apenas
 copiar o arquivo, precisa adicionar o `flush()`/`drain()` que falta, com idempotência via
-`idempotency_key` (mesmo campo que `ApiClient`, `apps/mobile/src/platform/api/api_client.gd`,
+`idempotency_key` (mesmo campo que `VoltaApiClient`, `apps/mobile/src/platform/api/api_client.gd`,
 já usa no header `Idempotency-Key`) para garantir que um evento de progresso nunca seja
 reportado duas vezes ao Google quando a fila é drenada após reconexão.
 

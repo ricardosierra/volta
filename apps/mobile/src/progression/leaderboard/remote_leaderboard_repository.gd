@@ -1,10 +1,10 @@
 class_name RemoteLeaderboardRepository
 extends LeaderboardRepository
 
-var api: ApiClient
+var api: VoltaApiClient
 var cache: Dictionary = {}
 
-func _init(api_client: ApiClient) -> void:
+func _init(api_client: VoltaApiClient) -> void:
 	api = api_client
 
 func get_leaderboard(board_id: String) -> Array:

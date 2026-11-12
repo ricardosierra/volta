@@ -1,11 +1,11 @@
 class_name RemoteProfileRepository
 extends ProfileRepository
 
-var api: ApiClient
+var api: VoltaApiClient
 var queue: OfflineQueue
 var local_cache: LocalProfileRepository
 
-func _init(api_client: ApiClient, offline_queue: OfflineQueue, cache: LocalProfileRepository) -> void:
+func _init(api_client: VoltaApiClient, offline_queue: OfflineQueue, cache: LocalProfileRepository) -> void:
 	api = api_client
 	queue = offline_queue
 	local_cache = cache
@@ -23,7 +23,7 @@ func save_profile(profile: Profile) -> void:
 ## Bug pre-existente achado na auditoria da Fase 26 (Plano 26.1-05): esta chamada usava
 ## UUID.v4(), uma classe que nunca existiu no projeto, e quebrava a compilacao do arquivo
 ## inteiro. Gera a chave de idempotencia localmente (RFC 4122 v4) sem introduzir uma nova
-## classe compartilhada, pois ligar OfflineQueue/ApiClient de verdade e trabalho de outra fase.
+## classe compartilhada, pois ligar OfflineQueue/VoltaApiClient de verdade e trabalho de outra fase.
 func _generate_idempotency_key() -> String:
 	var bytes := PackedByteArray()
 	for i in range(16):

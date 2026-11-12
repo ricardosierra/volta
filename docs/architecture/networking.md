@@ -35,7 +35,7 @@ Sem rede, o jogo é 100 % jogável. Isso não é um modo degradado — é o comp
 ## 2. Camada HTTP (GSD 15/16)
 
 ```gdscript
-class_name ApiClient
+class_name VoltaApiClient  # `ApiClient` é o nome do autoload da jogos_core
 func request(method: String, path: String, body: Dictionary, opts: RequestOptions) -> ApiResponse
 ```
 
