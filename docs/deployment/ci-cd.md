@@ -5,15 +5,19 @@ roda no CI, é armadilha.
 
 ## Workflows
 
+Existem hoje (2026-11-12):
+
 | Workflow | Gatilho | Faz |
 |---|---|---|
 | `validate.yml` | todo push e PR | estrutura do repo, TODOs sem tarefa, mocks órfãos, placeholders vencidos, lint de docs e de links |
-| `client-ci.yml` | PR e push que toca `apps/mobile` | lint GDScript, checagem de camadas, testes GUT, 20 partidas headless |
-| `client-nightly.yml` | diário 03:00 UTC | 2 000 partidas, benchmarks de território, build de validação Android |
-| `api-ci.yml` | PR e push que toca `services/api` | Pint, PHPStan, Pest com Postgres+Redis de serviço |
-| `build-android.yml` | tag `v*` ou manual | AAB assinado, artefato, notas de release |
-| `build-ios.yml` | tag `v*` ou manual (macOS) | arquivo Xcode, IPA, upload TestFlight |
-| `release.yml` | tag `v*` | valida checklist, publica release no GitHub com o CHANGELOG da versão |
+| `client-ci.yml` | PR e push que toca `apps/mobile`, `packages/shared` ou `tools/ci` | import, abertura do projeto, compilação de todos os scripts (`check_all_scripts.sh`), lint GDScript, testes GUT |
+| `api-ci.yml` | só manual (`workflow_dispatch`) | Pest e PHPStan com Postgres+Redis de serviço. Desligado até `services/api` ter `composer.json` |
+
+Planejados, ainda sem arquivo: `client-nightly.yml` (2 000 partidas, benchmarks de território,
+build de validação Android), `build-android.yml` (AAB assinado), `build-ios.yml` (IPA e
+TestFlight) e `release.yml` (release no GitHub com o CHANGELOG da versão). O teste de partidas
+headless também não existe: o antigo `simulate.gd` só imprimia números fixos e foi para
+`_arquivo/`.
 
 ## Godot no CI
 

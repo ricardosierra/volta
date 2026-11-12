@@ -33,6 +33,9 @@ jobs:
       - name: Verificar projeto (abre sem erro/warning)
         if: steps.guard.outputs.ready == 'true'
         run: ./tools/ci/check-project.sh
+      - name: Compilar todos os scripts (inclusive os que nenhuma cena carrega)
+        if: steps.guard.outputs.ready == 'true'
+        run: ./tools/ci/check_all_scripts.sh
       - name: Lint
         if: steps.guard.outputs.ready == 'true'
         run: ./tools/ci/lint.sh

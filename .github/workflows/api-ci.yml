@@ -1,12 +1,10 @@
 name: API CI
 
+# Desligado: services/api ainda não tem composer.json, então `composer install` falha em todo
+# push. Só roda à mão. Quando o composer.json existir, voltar os gatilhos:
+#   push e pull_request com paths: ['services/api/**']
 on:
-  push:
-    paths:
-      - 'services/api/**'
-  pull_request:
-    paths:
-      - 'services/api/**'
+  workflow_dispatch:
 
 jobs:
   test:
