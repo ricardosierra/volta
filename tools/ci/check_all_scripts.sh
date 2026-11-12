@@ -18,10 +18,16 @@ if [ -z "$GODOT_BIN" ]; then
   fi
 fi
 
-# --check-only --script não registra autoloads, então todo arquivo que usa Log ou Bootstrap
-# reportaria "Identifier not found" falso. Filtramos exatamente esses dois nomes (os únicos
-# autoloads do project.godot) e o erro em cascata que eles provocam.
-IGNORE='Identifier not found: (Log|Bootstrap)|Failed to compile depended scripts'
+# --check-only --script não registra autoloads, então todo arquivo que usa um deles
+# reportaria "Identifier not found" falso. A lista sai do [autoload] do project.godot, para não
+# ficar velha quando a jogos_core acrescenta um singleton, e filtra também o erro em cascata
+# que esses nomes provocam.
+AUTOLOADS=$(sed -n '/^\[autoload\]/,/^\[/p' apps/mobile/project.godot \
+  | sed -nE 's/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' | paste -sd'|' -)
+if [ -z "$AUTOLOADS" ]; then
+  echo "ERRO: nenhum autoload lido de apps/mobile/project.godot." >&2; exit 1
+fi
+IGNORE="Identifier not found: ($AUTOLOADS)([^A-Za-z0-9_]|$)|Failed to compile depended scripts"
 
 failed=0
 total=0
