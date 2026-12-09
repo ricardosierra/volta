@@ -6,5 +6,5 @@ extends Screen
 func on_pushed(args: Dictionary = {}) -> void:
 	# Build UI
 	var label := Label.new()
-	label.text = "Leaderboards (Offline/Loading)"
+	label.text = tr("ranking_offline")
 	add_child(label)

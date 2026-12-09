@@ -11,6 +11,14 @@
 
 ## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.4.1...develop)
 
+### ✨ Novidades
+
+- [x] **Inglês e português** — a interface sai em pt_BR (padrão quando o aparelho está em português) e en (alternativa para os demais idiomas). Os textos das telas de abertura, menu, partida, pausa, resultado e controles passam por chaves de tradução
+
+### 🔧 Técnico
+
+**Traduções:** `apps/mobile/resources/i18n/` (`en.csv` e `pt_BR.csv`, 37 chaves em cada), registradas em `internationalization/locale/translations`. Idiomas suportados e fallback em `jogos/i18n/*` (`project.godot`), pelo `LocaleManager` de `addons/jogos_core/i18n`.
+
 ---
 
 ## [v0.4.1 (2026-09-30)](https://github.com/ricardosierra/volta/compare/v0.4.0...v0.4.1)

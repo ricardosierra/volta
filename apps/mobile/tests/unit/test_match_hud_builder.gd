@@ -16,14 +16,14 @@ func test_build_hud_creates_all_expected_elements() -> void:
 		assert_true(elements.has(key), "elements deveria conter '%s'" % key)
 		assert_true(is_instance_valid(elements[key]), "'%s' deveria ser um nó válido" % key)
 
-	assert_eq((elements["opponents_label"] as Label).text, "RIVAIS 0")
+	assert_eq((elements["opponents_label"] as Label).text, TranslationServer.translate("match_rivais") % 0)
 	assert_eq((elements["time_label"] as Label).text, "00:00")
 
 	parent.queue_free()
 
 
 func test_make_button_enforces_minimum_touch_target_height() -> void:
-	var button := MatchHudBuilder.make_button("VOLTAR AO MENU", Vector2(440.0, 40.0), 40)
+	var button := MatchHudBuilder.make_button(TranslationServer.translate("match_voltar_menu"), Vector2(440.0, 40.0), 40)
 
 	assert_eq(button.custom_minimum_size.y, MatchScreen.MIN_TOUCH_TARGET_HEIGHT, "botão nunca pode ficar abaixo do alvo de toque mínimo")
 

@@ -49,7 +49,7 @@ static func _build_top_bar(parent: Control, header_top: float, elements: Diction
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(top_bar)
 
-	var opponents_label := make_hud_label("RIVAIS 0", HORIZONTAL_ALIGNMENT_LEFT, 38, colors)
+	var opponents_label := make_hud_label(TranslationServer.translate("match_rivais") % 0, HORIZONTAL_ALIGNMENT_LEFT, 38, colors)
 	opponents_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(opponents_label)
 
@@ -63,7 +63,7 @@ static func _build_top_bar(parent: Control, header_top: float, elements: Diction
 
 
 static func _build_status_row(parent: Control, header_top: float, elements: Dictionary, colors: ThemePalette) -> void:
-	var status_label := make_hud_label("PARTIDA  •  VIRE PARA EXPLORAR A ARENA", HORIZONTAL_ALIGNMENT_CENTER, 36, colors)
+	var status_label := make_hud_label(TranslationServer.translate("match_status_inicial"), HORIZONTAL_ALIGNMENT_CENTER, 36, colors)
 	status_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	status_label.offset_left = MatchScreen.FIELD_MARGIN
 	status_label.offset_top = header_top + 130.0
@@ -96,7 +96,7 @@ static func _build_countdown_label(parent: Control, elements: Dictionary, colors
 
 
 static func _build_hint_label(parent: Control, elements: Dictionary, colors: ThemePalette) -> void:
-	var hint_label := make_hud_label("DESLIZE OU USE AS SETAS PARA VIRAR", HORIZONTAL_ALIGNMENT_CENTER, 34, colors)
+	var hint_label := make_hud_label(TranslationServer.translate("match_dica_virar"), HORIZONTAL_ALIGNMENT_CENTER, 34, colors)
 	hint_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hint_label.offset_left = MatchScreen.FIELD_MARGIN
 	# Posição real vem de MatchScreen._layout_hud() (chamado por call_deferred a partir de
@@ -121,13 +121,13 @@ static func _build_actions(parent: Control, elements: Dictionary, colors: ThemeP
 	row.add_theme_constant_override("separation", 20)
 	actions.add_child(row)
 
-	var pause_button := make_button("PAUSAR", Vector2(260.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
+	var pause_button := make_button(TranslationServer.translate("match_pausar"), Vector2(260.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(pause_button)
 
-	var settings_button := make_button("CONTROLES", Vector2(280.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
+	var settings_button := make_button(TranslationServer.translate("match_controles"), Vector2(280.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(settings_button)
 
-	var exit_button := make_button("VOLTAR AO MENU", Vector2(360.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
+	var exit_button := make_button(TranslationServer.translate("match_voltar_menu"), Vector2(360.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 36, colors)
 	row.add_child(exit_button)
 
 	elements["actions"] = actions

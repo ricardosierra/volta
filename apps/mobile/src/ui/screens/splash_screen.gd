@@ -24,14 +24,14 @@ func on_pushed(_args: Dictionary = {}) -> void:
 	center.add_child(box)
 
 	var title := Label.new()
-	title.text = "VOLTA"
+	title.text = tr("splash_titulo")
 	title.add_theme_font_size_override("font_size", 96)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.modulate.a = 0.0
 	box.add_child(title)
 
 	var loading := Label.new()
-	loading.text = "PREPARANDO O CAMPO"
+	loading.text = tr("splash_carregando")
 	loading.add_theme_font_size_override("font_size", 22)
 	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	loading.modulate.a = 0.0

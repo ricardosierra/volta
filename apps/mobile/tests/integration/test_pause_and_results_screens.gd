@@ -27,7 +27,7 @@ func test_pause_screen_resume_button_emits_resume_requested() -> void:
 	pause.on_pushed()
 	watch_signals(pause)
 
-	_find_button(pause, "CONTINUAR").pressed.emit()
+	_find_button(pause, TranslationServer.translate("pause_continuar")).pressed.emit()
 
 	assert_signal_emitted(pause, "resume_requested")
 	pause.on_popped()
@@ -37,7 +37,7 @@ func test_pause_screen_quit_button_emits_quit_requested() -> void:
 	pause.on_pushed()
 	watch_signals(pause)
 
-	_find_button(pause, "DESISTIR").pressed.emit()
+	_find_button(pause, TranslationServer.translate("pause_desistir")).pressed.emit()
 
 	assert_signal_emitted(pause, "quit_requested")
 	pause.on_popped()
@@ -58,8 +58,8 @@ func test_results_screen_is_a_screen_and_emits_both_signals() -> void:
 	results.on_pushed()
 	watch_signals(results)
 
-	_find_button(results, "JOGAR NOVAMENTE").pressed.emit()
+	_find_button(results, TranslationServer.translate("results_play_again")).pressed.emit()
 	assert_signal_emitted(results, "play_again_requested")
 
-	_find_button(results, "VOLTAR AO MENU").pressed.emit()
+	_find_button(results, TranslationServer.translate("results_voltar_menu")).pressed.emit()
 	assert_signal_emitted(results, "menu_requested")

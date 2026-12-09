@@ -5,3 +5,34 @@ menu_quit,QUIT
 pause_resume,RESUME
 pause_restart,RESTART
 results_play_again,PLAY AGAIN
+splash_titulo,VOLTA
+splash_carregando,PREPARING THE FIELD
+menu_eyebrow,TERRITORY RUNNER
+menu_titulo,VOLTA
+menu_subtitulo,Trace your arc. Claim the field.
+menu_toque_para_comecar,Tap to start
+match_rivais,RIVALS %d
+match_status_inicial,MATCH  •  TURN TO EXPLORE THE ARENA
+match_backwash,BACKWASH  •  TRAIL RESET
+match_voce_cortado,YOU GOT CUT OFF
+match_voce_perdeu_territorio,YOU LOST YOUR TERRITORY
+match_rival_eliminado,RIVAL %d ELIMINATED
+match_venceu,YOU WIN  •  ALL RIVALS CUT OFF
+match_contagem_vai,GO!
+match_dica_virar,SWIPE OR USE THE ARROW KEYS TO TURN
+match_pausar,PAUSE
+match_controles,CONTROLS
+match_voltar_menu,BACK TO MENU
+pause_titulo,PAUSED
+pause_continuar,RESUME
+pause_desistir,GIVE UP
+results_partida_encerrada,MATCH OVER
+results_detalhe,"Territory, combat and scoring arrive in phases 3, 4 and 6."
+results_voltar_menu,BACK TO MENU
+controles_titulo,CHOOSE YOUR CONTROLS (live test drive)
+controles_swipe,Swipe
+controles_joystick,Joystick
+controles_relativo,Relative
+controles_fechar,Close
+ranking_offline,Leaderboards (Offline/Loading)
+hud_final_push,FINAL PUSH

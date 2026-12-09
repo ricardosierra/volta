@@ -14,7 +14,7 @@ func set_palette(palette: ThemePalette) -> void:
 
 func _ready() -> void:
 	label = Label.new()
-	label.text = "FINAL PUSH"
+	label.text = tr("hud_final_push")
 	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 48)

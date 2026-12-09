@@ -52,6 +52,20 @@ window/handheld/orientation=1
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://resources/i18n/en.en.translation", "res://resources/i18n/pt_BR.pt_BR.translation")
+locale/fallback="en"
+
+[jogos]
+
+i18n/supported_locales=PackedStringArray("pt_BR", "en")
+i18n/fallback_locale="en"
+i18n/locale_names={
+"en": "English",
+"pt_BR": "Português (Brasil)"
+}
+
 [physics]
 
 common/max_physics_steps_per_frame=4

@@ -68,21 +68,21 @@ func set_input_router(router: InputRouter) -> void:
 
 func show_backwash(runner_id: int) -> void:
 	if runner_id == 0 and is_instance_valid(_status_label):
-		_status_label.text = "BACKWASH  •  RASTRO REINICIADO"
+		_status_label.text = tr("match_backwash")
 
 
 func show_runner_died(victim: int, killer: int, cause: EliminationService.Cause) -> void:
 	if not is_instance_valid(_status_label):
 		return
 	if victim == 0:
-		_status_label.text = "VOCÊ FOI CORTADO" if cause == EliminationService.Cause.BREAK else "VOCÊ PERDEU TERRITÓRIO"
+		_status_label.text = tr("match_voce_cortado") if cause == EliminationService.Cause.BREAK else tr("match_voce_perdeu_territorio")
 	else:
-		_status_label.text = "RIVAL %d ELIMINADO" % victim
+		_status_label.text = tr("match_rival_eliminado") % victim
 
 
 func show_player_won() -> void:
 	if is_instance_valid(_status_label):
-		_status_label.text = "VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS"
+		_status_label.text = tr("match_venceu")
 
 
 func _process(delta: float) -> void:
@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 	if current == GameState.Id.COUNTDOWN:
 		_countdown_display = maxf(0.0, _countdown_display - delta)
 		_countdown_label.visible = true
-		_countdown_label.text = str(ceili(_countdown_display)) if _countdown_display > 0.0 else "VAI!"
+		_countdown_label.text = str(ceili(_countdown_display)) if _countdown_display > 0.0 else tr("match_contagem_vai")
 	else:
 		_countdown_display = 3.0
 		_countdown_label.visible = false
@@ -230,14 +230,14 @@ func _update_all_labels() -> void:
 	if is_instance_valid(_time_label):
 		_time_label.text = _format_time(_match_director.time_elapsed if _match_director else 0.0)
 	if is_instance_valid(_hint_label):
-		_hint_label.text = "DESLIZE OU USE AS SETAS PARA VIRAR"
+		_hint_label.text = tr("match_dica_virar")
 
 
 func _update_opponents_label() -> void:
 	if not is_instance_valid(_opponents_label):
 		return
 	var active := (_match_director.runners.size() - 1) if _match_director else _bot_count
-	_opponents_label.text = "RIVAIS %d" % maxi(0, active)
+	_opponents_label.text = tr("match_rivais") % maxi(0, active)
 
 
 func _format_time(seconds: float) -> String:

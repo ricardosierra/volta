@@ -39,28 +39,28 @@ func _build_ui() -> void:
 	center.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "ESCOLHA O CONTROLE (test drive ao vivo)"
+	title.text = tr("controles_titulo")
 	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", colors.text_main)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 
 	var btn_swipe := VButton.new()
-	btn_swipe.text = "Swipe"
+	btn_swipe.text = tr("controles_swipe")
 	btn_swipe.pressed.connect(func(): driver_changed.emit(SwipeDriver.new()))
 	vbox.add_child(btn_swipe)
 
 	var btn_joy := VButton.new()
-	btn_joy.text = "Joystick"
+	btn_joy.text = tr("controles_joystick")
 	btn_joy.pressed.connect(func(): driver_changed.emit(JoystickDriver.new()))
 	vbox.add_child(btn_joy)
 
 	var btn_rel := VButton.new()
-	btn_rel.text = "Relative"
+	btn_rel.text = tr("controles_relativo")
 	btn_rel.pressed.connect(func(): driver_changed.emit(RelativeDriver.new()))
 	vbox.add_child(btn_rel)
 
 	var btn_close := VButton.new()
-	btn_close.text = "Fechar"
+	btn_close.text = tr("controles_fechar")
 	btn_close.pressed.connect(func(): exit_requested.emit())
 	vbox.add_child(btn_close)

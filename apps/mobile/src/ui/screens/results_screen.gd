@@ -44,14 +44,14 @@ func _build_ui() -> void:
 	center.add_child(box)
 
 	var title := Label.new()
-	title.text = "PARTIDA ENCERRADA"
+	title.text = tr("results_partida_encerrada")
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_color_override("font_color", colors.text_main)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
 	var detail := Label.new()
-	detail.text = "Território, combate e placar chegam nas fases 3, 4 e 6."
+	detail.text = tr("results_detalhe")
 	detail.add_theme_font_size_override("font_size", 32)
 	detail.add_theme_color_override("font_color", colors.text_muted)
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -60,11 +60,11 @@ func _build_ui() -> void:
 	box.add_child(detail)
 
 	var play_again_button := MatchHudBuilder.make_button(
-		"JOGAR NOVAMENTE", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40, colors)
+		tr("results_play_again"), Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40, colors)
 	play_again_button.pressed.connect(func(): play_again_requested.emit())
 	box.add_child(play_again_button)
 
 	var menu_button := MatchHudBuilder.make_button(
-		"VOLTAR AO MENU", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38, colors)
+		tr("results_voltar_menu"), Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38, colors)
 	menu_button.pressed.connect(func(): menu_requested.emit())
 	box.add_child(menu_button)

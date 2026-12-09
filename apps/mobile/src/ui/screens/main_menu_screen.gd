@@ -66,14 +66,14 @@ func _build_brand(colors: ThemePalette) -> void:
 	add_child(box)
 
 	var eyebrow := Label.new()
-	eyebrow.text = "TERRITORY RUNNER"
+	eyebrow.text = tr("menu_eyebrow")
 	eyebrow.add_theme_font_size_override("font_size", _units(EYEBROW_SIZE_DP))
 	eyebrow.add_theme_color_override("font_color", colors.tint(colors.primary, EYEBROW_ALPHA))
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(eyebrow)
 
 	var title := Label.new()
-	title.text = "VOLTA"
+	title.text = tr("menu_titulo")
 	title.add_theme_font_size_override("font_size", _units(TITLE_SIZE_DP))
 	title.add_theme_color_override("font_color", colors.text_main)
 	# O canvas pede `text-shadow: 0 0 40px rgba(0,229,255,0.35)` — um halo desfocado. Label
@@ -84,7 +84,7 @@ func _build_brand(colors: ThemePalette) -> void:
 	box.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "Trace seu arco. Conquiste o campo."
+	subtitle.text = tr("menu_subtitulo")
 	subtitle.add_theme_font_size_override("font_size", _units(SUBTITLE_SIZE_DP))
 	subtitle.add_theme_color_override("font_color", colors.text_muted)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -96,7 +96,7 @@ func _build_brand(colors: ThemePalette) -> void:
 func _build_play(colors: ThemePalette) -> void:
 	var play_btn := VButton.new()
 	play_btn.name = "PlayButton"
-	play_btn.text = "JOGAR"
+	play_btn.text = tr("menu_play")
 	play_btn.variant = VButton.Variant.PRIMARY
 	play_btn.set_palette(colors)
 	play_btn.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -109,7 +109,7 @@ func _build_play(colors: ThemePalette) -> void:
 	add_child(play_btn)
 
 	var hint := Label.new()
-	hint.text = "Toque para começar"
+	hint.text = tr("menu_toque_para_comecar")
 	hint.add_theme_font_size_override("font_size", _units(HINT_SIZE_DP))
 	hint.add_theme_color_override("font_color", colors.text_muted)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

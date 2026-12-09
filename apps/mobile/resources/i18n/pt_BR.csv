@@ -5,3 +5,34 @@ menu_quit,SAIR
 pause_resume,RETOMAR
 pause_restart,REINICIAR
 results_play_again,JOGAR NOVAMENTE
+splash_titulo,VOLTA
+splash_carregando,PREPARANDO O CAMPO
+menu_eyebrow,TERRITORY RUNNER
+menu_titulo,VOLTA
+menu_subtitulo,Trace seu arco. Conquiste o campo.
+menu_toque_para_comecar,Toque para começar
+match_rivais,RIVAIS %d
+match_status_inicial,PARTIDA  •  VIRE PARA EXPLORAR A ARENA
+match_backwash,BACKWASH  •  RASTRO REINICIADO
+match_voce_cortado,VOCÊ FOI CORTADO
+match_voce_perdeu_territorio,VOCÊ PERDEU TERRITÓRIO
+match_rival_eliminado,RIVAL %d ELIMINADO
+match_venceu,VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS
+match_contagem_vai,VAI!
+match_dica_virar,DESLIZE OU USE AS SETAS PARA VIRAR
+match_pausar,PAUSAR
+match_controles,CONTROLES
+match_voltar_menu,VOLTAR AO MENU
+pause_titulo,PAUSADO
+pause_continuar,CONTINUAR
+pause_desistir,DESISTIR
+results_partida_encerrada,PARTIDA ENCERRADA
+results_detalhe,"Território, combate e placar chegam nas fases 3, 4 e 6."
+results_voltar_menu,VOLTAR AO MENU
+controles_titulo,ESCOLHA O CONTROLE (test drive ao vivo)
+controles_swipe,Swipe
+controles_joystick,Joystick
+controles_relativo,Relative
+controles_fechar,Fechar
+ranking_offline,Leaderboards (Offline/Loading)
+hud_final_push,FINAL PUSH

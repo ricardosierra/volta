@@ -48,18 +48,18 @@ func _build_ui() -> void:
 	center.add_child(box)
 
 	var label := Label.new()
-	label.text = "PAUSADO"
+	label.text = tr("pause_titulo")
 	label.add_theme_font_size_override("font_size", 64)
 	label.add_theme_color_override("font_color", colors.text_main)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 
 	var resume_button := MatchHudBuilder.make_button(
-		"CONTINUAR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40, colors)
+		tr("pause_continuar"), Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 40, colors)
 	resume_button.pressed.connect(func(): resume_requested.emit())
 	box.add_child(resume_button)
 
 	var quit_button := MatchHudBuilder.make_button(
-		"DESISTIR", Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38, colors)
+		tr("pause_desistir"), Vector2(440.0, MatchScreen.MIN_TOUCH_TARGET_HEIGHT), 38, colors)
 	quit_button.pressed.connect(func(): quit_requested.emit())
 	box.add_child(quit_button)

@@ -3,6 +3,15 @@ extends GutTest
 ## MatchScreen de-simulada (Plano 02-06): prova que a tela deixou de rodar sua própria
 ## simulação e que ela reflete o MatchDirector real sem crashar.
 
+## Idioma que estava ativo antes de um teste fixar pt_BR; vazio quando nenhum fixou.
+var _previous_locale: String = ""
+
+func after_each() -> void:
+	# Devolve o idioma mesmo se o teste parar no meio, para não vazar pt_BR aos próximos.
+	if not _previous_locale.is_empty():
+		TranslationServer.set_locale(_previous_locale)
+		_previous_locale = ""
+
 func test_match_screen_has_no_leftover_toy_simulation() -> void:
 	var script: GDScript = load("res://src/ui/screens/match_screen.gd")
 	var source: String = script.source_code
@@ -32,7 +41,7 @@ func test_opponents_label_reflects_real_match_director_runner_count() -> void:
 	screen.set_match_director(director)
 	screen._process(0.016)
 
-	assert_eq(screen._opponents_label.text, "RIVAIS 3")
+	assert_eq(screen._opponents_label.text, TranslationServer.translate("match_rivais") % 3)
 
 
 func test_play_area_rect_is_the_single_source_used_by_draw_and_root() -> void:
@@ -72,6 +81,11 @@ func test_play_area_rect_matches_pre_existing_pixel_layout_with_zero_safe_area()
 
 
 func test_combat_feedback_updates_the_match_status() -> void:
+	# O texto literal abaixo é pt_BR: fixa o idioma antes de montar a tela para o teste
+	# não depender do locale da máquina (es_* cai no fallback en). after_each() restaura.
+	_previous_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("pt_BR")
+
 	var screen: MatchScreen = add_child_autofree(MatchScreen.new())
 	screen.size = Vector2(1080, 1920)
 	screen.on_pushed()
@@ -80,10 +94,10 @@ func test_combat_feedback_updates_the_match_status() -> void:
 	assert_eq(screen._status_label.text, "BACKWASH  •  RASTRO REINICIADO")
 
 	screen.show_runner_died(0, 1, EliminationService.Cause.BREAK)
-	assert_eq(screen._status_label.text, "VOCÊ FOI CORTADO")
+	assert_eq(screen._status_label.text, TranslationServer.translate("match_voce_cortado"))
 
 	screen.show_runner_died(2, 0, EliminationService.Cause.BREAK)
-	assert_eq(screen._status_label.text, "RIVAL 2 ELIMINADO")
+	assert_eq(screen._status_label.text, TranslationServer.translate("match_rival_eliminado") % 2)
 
 	screen.show_player_won()
-	assert_eq(screen._status_label.text, "VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS")
+	assert_eq(screen._status_label.text, TranslationServer.translate("match_venceu"))

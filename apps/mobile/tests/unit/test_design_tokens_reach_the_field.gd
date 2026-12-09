@@ -87,7 +87,7 @@ func test_a_paleta_cicla_em_vez_de_estourar_o_indice() -> void:
 func test_o_botao_da_hud_muda_de_caixa_e_nao_de_cor_de_texto() -> void:
 	var colors := ThemePalette.new()
 
-	var button := MatchHudBuilder.make_button("PAUSAR", Vector2(260.0, 40.0), 36, colors)
+	var button := MatchHudBuilder.make_button(TranslationServer.translate("match_pausar"), Vector2(260.0, 40.0), 36, colors)
 
 	var normal := button.get_theme_stylebox("normal") as StyleBoxFlat
 	var pressed := button.get_theme_stylebox("pressed") as StyleBoxFlat
