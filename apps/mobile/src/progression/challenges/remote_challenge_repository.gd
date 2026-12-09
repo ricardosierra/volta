@@ -11,13 +11,13 @@ extends RefCounted
 ## alcança, e `check-project.sh` só compila o que sai de `root.gd`.
 ##
 ## `get_daily_challenges()` dispara a chamada e devolve lista vazia sem esperar resposta — o
-## `ApiClient` é assíncrono e ninguém consome o resultado ainda. A implementação real (com
+## `VoltaApiClient` é assíncrono e ninguém consome o resultado ainda. A implementação real (com
 ## await fora do caminho de simulação, cache local e fallback offline) é da Fase 16, junto com
 ## a troca de `Local*` por `Remote*`. Até lá isto é um mock declarado, não um serviço.
 
-var api: ApiClient
+var api: VoltaApiClient
 
-func _init(api_client: ApiClient) -> void:
+func _init(api_client: VoltaApiClient) -> void:
 	api = api_client
 
 func get_daily_challenges() -> Array:

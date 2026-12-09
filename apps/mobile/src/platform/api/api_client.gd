@@ -1,4 +1,7 @@
-class_name ApiClient
+class_name VoltaApiClient
+## Cliente HTTP do VOLTA. O nome leva o prefixo porque `ApiClient` já é o autoload da
+## jogos_core (project.godot): um class_name igual sombreia o singleton e derruba a
+## compilação de todo script que tipa por ele.
 extends Node
 
 var base_url: String = "http://localhost:8000/api"

@@ -1,7 +1,7 @@
 class_name RemoteAnalytics
 extends Node
 
-var api: ApiClient
+var api: VoltaApiClient
 var batch: Array[Dictionary] = []
 var consent_given: bool = true
 
