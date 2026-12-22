@@ -22,8 +22,8 @@ func test_chained_seals_pay_double_then_triple() -> void:
 	_detector.on_seal(0, 0.01, 1.0, 5.0)
 	_detector.on_seal(0, 0.01, 1.0, 10.0)
 	assert_eq(_seen, ["double_seal", "triple_seal"] as Array[String])
-	assert_eq(_points["double_seal"], 400)
-	assert_eq(_points["triple_seal"], 1000)
+	assert_eq(_points["double_seal"], 150)
+	assert_eq(_points["triple_seal"], 400)
 
 
 func test_the_chain_breaks_outside_the_window() -> void:

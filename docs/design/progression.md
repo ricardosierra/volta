@@ -18,7 +18,7 @@ Desafios diários/semanais  →  Sparks  →  loja cosmética
 - XP vem de score, Breaks e vitória (fórmula em [`balance.md`](balance.md)).
 - **Toda** partida dá XP. Perder dá menos, nunca zero — punir tempo jogado é o caminho mais
   curto para o desinstalar.
-- Curva: `xp_for_level(n) = round(100 × n^1,35)`. Níveis iniciais rápidos (o primeiro sobe na
+- Curva: `xp_for_level(n) = round(70 × n^1,8)`. Níveis iniciais rápidos (o primeiro sobe na
   primeira partida, sempre), níveis altos longos.
 - Não existe nível máximo. Depois do 50 vira "prestígio visual" (moldura do avatar muda de tier).
 

@@ -9,5 +9,5 @@ extends Resource
 @export_range(0, 10000) var xp_win: int = 100
 @export_range(1, 1000) var score_per_spark: int = 60
 @export_range(0, 100000) var sparks_cap: int = 500
-@export_range(1.0, 10000.0) var xp_base: float = 100.0
-@export_range(1.0, 3.0) var xp_exponent: float = 1.35
+@export_range(1.0, 10000.0) var xp_base: float = 70.0
+@export_range(1.0, 3.0) var xp_exponent: float = 1.8

@@ -4,7 +4,7 @@ extends Resource
 ## Contrato tipado das constantes de Score (docs/design/balance.md §4). Os defaults abaixo
 ## SÃO os valores 🎯 do documento — não arredondados.
 
-@export_range(1, 100) var cell_value: int = 4
+@export_range(1, 100) var cell_value: int = 1
 @export_range(1.0, 5.0) var stolen_cell_mult: float = 1.6
 @export_range(10.0, 1000.0) var risk_divisor: float = 150.0
 @export_range(1.0, 5.0) var risk_cap: float = 1.5

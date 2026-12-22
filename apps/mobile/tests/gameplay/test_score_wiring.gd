@@ -1,7 +1,7 @@
 extends GutTest
 
 ## Pontuacao (balance.md §4). Antes o ScoreService nunca era instanciado e usava numeros
-## proprios (10/15/500) em vez dos do documento (4 × 1,6, risco ate 2,5×, break 600).
+## proprios (10/15/500) em vez dos do documento (1 × 1,6, risco ate 2,5×, break 600).
 
 var _director: MatchDirector
 
@@ -23,28 +23,28 @@ func _start() -> void:
 func test_seal_with_fresh_cells_pays_cell_value_times_risk() -> void:
 	var scores := ScoreService.new()
 	scores.handle_seal(0, 10, {}, 0)
-	assert_eq(scores.total_of(0), 40, "10 celulas × CELL_VALUE 4, sem risco")
+	assert_eq(scores.total_of(0), 10, "10 celulas × CELL_VALUE 1, sem risco")
 	var risky := ScoreService.new()
 	risky.handle_seal(0, 10, {}, 150)
-	assert_eq(risky.total_of(0), 80, "Arc de 150 celulas dobra: 1 + 150/150")
+	assert_eq(risky.total_of(0), 20, "Arc de 150 celulas dobra: 1 + 150/150")
 
 
 func test_risk_multiplier_is_capped() -> void:
 	var scores := ScoreService.new()
 	scores.handle_seal(0, 10, {}, 100000)
-	assert_eq(scores.total_of(0), 100, "teto 1 + 1,5 = 2,5×")
+	assert_eq(scores.total_of(0), 25, "teto 1 + 1,5 = 2,5×")
 
 
 func test_stolen_cells_pay_1_6x() -> void:
 	var scores := ScoreService.new()
 	scores.handle_seal(0, 10, {1: 10}, 0)
-	assert_eq(scores.total_of(0), 64, "10 roubadas × 4 × 1,6")
+	assert_eq(scores.total_of(0), 16, "10 roubadas × 1 × 1,6")
 
 
 func test_final_push_multiplies_the_seal() -> void:
 	var scores := ScoreService.new()
 	scores.handle_seal(0, 10, {}, 0, 1.25)
-	assert_eq(scores.total_of(0), 50)
+	assert_eq(scores.total_of(0), 13)
 
 
 func test_break_pays_600_and_chains_within_the_window() -> void:
@@ -98,7 +98,7 @@ func test_director_credits_a_squeeze_killer() -> void:
 	# R2.4 protege quem acabou de nascer; aqui a proteção já passou.
 	_director.runners[1].state.protection = 0.0
 	_director._on_squeezed(1, 0)
-	assert_eq(_director.score_service.total_of(0), 600 + 2000, "Break mais o bônus Squeeze (balance.md §6)")
+	assert_eq(_director.score_service.total_of(0), 600 + 1500, "Break mais o bônus Squeeze (balance.md §6)")
 
 
 func test_a_freshly_spawned_runner_is_not_squeezed() -> void:
@@ -114,8 +114,8 @@ func test_final_score_adds_territory_placement_and_victory() -> void:
 	scores.handle_seal(0, 100, {}, 0)
 	var rows := [{"id": 0, "claim": 0.5, "score": 0}, {"id": 1, "claim": 0.1, "score": 0}]
 	scores.finalize(rows, 1000)
-	# 400 do Seal + 0,5 × 8000 + (100/1000) × 4000 + 2500 do 1º lugar, tudo × 1,25.
-	assert_eq(rows[0]["score"], int(round((400 + 4000 + 400 + 2500) * 1.25)))
+	# 100 do Seal + 0,5 × 8000 + (100/1000) × 4000 + 2500 do 1º lugar, tudo × 1,25.
+	assert_eq(rows[0]["score"], int(round((100 + 4000 + 400 + 2500) * 1.25)))
 	assert_eq(rows[1]["score"], 800 + 1200, "2º lugar não leva o multiplicador de vitória")
 
 

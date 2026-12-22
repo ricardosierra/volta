@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-cell_value = 4
+cell_value = 1
 stolen_cell_mult = 1.6
 risk_divisor = 150.0
 risk_cap = 1.5

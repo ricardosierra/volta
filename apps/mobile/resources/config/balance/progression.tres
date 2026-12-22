@@ -9,5 +9,5 @@ xp_per_break = 25
 xp_win = 100
 score_per_spark = 60
 sparks_cap = 500
-xp_base = 100.0
-xp_exponent = 1.35
+xp_base = 70.0
+xp_exponent = 1.8

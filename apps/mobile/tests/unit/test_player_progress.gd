@@ -48,10 +48,18 @@ func test_sparks_are_capped_per_match() -> void:
 
 
 func test_level_curve_matches_the_document() -> void:
-	assert_eq(_progress.xp_for_level(10), 2239, "balance.md: nível 10 = 2 239 XP")
+	assert_eq(_progress.xp_for_level(10), 4417, "balance.md: nível 10 = 4 417 XP")
 	assert_eq(_progress.level_for(0), 1)
-	assert_eq(_progress.level_for(2239), 10)
-	assert_eq(_progress.level_for(2238), 9)
+	assert_eq(_progress.level_for(4417), 10)
+	assert_eq(_progress.level_for(4416), 9)
+
+
+## progression.md: a primeira partida sempre sobe, e os níveis altos são longos.
+func test_first_match_levels_up_and_high_levels_take_several() -> void:
+	assert_gte(int(_progress.apply(_result(7500, 0, false), "classic")["level_after"]), 2)
+	var typical := 15000 / _progress.balance.score_per_xp + 100
+	assert_lt(_progress.xp_for_level(6) - _progress.xp_for_level(5), typical, "no começo, um nível por partida")
+	assert_gt(_progress.xp_for_level(31) - _progress.xp_for_level(30), typical * 2, "no 30, mais de duas")
 
 
 func test_record_is_kept_per_mode() -> void:

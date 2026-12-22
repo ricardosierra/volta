@@ -49,7 +49,7 @@
 
 | Constante | Valor 🎯 |
 |---|---|
-| `CELL_VALUE` | 4 |
+| `CELL_VALUE` | 1 |
 | `STOLEN_CELL_MULT` | 1,6× |
 | `RISK_DIVISOR` | 150 células |
 | `RISK_CAP` | 1,5 → multiplicador 1,0–2,5 |
@@ -62,6 +62,10 @@
 | `PLACEMENT_BONUS` | 1º 2 500 · 2º 1 200 · 3º 600 · demais 0 |
 | `VICTORY_MULT` | 1,25 |
 | `PUSH_MULT` | 1,25 (últimos 30 s) |
+
+Alvo 🎯: uma partida Classic fecha entre 12 e 25 mil pontos, metade ou menos vinda de
+território. Em 2026-12-22, com `CELL_VALUE` 4, oito partidas simuladas davam em média 53 mil, 75 %
+de território; a colocação e o corte não pesavam.
 
 ## 5. Surge
 
@@ -78,15 +82,15 @@
 | Bônus | Condição 🎯 | Pontos 🎯 |
 |---|---|---|
 | _(piso)_ | Seal abaixo de 0,4 % do campo não rende bônus nem conta em sequência | — |
-| Double Seal | 2 Seals na janela | 400 |
-| Triple Seal | 3 Seals na janela | 1 000 |
-| Claim Streak | 5 Seals sem morrer | 1 500 |
+| Double Seal | 2 Seals na janela | 150 |
+| Triple Seal | 3 Seals na janela | 400 |
+| Claim Streak | 5 Seals sem morrer | 600 |
 | Break Streak | 2+ Breaks encadeados | 500 por Break extra |
-| Risk Bonus | `risk_multiplier ≥ 2,0` | 600 |
-| Close Call | inimigo a ≤ 3 células do Arc no último 1,0 s antes do Seal | 400 |
-| Mega Seal | Seal ≥ 8 % do mapa | 2 000 |
-| Cut | Seal engoliu Arc inimigo | 800 |
-| Squeeze | zerou o Claim de um inimigo | 2 000 |
+| Risk Bonus | `risk_multiplier ≥ 2,0` | 300 |
+| Close Call | inimigo a ≤ 3 células do Arc no último 1,0 s antes do Seal | 250 |
+| Mega Seal | Seal ≥ 8 % do mapa | 1 500 |
+| Cut | Seal engoliu Arc inimigo | 500 |
+| Squeeze | zerou o Claim de um inimigo | 1 500 |
 
 ## 7. Modos
 
@@ -141,7 +145,7 @@ Aviso de spawn: o orbe pisca 1,5 s 🎯 antes de poder ser coletado.
 | Constante | Valor 🎯 |
 |---|---|
 | `XP = floor(score/30) + 25×breaks + 100 se vitória` | |
-| `xp_for_level(n) = round(100 × n^1,35)` | nível 10 ≈ 2 239 XP acumulados |
+| `xp_for_level(n) = round(70 × n^1,8)` | nível 10 ≈ 4 417 XP acumulados; nível 1 parte de 0 |
 | `Sparks = clamp(floor(score/60), 0, 500)` | |
 | Custo médio de skin | 2 500 Sparks (≈ 8–12 partidas) |
 | Desafios diários | 3/dia, 1 reroll, 150–400 Sparks cada |
