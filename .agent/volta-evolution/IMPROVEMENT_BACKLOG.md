@@ -1,6 +1,8 @@
 # Backlog
 
 ## Alta
+- [ ] Achar os quadros de 45 a 110 ms (`bin/perf.sh`, `PERF_OFF=hud|palco|avisos`).
+- [ ] Instalar o APK num aparelho: FPS, toque, Voltar, recorte da tela, som e vibração.
 - [x] Pontuação e XP inflados (ciclo 13): média simulada 53 mil → 17 mil; curva 70 × n^1,8.
 - [ ] Save antigo cai de nível com a curva nova (só há saves de desenvolvimento).
 - [ ] Onboarding promete repetir a introdução em Ajustes; o botão não existe.

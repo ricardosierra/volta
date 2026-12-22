@@ -7,6 +7,7 @@ extends Control
 ## Só desenha o que recebe em `state`; quem lê a partida é o MatchHud.
 
 const RISK_DP: float = 18.0
+const RISK_GROWTH: float = 1.35
 const PIP_DP: float = 5.0
 const PIP_GAP_DP: float = 4.0
 const ARROW_DP: float = 15.0
@@ -117,12 +118,16 @@ func _draw_risk() -> void:
 	if not text.is_empty():
 		var heat: float = state.get("risk_heat", 0.0)
 		var color := _palette.text_main.lerp(_palette.warning, heat)
-		var pixels := DesignUnits.to_int_units(RISK_DP * (1.0 + heat * 0.35))
+		# O tamanho da fonte é fixo e quem cresce é a transformação: cada corpo novo faria o motor
+		# rasterizar outro atlas de letras no meio da partida (engasgos de 100 ms).
+		var pixels := DesignUnits.to_int_units(RISK_DP * RISK_GROWTH)
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
-		var origin := at - Vector2(width * 0.5, 0.0)
+		var origin := Vector2(-width * 0.5, 0.0)
+		draw_set_transform(at, 0.0, Vector2.ONE * lerpf(1.0 / RISK_GROWTH, 1.0, heat))
 		draw_string_outline(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels,
 				DesignUnits.to_int_units(4.0), _palette.background)
 		draw_string(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, color)
+		draw_set_transform(Vector2.ZERO)
 	_draw_surge(at + Vector2(0.0, DesignUnits.to_units(8.0)))
 
 

@@ -1,6 +1,6 @@
 # Estado da evolução do VOLTA
 
-**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 15 fechado; próximo é o 16 (desempenho e Android)
+**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 16 fechado; falta aparelho Android
 **Base:** master `036c582` (v0.4.1). Ponto seguro commitado em master local; nada enviado.
 
 ## O que o jogo é
@@ -30,8 +30,20 @@ Regras em `docs/gameplay/rules.md`, números em `docs/design/balance.md`.
 | 13 | pontuação, bônus e curva de nível | `shots/c13_pontos_antes_depois.png` |
 | 14 | primeira partida espera o gesto, guia até o alvo | `shots/c14_primeira_partida_antes_depois.png` |
 | 15 | temas daltonismo e cinza, 16:9, 16:10, ultrawide; foco e Voltar | `shots/c15_proporcoes_antes_depois.png` |
+| 16 | desempenho e APK (sem mudança visual; imagem compara a queda com o início da sessão) | `shots/c16_queda_antes_depois.png` |
+
+## Desempenho medido no computador (1080 × 2036, 2026-12-22, carga 10 a 30)
+
+- Draw calls: 41 a 46 no alto, até 40 no baixo (teto 120 e 40).
+- Memória: crescia 16,7 MB em 15 s; agora 4,8 MB. Sem HUD, 2,7.
+- Tick da simulação: mediana 0,5 a 0,7 ms; p99 5 a 7 ms, acima dos 3 ms do orçamento.
+- **Em aberto:** quadros de 45 a 110 ms continuam, com HUD ou palco desligados. Um Godot vazio não
+  engasga na mesma máquina. Causa não achada; repetir com a máquina livre e no aparelho.
+- GPU: o motor devolve 0 no Metal. APK de debug arm64: 40,5 MB, exporta; **não foi instalado**.
 
 ## Armadilhas descobertas
+
+- Não anime `font_size`: cada corpo novo cria um atlas de letras. Corpo fixo e escala.
 
 - Sem tela, a janela tem 64 × 64: conta que use pixel físico precisa tratar `headless`.
 - A primeira partida só se prova com `tools/dev/first_match_shots.gd` (dedo sintético, HOME vazio).

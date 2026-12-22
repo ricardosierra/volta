@@ -7,6 +7,9 @@ extends Control
 ## Rótulos reaproveitados: nada é instanciado durante a partida.
 
 const POOL: int = 8
+## Todo texto usa o mesmo corpo e chega ao tamanho pedido por escala: um corpo novo por aviso
+## faria o motor rasterizar outro atlas de letras a cada captura.
+const BASE_DP: float = 32.0
 const RISE_DP: float = 46.0
 const IN_SEC: float = 0.12
 const HOLD_SEC: float = 0.5
@@ -32,6 +35,7 @@ func setup(palette: ThemePalette, display_font: Font) -> void:
 		label.add_theme_font_override("font", display_font)
 		label.add_theme_color_override("font_outline_color", palette.background)
 		label.add_theme_constant_override("outline_size", DesignUnits.to_int_units(4.0))
+		label.add_theme_font_size_override("font_size", DesignUnits.to_int_units(BASE_DP))
 		label.visible = false
 		add_child(label)
 		_labels.append(label)
@@ -73,7 +77,7 @@ func _take(text: String, color: Color, size_dp: float) -> Label:
 			running.kill()
 	label.text = text
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", DesignUnits.to_int_units(size_dp))
+	label.set_meta("fit", size_dp / BASE_DP)
 	label.reset_size()
 	label.pivot_offset = label.size * 0.5
 	label.modulate.a = 1.0
@@ -82,10 +86,11 @@ func _take(text: String, color: Color, size_dp: float) -> Label:
 
 
 func _animate(label: Label, target: Vector2) -> void:
-	label.scale = Vector2.ONE * 0.7
+	var fit := Vector2.ONE * float(label.get_meta("fit"))
+	label.scale = fit * 0.7
 	var tween := create_tween()
 	label.set_meta("tween", tween)
-	tween.tween_property(label, "scale", Vector2.ONE, IN_SEC).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "scale", fit, IN_SEC).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "position", target, IN_SEC + HOLD_SEC + OUT_SEC) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, OUT_SEC).set_delay(IN_SEC + HOLD_SEC)

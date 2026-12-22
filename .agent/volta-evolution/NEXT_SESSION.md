@@ -2,8 +2,8 @@
 
 1. Ler `EVOLUTION_STATE.md` e `TIME_TRACKER.md`; `git status --short`.
 2. Importar, `check_scripts.gd`, GUT.
-3. Pontuação/XP, depois paisagem, Overload (E07) e o resto do backlog alto.
-4. Medir FPS, memória e draw calls; exportar Android e testar num aparelho.
+3. Aparelho Android conectado: instalar `dist/android/volta-debug.apk` e medir.
+4. Engasgos de quadro, depois ícone com a marca nova, contagem para renascer, outras arenas.
 
 Prioridade pedida: UX, UI e aparência, com antes e depois de cada mudança.
 
