@@ -38,7 +38,7 @@ func test_topo_e_base_leem_o_mesmo_recorte() -> void:
 
 func test_a_margem_lateral_da_hud_respeita_o_minimo_do_design_system() -> void:
 	# design-system.md §3: margem lateral padrão `lg` (24 dp), nunca menos que `md` (16 dp).
-	var margin_dp := MatchScreen.panel_margin() / DesignUnits.units_per_dp()
+	var margin_dp := DesignUnits.to_units(MenuPanel.SIDE_DP) / DesignUnits.units_per_dp()
 
 	assert_almost_eq(margin_dp, 24.0, 0.5,
 		"a faixa de HUD usa a margem lateral padrão da tela, em dp — não um número solto")

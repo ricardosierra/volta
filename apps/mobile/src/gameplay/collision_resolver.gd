@@ -116,7 +116,7 @@ func detect_boundary_backwash(runners: Array, grid: TerritoryGrid, arena: Arena 
 		if not _is_alive(r) or r.state.fsm_state != RunnerState.State.DRAWING_TRAIL:
 			continue
 		var cell := grid.cell_at(r.state.position)
-		var at_boundary := arena != null and _at_arena_boundary(r.state.position, arena.limits)
+		var at_boundary: bool = r.state.touching_wall or (arena != null and _at_arena_boundary(r.state.position, arena.limits))
 		if at_boundary or not grid.is_valid(cell.x, cell.y) or grid.is_blocked(cell.x, cell.y):
 			hits.append(r.state.id)
 

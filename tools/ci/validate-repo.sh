@@ -98,19 +98,21 @@ fi
 
 echo "== 8. Tamanho de arquivo =="
 if have_code; then
-  big=$(find "${SRC_GLOBS[@]}" "${VENDOR_PRUNE[@]}" \( -name '*.gd' -o -name '*.php' \) -print 2>/dev/null | exclude_fixtures | while read -r f; do
-    n=$(wc -l < "$f"); [ "$n" -gt 600 ] && echo "$f ($n linhas)"; done)
+  big=$(find "${SRC_GLOBS[@]}" "${VENDOR_PRUNE[@]}" \( -name '*.gd' -o -name '*.php' \) -print 2>/dev/null | exclude_fixtures \
+    | tr '\n' '\0' | xargs -0 awk 'FNR == 1 { if (n > 600) print f " (" n " linhas)"; f = FILENAME } { n = FNR }
+        END { if (n > 600) print f " (" n " linhas)" }')
   if [ -n "$big" ]; then fail "arquivo acima de 600 linhas:"; echo "$big" | sed 's/^/    /'
   else ok "nenhum arquivo acima de 600 linhas"; fi
 
   # heurística: distância entre 'func' consecutivos; não lida com funções
   # aninhadas ou lambdas multi-linha longas dentro de uma func curta.
-  big_func=$(find apps packages services "${VENDOR_PRUNE[@]}" -name '*.gd' -print 2>/dev/null | exclude_fixtures | while read -r f; do
-    awk -v file="$f" '
-      /^func |^static func / { if (start) { len = NR - start; if (len > 50) print file":"start" ("len" linhas)" }; start = NR }
-      END { if (start) { len = NR - start + 1; if (len > 50) print file":"start" ("len" linhas)" } }
-    ' "$f"
-  done)
+  big_func=$(find apps packages services "${VENDOR_PRUNE[@]}" -name '*.gd' -print 2>/dev/null | exclude_fixtures \
+    | tr '\n' '\0' | xargs -0 awk '
+      function flush(last) { if (start && last - start > 50) print file ":" start " (" last - start " linhas)"; start = 0 }
+      FNR == 1 { flush(total + 1); file = FILENAME }
+      /^func |^static func / { flush(FNR); start = FNR }
+      { total = FNR }
+      END { flush(total + 1) }')
   if [ -n "$big_func" ]; then fail "função acima de 50 linhas:"; echo "$big_func" | sed 's/^/    /'
   else ok "nenhuma função acima de 50 linhas"; fi
 else

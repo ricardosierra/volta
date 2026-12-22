@@ -21,21 +21,20 @@ GD_FILES=$(find apps packages services -name '*.gd' \
   -not -path '*/tests/tools/fixtures/*' \
   -not -path '*/ui/design_system/tokens/*' 2>/dev/null)
 
-violations=$(echo "$GD_FILES" | while read -r f; do
-  [ -z "$f" ] && continue
-  grep -nE 'Color\(("|[0-9])' "$f" 2>/dev/null | while IFS=: read -r lineno rest; do
+# Uma passada de awk; guarda as 3 linhas anteriores para achar o marcador "color-data:".
+violations=$(echo "$GD_FILES" | tr '\n' '\0' | xargs -0 awk '
+  FNR == 1 { p1 = p2 = p3 = "" }
+  /Color\(("|[0-9])/ {
     # Color(0, 0, 0, 0) é "sem preenchimento".
-    if echo "$rest" | grep -qE 'Color\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)'; then
-      continue
-    fi
-    # Marcador de dado codificado, na própria linha ou nas 3 acima.
-    start=$(( lineno > 3 ? lineno - 3 : 1 ))
-    if sed -n "${start},${lineno}p" "$f" | grep -q 'color-data:'; then
-      continue
-    fi
-    echo "$f:$lineno: cor fora dos tokens: $(echo "$rest" | sed -E 's/^[[:space:]]+//')"
-  done
-done)
+    blank = $0 ~ /Color\([[:space:]]*0[[:space:]]*,[[:space:]]*0[[:space:]]*,[[:space:]]*0[[:space:]]*,[[:space:]]*0[[:space:]]*\)/
+    marked = index($0 p1 p2 p3, "color-data:") > 0
+    if (!blank && !marked) {
+      text = $0
+      sub(/^[[:space:]]+/, "", text)
+      printf "%s:%d: cor fora dos tokens: %s\n", FILENAME, FNR, text
+    }
+  }
+  { p3 = p2; p2 = p1; p1 = $0 }' 2>/dev/null)
 
 if [ -n "$violations" ]; then
   echo "FALHA: cor escrita direto, fora de ThemePalette:"

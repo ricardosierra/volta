@@ -95,8 +95,28 @@ func test_mutual_break_credits_nobody() -> void:
 
 func test_director_credits_a_squeeze_killer() -> void:
 	_start()
+	# R2.4 protege quem acabou de nascer; aqui a proteção já passou.
+	_director.runners[1].state.protection = 0.0
 	_director._on_squeezed(1, 0)
-	assert_eq(_director.score_service.total_of(0), 600)
+	assert_eq(_director.score_service.total_of(0), 600 + 2000, "Break mais o bônus Squeeze (balance.md §6)")
+
+
+func test_a_freshly_spawned_runner_is_not_squeezed() -> void:
+	_start()
+	_director.grid.release_claim(1)
+	_director._on_squeezed(1, 0)
+	assert_ne(_director.runners[1].state.fsm_state, RunnerState.State.ELIMINATED, "R2.4")
+	assert_gt(_director.grid.claim_cells(1), 0, "recebe o Claim inicial de volta")
+
+
+func test_final_score_adds_territory_placement_and_victory() -> void:
+	var scores := ScoreService.new()
+	scores.handle_seal(0, 100, {}, 0)
+	var rows := [{"id": 0, "claim": 0.5, "score": 0}, {"id": 1, "claim": 0.1, "score": 0}]
+	scores.finalize(rows, 1000)
+	# 400 do Seal + 0,5 × 8000 + (100/1000) × 4000 + 2500 do 1º lugar, tudo × 1,25.
+	assert_eq(rows[0]["score"], int(round((400 + 4000 + 400 + 2500) * 1.25)))
+	assert_eq(rows[1]["score"], 800 + 1200, "2º lugar não leva o multiplicador de vitória")
 
 
 func test_director_pays_survival_while_stepping() -> void:

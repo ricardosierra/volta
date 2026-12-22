@@ -7,8 +7,9 @@ var start_pos: Vector2 = Vector2.ZERO
 var current_pos: Vector2 = Vector2.ZERO
 var current_dir: Vector2 = Vector2.UP
 
-# Zona morta física: aprox. 3mm, convertida para pixels pelo DPI real da tela.
-var deadzone_mm: float = 3.0
+# Zona morta física, convertida pelo DPI real. A âncora segue o dedo a esta distância, então
+# inverter o rumo custa o dobro dela: com 3 mm eram 6 mm de arraste até o Runner responder.
+var deadzone_mm: float = 2.2
 var deadzone_px: float = 20.0
 
 func _init() -> void:
@@ -58,3 +59,7 @@ func poll(_delta: float) -> Vector2:
 			start_pos = current_pos - (current_dir * deadzone_px)
 
 	return current_dir
+
+
+func align(direction: Vector2) -> void:
+	current_dir = direction.normalized()

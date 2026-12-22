@@ -1,10 +1,9 @@
-[gd_resource type="SystemFont" format=3 uid="uid://typo"]
+[gd_resource type="FontVariation" load_steps=2 format=3 uid="uid://typo"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/saira_volta.ttf" id="1"]
 
 [resource]
-font_names = PackedStringArray("Helvetica Neue", "Arial")
-subpixel_positioning = 0
-multichannel_signed_distance_field = true
-msdf_pixel_range = 16
-msdf_size = 48
-allow_system_fallback = false
-force_autohinter = true
+base_font = ExtResource("1")
+variation_opentype = {
+2003265652: 600
+}

@@ -5,19 +5,20 @@ extends Node3D
 ## Bulwark/Amplify, corpo alongado do Overdrive, discos do Drag Field e os marcadores do
 ## Pulse. Só lê o estado; a simulação não sabe que isto existe (CLAUDE.md regra 5).
 
-const RUNNER_SCALE := 23.0
-const ORB_SCALE := 34.0
-const ORB_Y := 22.0
-const SHELL_RADIUS := 34.0
-const OVERDRIVE_STRETCH := 1.3
-const MARKER_SCALE := 16.0
+## Medidas em células: no palco, 1 célula = 1 unidade (ArenaSpace).
+const ORB_SCALE := 1.15
+const ORB_Y := 1.7
+const ORB_BOB := 0.22
+const SHELL_RADIUS := 1.95
+const MARKER_SCALE := 1.0
+## Em unidades da simulação: recuo dos marcadores do Pulse em relação à borda.
 const MARKER_INSET := 40.0
-const FIELD_Y := 2.0
+const FIELD_Y := 0.5
 const WARNING_BLINK_HZ := 6.0
 
 var _director: MatchDirector
 var _colors: ThemePalette
-var _map_point: Callable
+var _space: ArenaSpace
 var _runner_nodes: Dictionary
 var _orb_nodes: Dictionary = {} # PowerUpOrb -> Node3D
 var _shells: Dictionary = {} # runner id -> MeshInstance3D
@@ -25,10 +26,10 @@ var _field_nodes: Dictionary = {} # DragField -> Node3D
 var _markers: Dictionary = {} # "r<id>" / "a<id>" -> Node3D
 
 
-func setup(director: MatchDirector, palette: ThemePalette, map_point: Callable, runner_nodes: Dictionary) -> void:
+func setup(director: MatchDirector, palette: ThemePalette, space: ArenaSpace, runner_nodes: Dictionary) -> void:
 	_director = director
 	_colors = palette
-	_map_point = map_point
+	_space = space
 	_runner_nodes = runner_nodes
 
 
@@ -53,7 +54,7 @@ func _sync_orbs(elapsed: float) -> void:
 				continue
 			add_child(node)
 			_orb_nodes[orb] = node
-		node.position = _map_point.call(orb.position) + Vector3.UP * (ORB_Y + sin(elapsed * 3.0) * 4.0)
+		node.position = _space.to_world(orb.position, ORB_Y + sin(elapsed * 3.0) * ORB_BOB)
 		node.rotation.y = elapsed * 1.5
 		# Aviso de spawn: pisca menor enquanto ainda nao da para coletar.
 		var blinking := not orb.is_armed()
@@ -71,25 +72,17 @@ func _sync_fields() -> void:
 			if node == null:
 				continue
 			# O modelo tem raio 0.5: escala 2x o raio do campo.
-			node.scale = Vector3.ONE * field.radius * 2.0 * _field_scale()
-			node.position = _map_point.call(field.position) + Vector3.UP * FIELD_Y
+			node.scale = Vector3.ONE * _space.cells(field.radius) * 2.0
+			node.position = _space.to_world(field.position, FIELD_Y)
 			add_child(node)
 			_field_nodes[field] = node
 	_free_missing(_field_nodes, alive)
-
-
-## O palco comprime X e Z de forma diferente; o disco usa a media para continuar redondo.
-func _field_scale() -> float:
-	var a: Vector3 = _map_point.call(Vector2(1.0, 0.0)) - _map_point.call(Vector2.ZERO)
-	var b: Vector3 = _map_point.call(Vector2(0.0, 1.0)) - _map_point.call(Vector2.ZERO)
-	return (absf(a.x) + absf(b.z)) * 0.5
 
 
 func _update_runner(runner: Runner, pod: Node3D) -> void:
 	if pod == null:
 		return
 	var effect_id := _director.power_up_service.active_id(runner.state.id) if _director.power_up_service else ""
-	pod.scale = Vector3(RUNNER_SCALE * (OVERDRIVE_STRETCH if effect_id == "overdrive" else 1.0), RUNNER_SCALE, RUNNER_SCALE)
 	var shell_color := Color.TRANSPARENT
 	if effect_id == "bulwark":
 		shell_color = _colors.player_color(runner.state.id)
@@ -100,7 +93,7 @@ func _update_runner(runner: Runner, pod: Node3D) -> void:
 		if shell == null:
 			shell = _make_shell(shell_color)
 			_shells[runner.state.id] = shell
-		shell.position = pod.position
+		shell.position = pod.position + Vector3.UP * RunnerPod.HOVER
 	elif shell != null:
 		shell.queue_free()
 		_shells.erase(runner.state.id)
@@ -151,7 +144,7 @@ func _place_marker(key: String, model: String, target: Vector2, player: Runner, 
 		node.scale = Vector3.ONE * MARKER_SCALE
 		add_child(node)
 		_markers[key] = node
-	node.position = _map_point.call(_edge_point(player.state.position, target)) + Vector3.UP * ORB_Y
+	node.position = _space.to_world(_edge_point(player.state.position, target), ORB_Y)
 
 
 func _arc_anchor(tracker: ArcTracker) -> Vector2:

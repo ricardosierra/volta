@@ -1,300 +1,271 @@
 class_name Arena3DView
 extends Node3D
 
-## Protótipo 3D da arena. A simulação continua em Vector2; esta classe apenas lê o estado
-## do MatchDirector e o apresenta num palco 3D comprimido para o formato portrait mobile.
-## Isso permite testar a linguagem visual sem misturar nós visuais na camada gameplay.
+## O palco 3D da partida. Lê o MatchDirector e o apresenta; nada aqui decide regra.
+##
+## Cada parte tem a sua classe em `arena3d/`: TerritorySurface (campo e Claims), ArcRibbon
+## (rastros), RunnerPod (corpos), MatchCamera, MatchFx (estilhaços e ondas) e ArenaSet
+## (cenário). Esta classe cria as partes, liga os sinais da partida a elas e as avança.
 
-const FIELD_SCALE := Vector3(0.42, 1.0, 0.72)
-const FIELD_Y := 0.0
-const RUNNER_Y := 18.0
-const TRACK_Y := 8.0
-const BORDER_HEIGHT := 22.0
+## A partida mudou de um jeito que a HUD ou o som querem acompanhar.
+signal seal_shown(runner_id: int, captured: int, at: Vector3)
+
+const RISK_FULL_CELLS: float = 150.0
+const SEAL_RING_MIN: float = 3.0
+const SEAL_RING_MAX: float = 26.0
+const BREAK_RING: float = 12.0
+const MEGA_SEAL_FRACTION: float = 0.08
+const MEDIUM_SEAL_FRACTION: float = 0.02
+const SPARK_POINTS: int = 48
+
+var camera: MatchCamera
+var fx: MatchFx
 
 var _director: MatchDirector
 var _palette: ThemePalette
-var _camera: Camera3D
-var _runner_nodes: Dictionary = {}
-var _trail_nodes: Dictionary = {}
+var _space: ArenaSpace
+var _surface: TerritorySurface
+var _set: ArenaSet
+var _pods: Dictionary = {} # runner id -> RunnerPod
+var _ribbons: Dictionary = {} # runner id -> Array[ArcRibbon]
 var _power_up_visuals: PowerUpVisuals
-var _territory_nodes: Dictionary = {}
-var _elapsed := 0.0
-var _field_size := Vector2.ZERO
+var _arc_max_cells: float = 1200.0
+var _elapsed: float = 0.0
+var _heat: float = 0.0
 
 
-func setup(director: MatchDirector, palette: ThemePalette = null) -> void:
+func setup(director: MatchDirector, palette: ThemePalette = null, balance: CameraBalance = null) -> void:
 	_director = director
 	_palette = palette
-	_field_size = director.arena.limits.size
-	_build_stage()
+	_space = ArenaSpace.new(director.arena.definition)
+	_set = ArenaSet.new()
+	add_child(_set)
+	_set.setup(director.arena.definition, _space, _colors())
+	_surface = TerritorySurface.new()
+	add_child(_surface)
+	_surface.setup(director.grid, _colors())
+	fx = MatchFx.new()
+	add_child(fx)
+	for runner in director.runners:
+		_add_runner(runner)
 	_power_up_visuals = PowerUpVisuals.new()
 	add_child(_power_up_visuals)
-	_power_up_visuals.setup(director, _colors(), _map_point, _runner_nodes)
-	director.territory_changed.connect(_refresh_territory)
-	_refresh_territory(0, 0)
+	_power_up_visuals.setup(director, _colors(), _space, _pods)
+	camera = MatchCamera.new()
+	add_child(camera)
+	var focus_id := director.player_runner.state.id if director.player_runner else 0
+	camera.setup(balance, _space, director.grid, focus_id)
+	camera.follow(_pods[focus_id])
+	camera.current = true
+	_connect_director()
 
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
+func apply_quality(tier: String) -> void:
+	var config := JogosQuality.config_for(tier)
+	var low: bool = JogosQuality.resolve(tier) == "low"
+	_set.apply_quality(bool(config["shadows_enabled"]), not low)
+	_surface.set_detail(0.0 if low else 1.0)
+	fx.density = float(config["particle_density"])
 
 
-func _build_stage() -> void:
-	var colors := _colors()
-	var environment := WorldEnvironment.new()
-	var world := Environment.new()
-	world.background_mode = Environment.BG_COLOR
-	world.background_color = colors.background
-	world.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.ambient_light_color = colors.tint(colors.primary, 0.55)
-	world.ambient_light_energy = 0.7
-	environment.environment = world
-	add_child(environment)
-
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-58.0, -24.0, 0.0)
-	sun.light_color = colors.text_main
-	sun.light_energy = 1.2
-	sun.shadow_enabled = true
-	add_child(sun)
-
-	var center := Vector2(_field_size.x * 0.5, _field_size.y * 0.5)
-	_camera = Camera3D.new()
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.size = 1740.0
-	add_child(_camera)
-	# look_at só funciona com o nó na árvore; fora dela falha e a câmera fica olhando o vazio.
-	_camera.look_at_from_position(_map_point(center) + Vector3(0.0, 1550.0, 880.0), _map_point(center), Vector3.UP)
-	_camera.current = true
-
-	var floor := MeshInstance3D.new()
-	var floor_mesh := BoxMesh.new()
-	floor_mesh.size = Vector3(_field_size.x, 10.0, _field_size.y) * FIELD_SCALE
-	floor.mesh = floor_mesh
-	floor.position = Vector3(0.0, FIELD_Y - 5.0, 0.0)
-	floor.material_override = _material(colors.background, 0.05)
-	add_child(floor)
-
-	_build_grid()
-	_build_rim()
-	_build_landmarks()
-	for runner in _director.runners:
-		_add_runner(runner)
+func apply_accessibility(reduced_motion: bool) -> void:
+	camera.shake_scale = 0.0 if reduced_motion else 1.0
+	fx.softness = 0.35 if reduced_motion else 1.0
 
 
-func _build_grid() -> void:
-	var colors := _colors()
-	var grid_mesh := ImmediateMesh.new()
-	var grid_material := _material(colors.tint(colors.primary, 0.24), 0.0)
-	grid_mesh.surface_begin(Mesh.PRIMITIVE_LINES, grid_material)
-	var step := _director.arena.definition.cell_size * 8.0
-	var x := 0.0
-	while x <= _field_size.x:
-		grid_mesh.surface_add_vertex(_map_point(Vector2(x, 0.0)) + Vector3.UP * 0.5)
-		grid_mesh.surface_add_vertex(_map_point(Vector2(x, _field_size.y)) + Vector3.UP * 0.5)
-		x += step
-	var y := 0.0
-	while y <= _field_size.y:
-		grid_mesh.surface_add_vertex(_map_point(Vector2(0.0, y)) + Vector3.UP * 0.5)
-		grid_mesh.surface_add_vertex(_map_point(Vector2(_field_size.x, y)) + Vector3.UP * 0.5)
-		y += step
-	grid_mesh.surface_end()
-	var grid := MeshInstance3D.new()
-	grid.mesh = grid_mesh
-	add_child(grid)
+func space() -> ArenaSpace:
+	return _space
 
 
-func _build_rim() -> void:
-	var colors := _colors()
-	var rim_mesh := ImmediateMesh.new()
-	var rim_material := _material(colors.primary, 1.2)
-	rim_mesh.surface_begin(Mesh.PRIMITIVE_LINES, rim_material)
-	var points := [Vector2.ZERO, Vector2(_field_size.x, 0.0), _field_size, Vector2(0.0, _field_size.y), Vector2.ZERO]
-	for index in range(points.size() - 1):
-		rim_mesh.surface_add_vertex(_map_point(points[index]) + Vector3.UP * BORDER_HEIGHT)
-		rim_mesh.surface_add_vertex(_map_point(points[index + 1]) + Vector3.UP * BORDER_HEIGHT)
-	rim_mesh.surface_end()
-	var rim := MeshInstance3D.new()
-	rim.mesh = rim_mesh
-	add_child(rim)
+func pod_of(runner_id: int) -> RunnerPod:
+	return _pods.get(runner_id)
 
 
-func _build_landmarks() -> void:
-	var colors := _colors()
-	var accent := colors.tint(colors.primary, 0.32)
-	var center := _map_point(Vector2(_field_size.x * 0.5, _field_size.y * 0.5))
-	var ring_model := ArtModels.instantiate("arena", "arena_center_ring", accent, 1.0)
-	if ring_model:
-		ring_model.position = center + Vector3.UP * 3.0
-		ring_model.scale = Vector3(76.0, 76.0, 76.0)
-		add_child(ring_model)
-	else:
-		var ring := TorusMesh.new()
-		ring.inner_radius = 72.0
-		ring.outer_radius = 76.0
-		var fallback := MeshInstance3D.new()
-		fallback.mesh = ring
-		fallback.position = center + Vector3.UP * 3.0
-		fallback.material_override = _material(accent, 1.0)
-		add_child(fallback)
-	_build_arena_props(accent)
+## Posição na tela de um ponto da simulação; Vector2(-1, -1) quando está atrás da câmera.
+func to_screen(point: Vector2, height: float = 0.0) -> Vector2:
+	var world := _space.to_world(point, height)
+	if camera == null or not camera.is_inside_tree() or camera.is_position_behind(world):
+		return Vector2(-1.0, -1.0)
+	return camera.unproject_position(world)
 
 
-## Pylons de canto, obstaculos, perigos e pontos de largada vindos da ArenaDefinition.
-func _build_arena_props(accent: Color) -> void:
-	var colors := _colors()
-	var definition := _director.arena.definition
-	for corner in [Vector2.ZERO, Vector2(_field_size.x, 0.0), _field_size, Vector2(0.0, _field_size.y)]:
-		_place_prop("arena_pylon", accent, _map_point(corner), Vector3(30.0, 30.0, 30.0), 1.0)
-	for spawn in definition.spawn_points:
-		_place_prop("arena_spawn_pad", accent, _map_point(spawn) + Vector3.UP * 1.0, Vector3(46.0, 46.0, 46.0), 0.8)
-	for rect in definition.blocked_rects:
-		_place_rect_prop("arena_block", accent, rect, 44.0, 0.6)
-	# Vermelho e reservado a perigo (art-direction §4).
-	for rect in definition.hazard_rects:
-		_place_rect_prop("arena_hazard", colors.danger, rect, 26.0, 1.4)
+func set_beat(amount: float) -> void:
+	_surface.set_beat(amount)
 
 
-func _place_prop(model: String, tint: Color, position: Vector3, scale: Vector3, emission: float) -> void:
-	var node := ArtModels.instantiate("arena", model, tint, emission)
-	if node == null:
-		return
-	node.position = position
-	node.scale = scale
-	add_child(node)
-
-
-## Preenche um retangulo do mundo (em unidades da simulacao) com um modelo de 1x1.
-func _place_rect_prop(model: String, tint: Color, rect: Rect2, height: float, emission: float) -> void:
-	var corner_a := _map_point(rect.position)
-	var corner_b := _map_point(rect.end)
-	var node := ArtModels.instantiate("arena", model, tint, emission)
-	if node == null:
-		return
-	node.position = (corner_a + corner_b) * 0.5
-	node.scale = Vector3(absf(corner_b.x - corner_a.x), height, absf(corner_b.z - corner_a.z))
-	add_child(node)
+func _connect_director() -> void:
+	_director.territory_changed.connect(_on_territory_changed)
+	_director.runner_died.connect(_on_runner_died)
+	_director.runner_backwashed.connect(_on_runner_backwashed)
+	_director.runner_respawned.connect(_on_runner_respawned)
+	_director.shield_absorbed.connect(_on_shield_absorbed)
+	_director.runner_spawned.connect(_add_runner)
 
 
 func _add_runner(runner: Runner) -> void:
-	var color := _colors().player_color(runner.state.id)
-	var pod: Node3D = ArtModels.instantiate("runners", ArtModels.runner_shape(runner.state.id), color, 1.5)
-	if pod:
-		pod.scale = Vector3.ONE * 23.0
-	else:
-		var fallback := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = 23.0
-		mesh.height = 46.0
-		mesh.radial_segments = 16
-		mesh.rings = 8
-		fallback.mesh = mesh
-		fallback.material_override = _material(color, 1.5)
-		pod = fallback
-	pod.position = _map_point(runner.state.position) + Vector3.UP * RUNNER_Y
+	var id := runner.state.id
+	if _pods.has(id):
+		return
+	var pod := RunnerPod.new()
 	add_child(pod)
-	_runner_nodes[runner.state.id] = pod
+	pod.setup(runner, _space, _colors(), runner == _director.player_runner)
+	_pods[id] = pod
+	var pair: Array[ArcRibbon] = []
+	for index in range(2):
+		var ribbon := ArcRibbon.new()
+		ribbon.setup(_colors().player_color(id), _colors().warning)
+		add_child(ribbon)
+		pair.append(ribbon)
+	_ribbons[id] = pair
 
-	var trail := MeshInstance3D.new()
-	trail.material_override = _material(_colors().player_color(runner.state.id), 2.0)
-	add_child(trail)
-	_trail_nodes[runner.state.id] = trail
+
+func _physics_process(_delta: float) -> void:
+	for pod in _pods.values():
+		(pod as RunnerPod).capture()
 
 
 func _process(delta: float) -> void:
+	if _director == null or _surface == null:
+		return
 	_elapsed += delta
-	if not _director:
-		return
+	_surface.advance(delta)
+	_heat = lerpf(_heat, 1.0 if _director.is_final_push else 0.0, 1.0 - exp(-2.0 * delta))
+	_surface.set_heat(_heat)
+	fx.advance(delta)
 	for runner in _director.runners:
-		var pod: Node3D = _runner_nodes.get(runner.state.id)
-		if pod:
-			pod.visible = runner.state.fsm_state != RunnerState.State.ELIMINATED
-			pod.position = _map_point(runner.state.position) + Vector3.UP * (RUNNER_Y + sin(_elapsed * 5.0 + runner.state.id) * 3.0)
-			pod.rotation.y = -runner.state.direction.angle()
-		_update_trail(runner)
+		var id := runner.state.id
+		var pod: RunnerPod = _pods.get(id)
+		if pod == null:
+			continue
+		var effect := _director.power_up_service.active_id(id) if _director.power_up_service else ""
+		pod.advance(delta, _elapsed, effect == "overdrive")
+		_update_ribbons(runner, pod, delta, effect == "arc_guard")
 	_power_up_visuals.refresh(_elapsed)
+	camera.advance(delta)
+	if camera.target:
+		_set.advance(_elapsed, camera.target.position)
 
 
-func _update_trail(runner: Runner) -> void:
-	var trail: MeshInstance3D = _trail_nodes.get(runner.state.id)
+func _update_ribbons(runner: Runner, pod: RunnerPod, delta: float, guarded: bool) -> void:
 	var tracker := _director.arc_tracker_for(runner.state.id)
-	if not trail or not tracker:
+	var length := tracker.length() if tracker else 0
+	var live := _live_ribbon(runner.state.id)
+	var point := pod.position + Vector3.UP * TerritorySurface.SLAB_HEIGHT * 0.2
+	if length > 0 and runner.state.fsm_state == RunnerState.State.DRAWING_TRAIL:
+		if live == null:
+			live = _free_ribbon(runner.state.id)
+			live.begin(point)
+		live.extend_to(point)
+		live.set_state(minf(float(length) / RISK_FULL_CELLS, 1.0), _overload(length), guarded)
+	elif live != null:
+		live.finish(runner.state.fsm_state != RunnerState.State.ELIMINATED)
+	for ribbon in _ribbons[runner.state.id]:
+		(ribbon as ArcRibbon).advance(delta, _elapsed)
+
+
+func _overload(length: int) -> float:
+	return clampf((float(length) / _arc_max_cells - 0.8) / 0.2, 0.0, 1.0)
+
+
+func _live_ribbon(runner_id: int) -> ArcRibbon:
+	for ribbon in _ribbons.get(runner_id, []):
+		if (ribbon as ArcRibbon).is_active():
+			return ribbon
+	return null
+
+
+## O par alterna: enquanto um Arc some, o próximo já pode começar (Backwash reinicia na hora).
+func _free_ribbon(runner_id: int) -> ArcRibbon:
+	var pair: Array = _ribbons[runner_id]
+	return pair[0] if (pair[0] as ArcRibbon).is_free() else pair[1]
+
+
+func _on_territory_changed(runner_id: int, captured: int) -> void:
+	if captured <= 0:
+		_surface.sync(Vector2(-1.0, -1.0))
 		return
-	# Arc Guard: as celulas incortaveis "brilham em branco" (power-ups.md §3).
-	var guarded: bool = _director.power_up_service != null and _director.power_up_service.active_id(runner.state.id) == "arc_guard"
-	var trail_color: Color = Color.WHITE if guarded else _colors().player_color(runner.state.id)
-	var trail_material := trail.material_override as StandardMaterial3D
-	trail_material.albedo_color = trail_color
-	trail_material.emission = trail_color
-	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, trail.material_override)
-	var space := _director.grid.grid_space()
-	for cell_index in tracker._cells:
-		var cell := Vector2i(cell_index % tracker.grid.width, cell_index / tracker.grid.width)
-		mesh.surface_add_vertex(_map_point(space.cell_to_world_center(cell)) + Vector3.UP * TRACK_Y)
-	mesh.surface_add_vertex(_map_point(runner.state.position) + Vector3.UP * TRACK_Y)
-	mesh.surface_end()
-	trail.mesh = mesh
-	trail.visible = runner.state.fsm_state == RunnerState.State.DRAWING_TRAIL and tracker.length() > 0
-
-
-func _refresh_territory(_runner_id: int, _captured: int) -> void:
-	if not _director or not _director.grid:
+	var pod: RunnerPod = _pods.get(runner_id)
+	if pod == null:
 		return
-	for node in _territory_nodes.values():
-		(node as Node3D).queue_free()
-	_territory_nodes.clear()
-	var cell_size := _director.arena.definition.cell_size
-	var counts: Dictionary = {}
-	for y in range(_director.grid.height):
-		for x in range(_director.grid.width):
-			var owner := _director.grid.owner_of(x, y)
-			if _is_player_owner(owner):
-				counts[owner] = int(counts.get(owner, 0)) + 1
-	for owner in counts:
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.instance_count = counts[owner]
-		var tile_mesh := BoxMesh.new()
-		tile_mesh.size = Vector3(cell_size * FIELD_SCALE.x * 0.94, 4.0, cell_size * FIELD_SCALE.z * 0.94)
-		multimesh.mesh = tile_mesh
-		var tiles := MultiMeshInstance3D.new()
-		tiles.multimesh = multimesh
-		tiles.material_override = _material(_colors().player_color(owner), 0.35)
-		add_child(tiles)
-		_territory_nodes[owner] = tiles
-	var offsets: Dictionary = {}
-	for owner in counts:
-		offsets[owner] = 0
-	for y in range(_director.grid.height):
-		for x in range(_director.grid.width):
-			var owner := _director.grid.owner_of(x, y)
-			if not _is_player_owner(owner):
-				continue
-			var tiles := _territory_nodes[owner] as MultiMeshInstance3D
-			var instance := int(offsets[owner])
-			var transform := Transform3D(Basis.IDENTITY, _map_point(Vector2((x + 0.5) * cell_size, (y + 0.5) * cell_size)) + Vector3.UP * 2.0)
-			tiles.multimesh.set_instance_transform(instance, transform)
-			offsets[owner] = instance + 1
+	var at := _space.to_world(pod.runner.state.position, TerritorySurface.SLAB_HEIGHT + 0.1)
+	_surface.sync(pod.runner.state.position / _space.cell_size)
+	var fraction := float(captured) / maxf(1.0, _space.field_cells.x * _space.field_cells.y)
+	var size := clampf(sqrt(fraction / MEGA_SEAL_FRACTION), 0.0, 1.0)
+	fx.ring(at, pod.color, lerpf(SEAL_RING_MIN, SEAL_RING_MAX, size), lerpf(0.32, 0.6, size), lerpf(0.5, 1.0, size))
+	fx.sparks(_perimeter(runner_id, at), pod.color, int(lerpf(6.0, SPARK_POINTS, size)))
+	pod.pop(lerpf(0.12, 0.45, size))
+	var live := _live_ribbon(runner_id)
+	if live:
+		live.finish(true)
+	if camera.target == pod:
+		_punch_seal(fraction, size)
+	seal_shown.emit(runner_id, captured, at)
 
 
-func _is_player_owner(owner: int) -> bool:
-	return owner >= 0 and owner != TerritoryGrid.NEUTRAL_OWNER and owner != TerritoryGrid.BLOCKED
+func _punch_seal(fraction: float, size: float) -> void:
+	camera.punch(lerpf(0.03, 0.07, size), lerpf(0.12, 0.20, size))
+	if fraction >= MEGA_SEAL_FRACTION:
+		camera.shake(0.45)
 
 
-func _map_point(point: Vector2) -> Vector3:
-	return Vector3((point.x - _field_size.x * 0.5) * FIELD_SCALE.x, 0.0, (point.y - _field_size.y * 0.5) * FIELD_SCALE.z)
+## Pontos por onde o Arc passou, para as faíscas seguirem o contorno novo.
+func _perimeter(runner_id: int, fallback: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for ribbon in _ribbons.get(runner_id, []):
+		if (ribbon as ArcRibbon).is_active():
+			out = (ribbon as ArcRibbon).points(SPARK_POINTS)
+	if out.is_empty():
+		out.append(fallback)
+	return out
 
 
-func _material(color: Color, emission_energy: float) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.32
-	material.metallic = 0.2
-	if emission_energy > 0.0:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = emission_energy
-	return material
+func _on_runner_died(victim: int, killer: int, _cause: EliminationService.Cause) -> void:
+	var pod: RunnerPod = _pods.get(victim)
+	if pod == null:
+		return
+	var at := _space.to_world(pod.runner.state.position, RunnerPod.HOVER)
+	var live := _live_ribbon(victim)
+	if live:
+		fx.sparks(live.points(SPARK_POINTS), pod.color, SPARK_POINTS)
+		live.finish(false)
+	fx.burst(at, pod.color, 42)
+	fx.ring(at, pod.color, BREAK_RING, 0.5, 1.0)
+	var player_id := camera.target.runner.state.id if camera.target else -1
+	if victim == player_id:
+		camera.shake(1.0)
+	elif killer == player_id:
+		camera.punch(0.06, 0.18)
+		camera.shake(0.6)
+
+
+func _on_runner_backwashed(runner_id: int) -> void:
+	var pod: RunnerPod = _pods.get(runner_id)
+	if pod == null:
+		return
+	var live := _live_ribbon(runner_id)
+	if live:
+		live.finish(false)
+	pod.pop(-0.35)
+	fx.burst(pod.position + Vector3.UP, _colors().warning, 12, 7.0, 8.0)
+	if camera.target == pod:
+		camera.shake(0.4)
+
+
+func _on_runner_respawned(runner_id: int) -> void:
+	var pod: RunnerPod = _pods.get(runner_id)
+	if pod == null:
+		return
+	pod.snap()
+	fx.ring(_space.to_world(pod.runner.state.position, 0.6), pod.color, 8.0, 0.5, 0.8)
+	if camera.target == pod:
+		camera.follow(pod)
+
+
+func _on_shield_absorbed(runner_id: int, _killer: int) -> void:
+	var pod: RunnerPod = _pods.get(runner_id)
+	if pod:
+		fx.burst(pod.position + Vector3.UP, _colors().text_main, 24, 10.0, 9.0)
+		fx.ring(pod.position + Vector3.UP * 0.6, _colors().text_main, 7.0, 0.4, 0.8)
 
 
 func _colors() -> ThemePalette:

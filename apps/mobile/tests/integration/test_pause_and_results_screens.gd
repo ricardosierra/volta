@@ -1,9 +1,7 @@
 extends GutTest
 
-## PauseScreen + ResultsScreen (MOVE-001). As duas existiam como stubs vazios da Fase 7
-## (sinais declarados mas nunca emitidos, sem nenhum botão real). Prova o mínimo que a
-## Fase 2 exige: pausar de verdade (SceneTree.paused) e emitir os sinais que MatchScreen
-## vai escutar (Task 3 deste plano).
+## Pausa e resultado: congelar de verdade, emitir os sinais que MatchScreen e root escutam e
+## mostrar os números da partida que acabou.
 
 func _find_button(node: Node, text: String) -> Button:
 	for child in node.get_children():
@@ -63,3 +61,30 @@ func test_results_screen_is_a_screen_and_emits_both_signals() -> void:
 
 	_find_button(results, TranslationServer.translate("results_voltar_menu")).pressed.emit()
 	assert_signal_emitted(results, "menu_requested")
+
+
+func test_pause_screen_offers_restart_and_settings() -> void:
+	var pause: PauseScreen = add_child_autofree(PauseScreen.new())
+	pause.on_pushed()
+	watch_signals(pause)
+	_find_button(pause, TranslationServer.translate("pause_restart")).pressed.emit()
+	_find_button(pause, TranslationServer.translate("menu_settings")).pressed.emit()
+	assert_signal_emitted(pause, "restart_requested")
+	assert_signal_emitted(pause, "settings_requested")
+	pause.on_popped()
+
+
+func test_results_list_every_runner_in_order_with_the_real_score() -> void:
+	var results: ResultsScreen = add_child_autofree(ResultsScreen.new())
+	results.on_pushed()
+	var rows := [{"id": 2, "claim": 0.4, "score": 900}, {"id": 0, "claim": 0.2, "score": 700}, {"id": 1, "claim": 0.1, "score": 100}]
+	var result := MatchResult.new(2, rows, 180.0, "TIME")
+	result.player_score = ScoreState.new()
+	result.player_score.total_score = 700
+	assert_eq(result.player_rank(), 2)
+	results.show_results(result)
+	await wait_seconds(1.1)
+	var lines := results.find_children("*", "StandingRow", true, false)
+	assert_eq(lines.size(), 3)
+	assert_eq((lines[0] as StandingRow)._runner_id, 2)
+	assert_eq((results.find_child("ScoreValue", true, false) as Label).text, "700")

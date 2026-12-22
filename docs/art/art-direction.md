@@ -13,13 +13,12 @@ com núcleo brilhante. Nada de textura fotográfica, nada de gradiente sujo, nad
 Referências de linguagem (não de conteúdo): design de interface de ficção científica sóbrio,
 tipografia geométrica suíça, arte generativa de linhas, neon fotografado com lente limpa.
 
-## 1.1 Pass visual atual do protótipo
+## 1.1 Como isso está feito hoje
 
-O fluxo jogável já usa o vocabulário visual base desta direção: o Field tem gradiente, vinheta
-e grid pulsante; o Claim é renderizado por textura indexada em uma única draw call, com padrão
-por jogador e borda viva; o Arc tem núcleo pulsante e alerta âmbar proporcional ao comprimento;
-e o Runner usa o sprite neon, halo e marcador geométrico. O acabamento completo continua
-rastreado nas tarefas ART-001..011, especialmente temas, Seal e presets de qualidade.
+A partida é 3D (`presentation/arena3d/`), sem nada fotográfico nem textura pintada: o campo e
+os Claims são um quad com shader, o Arc é uma fita instanciada, os corpos são os modelos do
+Blender. Detalhes e custo em
+[`3d-presentation-prototype.md`](../architecture/3d-presentation-prototype.md).
 
 ## 2. Hierarquia visual — a regra que manda em tudo
 
@@ -111,7 +110,7 @@ Até GSD 08, toda arte é placeholder e **rastreada**:
 PLACEHOLDER-ART-001  Runner (círculo branco)              → GSD 08 / ART-002
 PLACEHOLDER-ART-002  Claim (retângulo de cor chapada)     → GSD 08 / ART-003
 PLACEHOLDER-ART-003  Arc (Line2D simples)                 → GSD 08 / ART-004
-PLACEHOLDER-ART-004  Fonte padrão do Godot                → GSD 08 / ART-001
+PLACEHOLDER-ART-004  Fonte padrão do Godot                → resolvido em 2026-12-22 (Saira, OFL)
 PLACEHOLDER-ART-005  Ícones de UI (formas básicas)        → GSD 08 / ART-007
 PLACEHOLDER-ART-006  Fundo (cor sólida)                   → GSD 08 / ART-005
 ```

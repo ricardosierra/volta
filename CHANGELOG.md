@@ -13,11 +13,42 @@
 
 ### ✨ Novidades
 
-- [x] **Inglês e português** — a interface sai em pt_BR (padrão quando o aparelho está em português) e en (alternativa para os demais idiomas). Os textos das telas de abertura, menu, partida, pausa, resultado e controles passam por chaves de tradução
+- [x] **Campo em tela cheia com câmera que segue o jogador** — a partida deixa de mostrar o mapa inteiro espremido. Território com volume, borda viva e um padrão por jogador; rastro luminoso que pulsa mais conforme cresce; captura que avança do ponto de fechamento; estilhaços e ondas nos cortes
+- [x] **HUD da partida** — território, posição e tempo restante, a divisão do campo entre todos, risco ao vivo junto do Runner, power-up ativo com o tempo que resta e seta quando um rival fora da tela se aproxima do seu rastro
+- [x] **Som** — 28 efeitos e uma trilha em seis camadas que acompanha a partida: entra ritmo ao sair do território, tensão com o rastro longo, e muda nos 30 segundos finais. Tudo sintetizado pelo próprio projeto
+- [x] **Cinco modos** — Clássico, Contra o tempo, Sobrevivência, Dominação e Sem fim, escolhidos no menu. Antes só o Clássico abria
+- [x] **Primeira partida que ensina** — quem abre o jogo pela primeira vez cai direto numa partida fácil, com uma dica por vez
+- [x] **Resultado de verdade** — classificação, pontuação, recorde por modo e nível, com "Jogar de novo" em um toque
+- [x] **Progresso gravado** — XP, nível, Sparks, recordes e estatísticas ficam no aparelho
+- [x] **Configurações** — controle, música, efeitos, vibração, tremor e clarões, cores (com opção para daltonismo), gráficos e idioma, no menu e na pausa
+- [x] **Bônus de jogada** — captura dupla, tripla e gigante, por um triz, risco alto e outros, com os valores de `balance.md §6`
+- [x] **Inglês e português** — a interface sai em pt_BR (padrão quando o aparelho está em português) e en (alternativa para os demais idiomas)
+
+### 🎨 Melhorias
+
+- [x] **Rivais que jogam** — cada bot planeja a volta, calcula se dá tempo de voltar antes de ser cortado e só intercepta quando alcança
+- [x] **Menu com uma partida ao vivo ao fundo** — no lugar da tela vazia
+- [x] **Fonte própria** — Saira (licença OFL); antes o Android caía na fonte padrão do motor
+- [x] **Direcional visível** — aparece onde o dedo toca e acompanha o arraste; o esquema escolhido fica gravado
+- [x] **Resposta mais rápida ao deslizar** — o gesto mínimo cai de 3 para 2,2 mm
+
+### 🐛 Correções
+
+- [x] **Rastro perdido não custava nada** — agora tira 40 % da velocidade por 1,2 s e zera o Surge (R6.3)
+- [x] **Parede apagava o rastro sem parar** — conta só o contato, e bater de frente desliza em vez de travar (R6.2)
+- [x] **Bot renascido corria para a casa antiga** — a casa muda junto com o ponto onde ele renasce
+- [x] **Reação dos bots piorava com mais bots na partida** — o relógio de cada um anda em todo tick
+- [x] **Botão de voltar do Android** — pausa a partida; antes fechava o aplicativo
 
 ### 🔧 Técnico
 
-**Traduções:** `apps/mobile/resources/i18n/` (`en.csv` e `pt_BR.csv`, 37 chaves em cada), registradas em `internationalization/locale/translations`. Idiomas suportados e fallback em `jogos/i18n/*` (`project.godot`), pelo `LocaleManager` de `addons/jogos_core/i18n`.
+**Palco 3D:** `src/presentation/arena3d/`, descrito em `docs/architecture/3d-presentation-prototype.md`. O território é um quad com shader e uma textura de um texel por célula; antes cada captura recriava um cubo por célula.
+
+**Modos como dado:** `MatchRules.rules` lista scripts `ModeRule`; números em `modes.tres`, `bonuses.tres` e `progression.tres`.
+
+**Ferramentas:** `tools/dev/match_sim.gd` (partidas reais sem janela), `playtest.gd` (joga e fotografa), `check_scripts.gd` (compila tudo num processo) e `launch.gd`. Os gates de CI passaram a usar uma passada de `awk`: `validate-repo.sh` foi de 342 s para 12 s na mesma máquina.
+
+**Traduções:** `apps/mobile/resources/i18n/` (`en.csv` e `pt_BR.csv`), registradas em `internationalization/locale/translations`. Idiomas suportados e fallback em `jogos/i18n/*` (`project.godot`), pelo `LocaleManager` de `addons/jogos_core/i18n`.
 
 ---
 

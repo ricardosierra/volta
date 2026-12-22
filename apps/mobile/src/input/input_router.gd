@@ -7,6 +7,8 @@ extends Node
 ## um Vector2, e enfileirados num InputBuffer — a simulação só lê poll_direction() uma vez
 ## por tick de 60 Hz.
 
+const PAD_DEADZONE: float = 0.35
+
 var driver: InputDriver
 var buffer: InputBuffer
 
@@ -17,7 +19,7 @@ var buffer: InputBuffer
 var _last_pushed_direction: Vector2
 
 func _init() -> void:
-	driver = SwipeDriver.new()
+	driver = driver_for(PlayerPreferences.control_scheme())
 	buffer = InputBuffer.new()
 	_last_pushed_direction = driver.poll(0.0)
 
@@ -72,13 +74,53 @@ func _direction_from_key(code: Key) -> Vector2:
 
 func poll_direction(delta: float) -> Vector2:
 	buffer.tick(delta)
+	var held := _held_direction()
+	if held != Vector2.ZERO:
+		if driver:
+			driver.align(held)
+		_last_pushed_direction = held
+		return held
 	if buffer.has_commands():
 		return buffer.pop_command()
 	if driver:
 		return driver.poll(delta)
 	return Vector2.ZERO
 
+## Direção mantida no teclado (com diagonais) ou no analógico de um controle. Existe para
+## desenvolvimento e teste automatizado (controls.md, regra 6): não aparece em menu nenhum.
+func _held_direction() -> Vector2:
+	var keys := Vector2(
+		float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D))
+				- float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S))
+				- float(Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)))
+	if keys != Vector2.ZERO:
+		return keys.normalized()
+	for pad in Input.get_connected_joypads():
+		var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+		if stick.length() > PAD_DEADZONE:
+			return stick.normalized()
+	return Vector2.ZERO
+
+
 func set_driver(new_driver: InputDriver) -> void:
 	driver = new_driver
 	buffer = InputBuffer.new()
 	_last_pushed_direction = driver.poll(0.0)
+
+
+static func driver_for(scheme: String) -> InputDriver:
+	match scheme:
+		PlayerPreferences.SCHEME_JOYSTICK:
+			return JoystickDriver.new()
+		PlayerPreferences.SCHEME_RELATIVE:
+			return RelativeDriver.new()
+	return SwipeDriver.new()
+
+
+## Troca de esquema no meio da partida sem mudar o rumo do Runner.
+func apply_saved_scheme() -> void:
+	var heading := _last_pushed_direction
+	set_driver(driver_for(PlayerPreferences.control_scheme()))
+	driver.align(heading)
+	_last_pushed_direction = heading

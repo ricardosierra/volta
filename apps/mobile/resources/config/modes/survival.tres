@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="MatchRules" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MatchRules" load_steps=3 format=3]
 [ext_resource type="Script" path="res://src/gameplay/modes/match_rules.gd" id="1"]
+[ext_resource type="Script" path="res://src/gameplay/modes/rules/wave_rule.gd" id="2"]
 [resource]
 script = ExtResource("1")
 id = "survival"
 name = "Survival"
 time_limit_sec = 0.0
-bot_count = 1
+bot_count = 2
 player_respawn = false
 respawn_delay_sec = 1.5
 win_condition = 2
 domination_target = 0.0
-rules = []
 powerups_enabled = true
+final_push_enabled = false
+ends_on_last_standing = false
+bot_archetypes = Array[String](["grazer", "grazer"])
+rules = Array[Script]([ExtResource("2")])

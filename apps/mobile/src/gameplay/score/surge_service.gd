@@ -44,6 +44,15 @@ func register(runner_id: int, kind: Kind, now: float) -> void:
 		level_changed.emit(runner_id, old, new_level)
 
 
+## Zera o Surge de quem morreu ou sofreu Backwash (scoring.md §2).
+func clear_runner(runner_id: int) -> void:
+	var old: int = _level.get(runner_id, 0)
+	_level.erase(runner_id)
+	_last_event.erase(runner_id)
+	if old != 0:
+		level_changed.emit(runner_id, old, 0)
+
+
 func reset() -> void:
 	_level.clear()
 	_last_event.clear()

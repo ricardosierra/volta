@@ -17,3 +17,11 @@ var direction: Vector2 = Vector2.UP
 var desired_direction: Vector2 = Vector2.UP
 var velocity: Vector2 = Vector2.ZERO
 var fsm_state := State.SPAWN
+## Encostado na borda ou num obstáculo neste tick (escrito pela Arena).
+var touching_wall: bool = false
+## Segundos restantes de proteção de nascimento (R2.4). Cai a zero ao sair do próprio Claim.
+var protection: float = 0.0
+
+
+func is_protected() -> bool:
+	return protection > 0.0

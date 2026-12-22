@@ -78,3 +78,12 @@ func _check_collection(runners: Array[Runner]) -> void:
 				orbs.remove_at(i)
 				orb_collected.emit(orb, r.state.id)
 				break
+
+
+## Posição dos orbes que já podem ser coletados.
+func collectable_points() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for orb in orbs:
+		if orb.is_armed():
+			out.append(orb.position)
+	return out

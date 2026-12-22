@@ -21,6 +21,12 @@ extends Resource
 @export var warning: Color = Color("ffb020")
 @export var success: Color = Color("00ffa3")
 
+@export_group("Field")
+## Piso do campo e obstáculo sólido. O piso fica abaixo de 12 % de luminância
+## (docs/art/art-direction.md §4) para o neon ter contraste.
+@export var field_floor: Color = Color("0e1118")
+@export var field_block: Color = Color("2a2e3a")
+
 @export_group("Runners")
 @export var player_colors: Array[Color] = [
 	Color("00e5ff"),

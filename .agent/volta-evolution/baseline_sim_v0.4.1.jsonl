@@ -1,0 +1,1 @@
+SIM_MATCH {"backwashes":204,"breaks":21,"cause":"TIME","claims":[0.2,13.8,0.0,0.2],"field_used":14.2,"first_seal":1.1,"leader_changes":16,"mutuals":6,"seal_avg":17.3,"seal_max":120,"seals":505,"seed":1,"squeezes":0,"tick_avg_us":241007,"tick_max_us":3935825,"tick_p50_us":211779,"tick_p99_us":853959,"time":180.0,"winner":1,"worst_idle":0.3}

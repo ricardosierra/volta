@@ -2,7 +2,8 @@ extends GutTest
 
 ## TESTS.md (integração): packages/shared/config e apps/mobile/resources/config idênticos.
 ## A fonte única fica fora de res://, por isso a leitura é por caminho absoluto do SO.
-const FILES: Array[String] = ["runner.tres", "territory.tres", "backwash.tres", "score.tres", "surge.tres", "camera.tres"]
+const FILES: Array[String] = ["runner.tres", "territory.tres", "backwash.tres", "score.tres", "surge.tres", "camera.tres",
+	"bonuses.tres", "progression.tres", "modes.tres"]
 
 
 func test_shared_config_matches_imported_copy() -> void:

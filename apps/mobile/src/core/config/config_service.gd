@@ -1,7 +1,7 @@
 class_name ConfigService
 extends RefCounted
 
-## Carrega, valida e expõe os 6 balances tipados (docs/architecture/configuration.md §2).
+## Carrega, valida e expõe os 7 balances tipados (docs/architecture/configuration.md §2).
 ## Config inválida (faixa ou coerência) falha alto em debug (push_error + Log.error) e cai no
 ## embutido em release — nunca aceita valor fora de faixa silenciosamente.
 
@@ -13,6 +13,7 @@ var _backwash: BackwashBalance
 var _score: ScoreBalance
 var _surge: SurgeBalance
 var _camera: CameraBalance
+var _bonus: BonusBalance
 var _load_error: String = ""
 
 
@@ -23,6 +24,7 @@ func load_all() -> bool:
 	_score = _load_and_validate("score.tres", ScoreBalance.new()) as ScoreBalance
 	_surge = _load_and_validate("surge.tres", SurgeBalance.new()) as SurgeBalance
 	_camera = _load_and_validate("camera.tres", CameraBalance.new()) as CameraBalance
+	_bonus = _load_and_validate("bonuses.tres", BonusBalance.new()) as BonusBalance
 	_check_coherence()
 	return _load_error == ""
 
@@ -51,6 +53,10 @@ func camera() -> CameraBalance:
 	return _camera
 
 
+func bonus() -> BonusBalance:
+	return _bonus
+
+
 func get_load_error() -> String:
 	return _load_error
 
@@ -75,6 +81,7 @@ func _reset_to_embedded() -> void:
 	_score = ScoreBalance.new()
 	_surge = SurgeBalance.new()
 	_camera = CameraBalance.new()
+	_bonus = BonusBalance.new()
 
 
 func _load_and_validate(file_name: String, fallback: Resource) -> Resource:

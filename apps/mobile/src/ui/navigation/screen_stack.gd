@@ -17,6 +17,14 @@ func _init() -> void:
 	# controle no aparelho com os testes headless verdes (GSD 02, Plano 02-07). Os filhos
 	# (telas e botoes) continuam recebendo normalmente, porque sao testados antes do pai.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A pilha responde ao botão de voltar também com a partida pausada; cada tela decide se
+	# ela própria congela (Screen.process_mode).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func top() -> Screen:
+	return _stack.back() if not _stack.is_empty() else null
+
 
 func push(screen: Screen, args: Dictionary = {}) -> void:
 	if _stack.size() > 0:
@@ -28,6 +36,8 @@ func push(screen: Screen, args: Dictionary = {}) -> void:
 	# paleta na primeira linha.
 	if theme_service != null:
 		screen.set_theme_service(theme_service)
+	if screen.process_mode == Node.PROCESS_MODE_INHERIT:
+		screen.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.on_pushed(args)
@@ -58,10 +68,24 @@ func can_pop() -> bool:
 	return _stack.size() > 1
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_ESCAPE):
-		if _stack.size() > 0:
-			var current: Screen = _stack.back()
-			if not current.handle_back_button():
-				if _stack.size() > 1:
-					pop()
-					get_viewport().set_input_as_handled()
+	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	if is_escape or event.is_action_pressed("ui_cancel"):
+		go_back()
+		get_viewport().set_input_as_handled()
+
+
+## Botão físico e gesto de voltar do Android chegam por notificação, não como tecla.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+
+
+## Oferece o "voltar" à tela do topo. Na raiz, sem ninguém para tratar, sai do app.
+func go_back() -> void:
+	var current := top()
+	if current == null or current.handle_back_button():
+		return
+	if can_pop():
+		pop()
+	elif OS.has_feature("mobile"):
+		get_tree().quit()

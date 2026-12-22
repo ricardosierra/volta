@@ -29,3 +29,7 @@ func process_event(event: InputEvent) -> void:
 
 func poll(_delta: float) -> Vector2:
 	return Vector2.RIGHT.rotated(current_angle)
+
+
+func align(direction: Vector2) -> void:
+	current_angle = direction.angle()

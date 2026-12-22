@@ -144,6 +144,7 @@ func test_atravessar_arc_inimigo_em_um_tick_mata_o_dono() -> void:
 
 func test_squeeze_elimina_runner_que_perdeu_o_ultimo_claim() -> void:
 	var enemy := director.runners[1]
+	enemy.state.protection = 0.0 # a proteção de nascimento (R2.4) já passou
 	var enemy_cells := PackedInt32Array()
 	for idx in range(director.grid.cell_count):
 		var x := idx % director.grid.width
@@ -175,6 +176,7 @@ func test_vitoria_emite_quando_o_jogador_elimina_todos_os_rivais() -> void:
 func test_vitoria_emite_apos_squeeze_do_ultimo_rival() -> void:
 	watch_signals(director)
 	var enemy := director.runners[1]
+	enemy.state.protection = 0.0 # a proteção de nascimento (R2.4) já passou
 	director.grid.release_claim(enemy.state.id)
 	director._on_squeezed(enemy.state.id, director.player_runner.state.id)
 

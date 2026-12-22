@@ -19,3 +19,4 @@ extends Resource
 @export var weight_flee_home: float = 1.5
 @export var weight_seal_now: float = 2.0
 @export var weight_patrol_border: float = 0.5
+@export var weight_collect: float = 1.0

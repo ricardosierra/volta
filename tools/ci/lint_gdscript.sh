@@ -25,21 +25,22 @@ fi
 
 # 3. parâmetro de func sem ":" (heurística: qualquer func com parênteses não-vazios
 #    onde algum parâmetro, separado por vírgula, não contém ":")
-untyped_param=$(echo "$GD_FILES" | while read -r f; do
-  [ -z "$f" ] && continue
-  grep -nE '^\s*(static\s+)?func\s+[A-Za-z_][A-Za-z0-9_]*\s*\(' "$f" | while IFS=: read -r lineno rest; do
-    params=$(echo "$rest" | sed -E 's/^[^(]*\(([^)]*)\).*/\1/')
-    [ -z "$params" ] && continue
-    IFS=',' read -ra parts <<< "$params"
-    for p in "${parts[@]}"; do
-      trimmed=$(echo "$p" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
-      [ -z "$trimmed" ] && continue
-      if ! echo "$trimmed" | grep -q ':'; then
-        echo "$f:$lineno: parâmetro sem tipo: '$trimmed'"
-      fi
-    done
-  done
-done)
+# Uma passada de awk por todos os arquivos: abrir um sed por parâmetro levava minutos.
+untyped_param=$(echo "$GD_FILES" | tr '\n' '\0' | xargs -0 awk '
+  /^[[:space:]]*(static[[:space:]]+)?func[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(/ {
+    params = $0
+    if (params ~ /\(([^)]*)\)/) {
+      sub(/^[^(]*\(/, "", params)
+      sub(/\).*/, "", params)
+    }
+    if (params == "") next
+    n = split(params, parts, ",")
+    for (i = 1; i <= n; i++) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", parts[i])
+      if (parts[i] != "" && index(parts[i], ":") == 0)
+        printf "%s:%d: parâmetro sem tipo: '"'"'%s'"'"'\n", FILENAME, FNR, parts[i]
+    }
+  }' 2>/dev/null)
 if [ -n "$untyped_param" ]; then
   echo "FALHA: parâmetro de função sem tipo explícito:"
   echo "$untyped_param" | sed 's/^/    /'

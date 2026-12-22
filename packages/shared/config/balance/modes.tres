@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ModeBalance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/config/mode_balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+time_bonus_base_sec = 2.0
+time_bonus_per_percent_sec = 0.4
+time_bonus_cap_sec = 8.0
+time_bonus_min_fraction = 0.005
+wave_interval_sec = 25.0
+wave_start_bots = 2
+wave_max_bots = 7
+pulse_interval_sec = 120.0
+pulse_warning_sec = 5.0
+pulse_threshold = 0.45

@@ -27,8 +27,9 @@ dois — era o texto que estava errado.
 
 ### Tipografia
 
-Uma família geométrica com bom suporte a latim estendido (definida em GSD 08; até lá, a fonte
-padrão do projeto é placeholder rastreado `PLACEHOLDER-ART-004`).
+[Saira](../../assets/fonts/README.md) (OFL), variável de 400 a 800, com latim estendido e
+figuras tabulares. Peso 600 é o padrão do projeto; 800 (`typography_display.tres`) fica para
+título, contagem e avisos da partida.
 
 | Papel | Tamanho (dp) | Peso | Uso |
 |---|---|---|---|

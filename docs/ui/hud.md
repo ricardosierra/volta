@@ -7,7 +7,7 @@
 
 | Elemento | Posição | Conteúdo | Sempre visível? |
 |---|---|---|---|
-| **Território** | topo-esquerda | `34,2 %` com barra fina na cor do jogador | ✅ |
+| **Território** | topo-esquerda | `34,2 %`, mais a linha do campo na borda de baixo da faixa: o seu pedaço, o de cada rival e o livre, com a meta marcada | ✅ |
 | **Posição** | topo-centro | `2/6` + seta de tendência (subindo/caindo) | ✅ |
 | **Tempo** | topo-direita | `1:24`, vira vermelho e pulsa nos últimos 30 s | modos com tempo |
 | **Risco / Surge** | acima do Runner, discreto | `×1,8` enquanto desenha; medidor de Surge quando ativo | contextual |

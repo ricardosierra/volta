@@ -77,6 +77,7 @@
 
 | Bônus | Condição 🎯 | Pontos 🎯 |
 |---|---|---|
+| _(piso)_ | Seal abaixo de 0,4 % do campo não rende bônus nem conta em sequência | — |
 | Double Seal | 2 Seals na janela | 400 |
 | Triple Seal | 3 Seals na janela | 1 000 |
 | Claim Streak | 5 Seals sem morrer | 1 500 |
@@ -92,14 +93,21 @@
 | Modo | Duração | Runners | Respawn | Meta | Power-ups |
 |---|---|---|---|---|---|
 | Classic | 180 s | 6 | ✅ 1,5 s | 60 % encerra | ✅ |
+| First Match (tutorial) | 90 s | 3 | ✅ 1,0 s | 50 % encerra | ❌ |
 | Time Attack | 90 s + bônus | 4 | ✅ 3,0 s | — | ✅ |
 | Survival | ∞ | 3 → 8 | ❌ | — | ✅ |
 | Domination | teto 300 s | 4 | ✅ 1,5 s | 50 % | ❌ |
 | Endless | ∞ | 6 | ✅ 1,5 s | — | ✅ |
 
-- Time Attack: cada Seal adiciona `2 s + 0,4 s por 1 % capturado` 🎯 (teto de 8 s por Seal).
+- Time Attack: cada Seal **do jogador** adiciona `2 s + 0,4 s por 1 % capturado` 🎯 (teto de
+  8 s por Seal). Seal abaixo de 0,5 % do campo não devolve tempo 🎯: sem esse piso, sair e
+  voltar colado no Claim renderia segundos para sempre.
+- Survival: uma onda a cada 25 s 🎯, ou assim que o campo ficar sem rival. Rivais vivos por
+  onda: `2 + (onda − 1) / 2`, até 7 🎯.
 - Endless: *Reset Pulse* a cada 120 s devolve ao neutro as células mais antigas de quem passar
   de 45 % 🎯, com 5 s de aviso.
+
+Os números desta seção vivem em `modes.tres` (`ModeBalance`) e nos `MatchRules` de cada modo.
 
 ## 8. Bots
 
@@ -166,3 +174,6 @@ Aviso de spawn: o orbe pisca 1,5 s 🎯 antes de poder ser coletado.
 | Data | Fase | Mudança | Motivo | Efeito medido |
 |---|---|---|---|---|
 | 2026-08-24 | GSD 00 | valores iniciais 🎯 | baseline de design | — |
+| 2026-12-22 | evolução | `bonuses.tres` passa a ter os números da §6 | tinha valores próprios (500/1500/1000) e ninguém o lia | bônus existem na partida |
+| 2026-12-22 | evolução | Classic com 5 bots | o documento sempre pediu 6 Runners; o `.tres` trazia 3 | campo mais disputado |
+| 2026-12-22 | evolução | piso de 0,5 % no bônus de tempo; ondas de 25 s | regras que só existiam como função vazia | modos jogáveis |

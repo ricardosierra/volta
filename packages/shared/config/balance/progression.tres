@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProgressionBalance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/config/progression_balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+score_per_xp = 30
+xp_per_break = 25
+xp_win = 100
+score_per_spark = 60
+sparks_cap = 500
+xp_base = 100.0
+xp_exponent = 1.35

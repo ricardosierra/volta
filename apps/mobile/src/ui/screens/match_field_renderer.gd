@@ -55,8 +55,8 @@ static func _draw_header_band(canvas: CanvasItem, state: Dictionary) -> void:
 	var size: Vector2 = state["size"]
 	var field: Rect2 = state["field"]
 	var header := Rect2(
-		MatchScreen.panel_margin(), 28.0,
-		size.x - MatchScreen.panel_margin() * 2.0,
+		DesignUnits.to_units(24.0), 28.0,
+		size.x - DesignUnits.to_units(24.0) * 2.0,
 		maxf(0.0, field.position.y - 28.0 - 20.0)
 	)
 	var colors := _colors(state)
@@ -104,8 +104,8 @@ static func _draw_footer_band(canvas: CanvasItem, state: Dictionary) -> void:
 	var field: Rect2 = state["field"]
 	var footer_top := field.end.y + 20.0
 	var footer := Rect2(
-		MatchScreen.panel_margin(), footer_top,
-		size.x - MatchScreen.panel_margin() * 2.0,
+		DesignUnits.to_units(24.0), footer_top,
+		size.x - DesignUnits.to_units(24.0) * 2.0,
 		maxf(0.0, size.y - footer_top - 28.0)
 	)
 	var colors := _colors(state)

@@ -43,9 +43,9 @@ func _ready() -> void:
 	_apply_style()
 
 
+## Toque de UI: som curto e pulso mínimo, iguais em todo botão do jogo.
 func _pressed() -> void:
-	# Trigger haptic via HapticService
-	pass
+	UiFeedback.tap()
 
 
 func _apply_style() -> void:

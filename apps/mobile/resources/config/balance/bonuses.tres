@@ -1,9 +1,21 @@
-[gd_resource type="Resource" format=3 uid="uid://bonus_balance"]
+[gd_resource type="Resource" script_class="BonusBalance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/config/bonus_balance.gd" id="1"]
 
 [resource]
-resource_name = "Bonus Balance"
-metadata/double_seal = 500
-metadata/triple_seal = 1500
-metadata/mega_seal_threshold = 200
-metadata/mega_seal = 2000
-metadata/squeeze = 1000
+script = ExtResource("1")
+min_seal_fraction = 0.004
+double_seal = 400
+triple_seal = 1000
+claim_streak_seals = 5
+claim_streak = 1500
+break_streak = 500
+risk_threshold = 2.0
+risk = 600
+close_call_cells = 3
+close_call_sec = 1.0
+close_call = 400
+mega_seal_fraction = 0.08
+mega_seal = 2000
+cut = 800
+squeeze = 2000

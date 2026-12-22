@@ -16,6 +16,7 @@ var _palette: ThemePalette
 var _type_scale: TypeScale
 var _base_font: Font
 var _tabular_font: Font
+var _display_font: Font
 var _theme_id: String = ""
 var _last_error: String = ""
 
@@ -75,6 +76,11 @@ func tabular_font() -> Font:
 	return _tabular_font
 
 
+## Peso 800: título, contagem e avisos da partida.
+func display_font() -> Font:
+	return _display_font
+
+
 func _load_type_scale() -> void:
 	var loaded: Resource = load(THEME_DIR + "type_scale.tres")
 	if loaded is TypeScale:
@@ -84,8 +90,6 @@ func _load_type_scale() -> void:
 
 
 func _load_fonts() -> void:
-	# PLACEHOLDER-ART-004: família geométrica definitiva ainda não vendorizada. Replacement: GSD 08
-	# Até lá, a SystemFont do projeto, que já tem latim estendido.
 	var loaded: Resource = load(THEME_DIR + "typography.tres")
 	if loaded is Font:
 		_base_font = loaded
@@ -96,3 +100,5 @@ func _load_fonts() -> void:
 	variation.base_font = _base_font
 	variation.opentype_features = TABULAR_FEATURES
 	_tabular_font = variation
+	var display: Resource = load(THEME_DIR + "typography_display.tres")
+	_display_font = display if display is Font else _base_font

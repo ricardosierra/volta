@@ -6,8 +6,9 @@ var active_touch_index: int = -1
 var center_pos: Vector2 = Vector2.ZERO
 var current_pos: Vector2 = Vector2.ZERO
 
-var radius: float = 100.0
-var deadzone: float = 20.0
+## Em unidades da viewport. 56 dp de raio cabem sob o polegar sem cobrir o campo.
+var radius: float = DesignUnits.to_units(56.0)
+var deadzone: float = DesignUnits.to_units(8.0)
 var current_dir: Vector2 = Vector2.UP
 
 func process_event(event: InputEvent) -> void:
@@ -26,10 +27,11 @@ func process_event(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and is_touching and event.index == active_touch_index:
 		current_pos = event.position
 		
-		# Clamp to radius visually if we were drawing it
+		# Passou do raio: o centro vem junto. Inverter o rumo custa sempre o mesmo gesto, por
+		# mais longe que o dedo tenha ido.
 		var diff := current_pos - center_pos
 		if diff.length() > radius:
-			current_pos = center_pos + diff.normalized() * radius
+			center_pos = current_pos - diff.normalized() * radius
 
 func poll(_delta: float) -> Vector2:
 	if is_touching:
@@ -38,3 +40,7 @@ func poll(_delta: float) -> Vector2:
 			current_dir = diff.normalized()
 			
 	return current_dir
+
+
+func align(direction: Vector2) -> void:
+	current_dir = direction.normalized()

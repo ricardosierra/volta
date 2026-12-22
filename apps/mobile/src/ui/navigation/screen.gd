@@ -27,6 +27,23 @@ func palette() -> ThemePalette:
 	return _fallback_palette
 
 
+## Fonte dos números: figuras de largura fixa (docs/ui/hud.md, regra 1).
+func tabular_font() -> Font:
+	return _fonts().tabular_font()
+
+
+## Peso 800, para título e aviso.
+func display_font() -> Font:
+	return _fonts().display_font()
+
+
+func _fonts() -> ThemeService:
+	if _theme == null:
+		_theme = ThemeService.new()
+		_theme.load_theme()
+	return _theme
+
+
 func on_pushed(args: Dictionary = {}) -> void:
 	pass
 

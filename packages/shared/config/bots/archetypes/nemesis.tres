@@ -1,4 +1,22 @@
 [gd_resource type="Resource" script_class="BotProfile" load_steps=2 format=3]
-[ext_resource type="Script" path="res://src/runner/stat_block.gd" id="1"]
+[ext_resource type="Script" path="res://src/ai/bot_profile.gd" id="1"]
 [resource]
 script = ExtResource("1")
+difficulty_level = "elite"
+risk_tolerance = 0.75
+aggression = 0.95
+target_selection = "revenge"
+expansion_preference = "contested"
+enemy_awareness = 0.8
+escape_threshold = 0.35
+reaction_delay_ms = 140.0
+error_rate = 0.05
+patrol_radius_cells = 6
+weight_expand_frontier = 0.6
+weight_expand_deep = 0.8
+weight_steal_from = 0.9
+weight_intercept = 2.6
+weight_flee_home = 0.9
+weight_seal_now = 0.6
+weight_patrol_border = 0.2
+weight_collect = 0.8

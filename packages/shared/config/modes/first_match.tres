@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MatchRules" load_steps=2 format=3]
+[ext_resource type="Script" path="res://src/gameplay/modes/match_rules.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "first_match"
+name = "First Match"
+time_limit_sec = 90.0
+bot_count = 2
+player_respawn = true
+respawn_delay_sec = 1.0
+win_condition = 0
+domination_target = 0.5
+powerups_enabled = false
+final_push_enabled = true
+ends_on_last_standing = true
+bot_archetypes = Array[String](["rookie", "rookie"])
+rules = Array[Script]([])

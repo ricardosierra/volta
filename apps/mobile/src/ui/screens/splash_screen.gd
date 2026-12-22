@@ -25,22 +25,16 @@ func on_pushed(_args: Dictionary = {}) -> void:
 
 	var title := Label.new()
 	title.text = tr("splash_titulo")
-	title.add_theme_font_size_override("font_size", 96)
+	title.add_theme_font_size_override("font_size", DesignUnits.to_int_units(64.0))
+	title.add_theme_font_override("font", display_font())
+	title.add_theme_color_override("font_color", palette().text_main)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.modulate.a = 0.0
 	box.add_child(title)
 
-	var loading := Label.new()
-	loading.text = tr("splash_carregando")
-	loading.add_theme_font_size_override("font_size", 22)
-	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loading.modulate.a = 0.0
-	box.add_child(loading)
-
 	var tween := create_tween()
 	tween.tween_property(title, "modulate:a", 1.0, 0.30)
-	tween.parallel().tween_property(loading, "modulate:a", 1.0, 0.30)
-	tween.tween_interval(1.20)
+	tween.tween_interval(0.70)
 	tween.tween_callback(_on_splash_done)
 
 

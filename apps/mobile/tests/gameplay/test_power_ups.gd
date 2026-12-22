@@ -81,6 +81,7 @@ func test_bulwark_does_not_protect_from_squeeze() -> void:
 	_start()
 	var victim := _director.runners[1]
 	_director.power_up_service.apply_effect(victim.state.id, BulwarkEffect.new(victim.state.id), victim.stats)
+	victim.state.protection = 0.0 # a proteção de nascimento (R2.4) já passou
 	_director._on_squeezed(victim.state.id, 0)
 	assert_eq(victim.state.fsm_state, RunnerState.State.ELIMINATED, "R4.6: Squeeze ignora o escudo")
 

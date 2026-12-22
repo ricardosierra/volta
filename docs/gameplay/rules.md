@@ -43,7 +43,8 @@ dele ocupa uma célula que **não** pertence ao próprio Claim.
 **R2.3** — `Sealing` é resolvido **dentro do mesmo tick**. A animação é apresentação, não estado
 de simulação: o jogador recupera o controle imediatamente (Pilar 2).
 **R2.4** — Durante `Spawn` o Runner tem invulnerabilidade por um tempo fixo, indicada por anel
-pulsante. A invulnerabilidade **cai imediatamente** se o Runner sair do próprio Claim.
+pulsante. A invulnerabilidade **cai imediatamente** se o Runner sair do próprio Claim. Na
+prática ela protege de *Squeeze*: quem ainda está em casa recebe o Claim inicial de volta.
 
 ---
 
@@ -104,7 +105,9 @@ Decisão registrada em [`ADR-0007`](../decisions/ADR-0007-self-collision-rule.md
 
 **R6.1** — Tocar o próprio Arc **não mata**: dispara Backwash.
 **R6.2** — Colidir com a borda da arena ou com obstáculo sólido enquanto está em
-`DrawingTrail` também dispara Backwash (com deflexão do vetor de movimento).
+`DrawingTrail` também dispara Backwash (com deflexão do vetor de movimento). Conta o
+**contato**, não o tempo encostado: deslizar junto à parede cobra uma vez, e o novo Arc pode
+fechar contra ela (E03).
 **R6.3** — Backwash aplica, no mesmo tick:
 1. o Arc inteiro é apagado (nada é capturado);
 2. um **novo** Arc começa na posição atual — o Runner continua vulnerável;

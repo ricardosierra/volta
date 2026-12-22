@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="MatchRules" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MatchRules" load_steps=3 format=3]
 [ext_resource type="Script" path="res://src/gameplay/modes/match_rules.gd" id="1"]
+[ext_resource type="Script" path="res://src/gameplay/modes/rules/reset_pulse_rule.gd" id="2"]
 [resource]
 script = ExtResource("1")
 id = "endless"
 name = "Endless"
 time_limit_sec = 0.0
-bot_count = 4
+bot_count = 5
 player_respawn = true
 respawn_delay_sec = 1.5
 win_condition = 3
 domination_target = 0.0
-rules = []
 powerups_enabled = true
+final_push_enabled = false
+ends_on_last_standing = true
+bot_archetypes = Array[String](["grazer", "raider", "hunter", "warden", "raider"])
+rules = Array[Script]([ExtResource("2")])

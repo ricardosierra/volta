@@ -1,38 +1,106 @@
 keys,pt_BR
 menu_play,JOGAR
-menu_settings,CONFIGURAÇÕES
-menu_quit,SAIR
-pause_resume,RETOMAR
-pause_restart,REINICIAR
-results_play_again,JOGAR NOVAMENTE
-splash_titulo,VOLTA
-splash_carregando,PREPARANDO O CAMPO
-menu_eyebrow,TERRITORY RUNNER
+menu_settings,Configurações
 menu_titulo,VOLTA
-menu_subtitulo,Trace seu arco. Conquiste o campo.
-menu_toque_para_comecar,Toque para começar
-match_rivais,RIVAIS %d
-match_status_inicial,PARTIDA  •  VIRE PARA EXPLORAR A ARENA
-match_backwash,BACKWASH  •  RASTRO REINICIADO
-match_voce_cortado,VOCÊ FOI CORTADO
-match_voce_perdeu_territorio,VOCÊ PERDEU TERRITÓRIO
-match_rival_eliminado,RIVAL %d ELIMINADO
-match_venceu,VOCÊ VENCEU  •  TODOS OS RIVAIS CORTADOS
+menu_modo,Modo: %s
+menu_nivel,Nível %d
+menu_recorde,Recorde %s
+menu_voltar,Voltar
+splash_titulo,VOLTA
+modos_titulo,Modo de jogo
+modo_classic,Clássico
+modo_classic_regra,3 minutos. Vence quem tiver mais território.
+modo_time_attack,Contra o tempo
+modo_time_attack_regra,90 segundos. Cada captura devolve tempo.
+modo_survival,Sobrevivência
+modo_survival_regra,Uma vida. Chegam mais rivais a cada onda.
+modo_domination,Dominação
+modo_domination_regra,Vence quem tomar metade do campo.
+modo_endless,Sem fim
+modo_endless_regra,Sem relógio. O campo se renova.
+match_backwash,Rastro perdido
+match_voce_cortado,Você foi cortado
+match_corte_mutuo,Corte duplo
+match_voce_perdeu_territorio,Tomaram seu território
+match_corte,Corte!
+match_corte_sequencia,Corte ×%d
+match_escudo_segurou,O escudo segurou
 match_contagem_vai,VAI!
-match_dica_virar,DESLIZE OU USE AS SETAS PARA VIRAR
-match_pausar,PAUSAR
-match_controles,CONTROLES
-match_voltar_menu,VOLTAR AO MENU
-pause_titulo,PAUSADO
-pause_continuar,CONTINUAR
-pause_desistir,DESISTIR
-results_partida_encerrada,PARTIDA ENCERRADA
-results_detalhe,"Território, combate e placar chegam nas fases 3, 4 e 6."
-results_voltar_menu,VOLTAR AO MENU
-controles_titulo,ESCOLHA O CONTROLE (test drive ao vivo)
-controles_swipe,Swipe
-controles_joystick,Joystick
-controles_relativo,Relative
-controles_fechar,Fechar
+match_pausar,Pausar
+match_renascendo,Volta em %s
+match_onda,Onda %d
+match_tempo_extra,+%d s
+match_pulso_aviso,O campo vai se renovar
+hud_final_push,Últimos 30 segundos
+bonus_double_seal,Captura dupla
+bonus_triple_seal,Captura tripla
+bonus_claim_streak,5 sem cair
+bonus_break_streak,Cortes em série
+bonus_risk,Risco alto
+bonus_close_call,Por um triz
+bonus_mega_seal,Captura gigante
+bonus_cut,Engoliu um rastro
+bonus_squeeze,Rival sem território
+powerup_bulwark,Escudo: segura um corte
+powerup_overdrive,Mais velocidade
+powerup_arc_guard,Rastro protegido
+powerup_pulse,Rivais revelados
+powerup_amplify,Próxima captura vale mais
+dica_mover_swipe,Deslize para mover
+dica_mover_joystick,Toque e arraste para mover
+dica_mover_relative,Arraste para os lados para virar
+dica_sair,Saia do seu território
+dica_voltar,Volte para capturar
+dica_cortar,Corte o rastro do rival
+dica_backwash,Você tocou seu próprio rastro
+dica_overload,Rastro longo demais
+pause_titulo,Pausado
+pause_continuar,Continuar
+pause_restart,Recomeçar
+pause_desistir,Sair da partida
+results_vitoria,Você venceu
+results_colocacao,%dº lugar
+results_partida_encerrada,Fim de partida
+results_causa_time,Tempo esgotado
+results_causa_domination,Meta de território atingida
+results_causa_last_man_standing,Só restou um
+results_causa_player_eliminated,Você caiu
+results_causa_abandon,Partida abandonada
+results_voce,Você
+results_rival,Rival %d
+results_pontos,pontos
+results_novo_recorde,Novo recorde
+results_recorde,pontos (recorde %s)
+results_resumo,%d capturas · %d cortes · %d quedas
+results_nivel,Nível %d
+results_nivel_subiu,Subiu para o nível %d
+results_play_again,Jogar de novo
+results_voltar_menu,Menu
+controles_titulo,Controle
+controles_swipe,Deslizar
+controles_joystick,Direcional
+controles_relativo,Volante
+controles_dica_swipe,Arraste em qualquer lugar na direção que quer ir.
+controles_dica_joystick,O direcional aparece onde o dedo tocar.
+controles_dica_relative,Arraste para a direita ou esquerda para girar.
+controles_fechar,Pronto
+ajustes_musica,Música
+ajustes_efeitos,Efeitos
+ajustes_vibracao,Vibração
+ajustes_desligado,Desligada
+ajustes_leve,Leve
+ajustes_total,Normal
+ajustes_movimento,Tremor e clarões
+ajustes_normal,Normais
+ajustes_reduzido,Reduzidos
+ajustes_cores,Cores
+cores_neon,Neon
+cores_daltonismo,Daltonismo
+cores_mono,Cinza
+ajustes_graficos,Gráficos
+graficos_auto,Auto
+graficos_baixo,Baixo
+graficos_medio,Médio
+graficos_alto,Alto
+ajustes_idioma,Idioma
 ranking_offline,Leaderboards (Offline/Loading)
-hud_final_push,FINAL PUSH

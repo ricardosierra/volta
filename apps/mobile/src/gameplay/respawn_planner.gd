@@ -19,6 +19,10 @@ func is_waiting(runner_id: int) -> bool:
 	return _timers.has(runner_id)
 
 
+func remaining(runner_id: int) -> float:
+	return float(_timers.get(runner_id, 0.0))
+
+
 ## Avanca os relogios e devolve os Runners cujo atraso acabou neste tick.
 func tick(delta: float) -> Array[int]:
 	var ready: Array[int] = []

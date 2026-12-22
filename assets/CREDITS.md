@@ -7,13 +7,13 @@ Asset sem entrada **reprova o CI**.
 
 | Asset | Autor | Licença | Uso | Fase |
 |---|---|---|---|---|
-| _(nenhuma ainda — a fonte definitiva entra em GSD 08 / ART-001)_ | | | | |
+| [Saira](https://github.com/Omnibus-Type/Saira) (`fonts/saira_volta.ttf`, subconjunto) | Omnibus-Type | SIL OFL 1.1 (`fonts/saira_OFL.txt`) | toda a interface | GSD 08 |
 
 ## Áudio
 
 | Asset | Autor | Licença | Uso | Fase |
 |---|---|---|---|---|
-| _(nenhum ainda — GSD 09 / FEEL-006)_ | | | | |
+| `audio/sfx/*`, `audio/music/*` | Sintetizado por `tools/audio/build_audio.py` | Uso próprio; nenhuma amostra de terceiros | efeitos e trilha | GSD 09 |
 
 ## Outros
 

@@ -115,6 +115,23 @@ func nearest_arc_point(owner_id: int, origin: Vector2, radius: float) -> Vector2
 	return nearest
 
 
+func arc_length_of(owner_id: int) -> int:
+	return (_arc_cells_by_owner.get(owner_id, {}) as Dictionary).size()
+
+
+## Há célula de Arc de `owner_id` a até `radius` de `origin`? Olha só a vizinhança, então o
+## custo não cresce com o comprimento do Arc.
+func has_arc_near(owner_id: int, origin: Vector2, radius: float) -> bool:
+	var center := cell_at(origin)
+	var reach := maxi(1, int(ceil(radius / _space.cell_size)))
+	for y in range(maxi(0, center.y - reach), mini(height, center.y + reach + 1)):
+		var row := y * width
+		for x in range(maxi(0, center.x - reach), mini(width, center.x + reach + 1)):
+			if _arc[row + x] == owner_id:
+				return true
+	return false
+
+
 ## Retorna o ponto jogável mais próximo que encosta no Claim do Runner. A IA usa este
 ## ponto para sair de casa por uma fronteira real, em vez de repetir um quadrado fixo que
 ## pode ficar todo dentro do Claim depois de uma captura grande.
@@ -196,6 +213,15 @@ func release_claim(runner_id: int) -> void:
 	_claim_count[runner_id] = 0
 
 
+## Devolve uma célula ao neutro, mantendo a contagem do dono.
+func release_cell(index: int) -> void:
+	var old := _owner[index]
+	if old == NEUTRAL_OWNER or old == BLOCKED:
+		return
+	_owner[index] = NEUTRAL_OWNER
+	_claim_count[old] -= 1
+
+
 func claim_cells(runner_id: int) -> int:
 	if runner_id < 0 or runner_id >= _claim_count.size():
 		return 0
@@ -210,6 +236,10 @@ func claim_percent(runner_id: int) -> float:
 	if _playable_count <= 0:
 		return 0.0
 	return float(claim_cells(runner_id)) / float(_playable_count)
+
+
+func playable_cells() -> int:
+	return _playable_count
 
 
 func owner_snapshot() -> PackedByteArray:
