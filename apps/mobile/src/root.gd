@@ -17,6 +17,7 @@ var _session: PlaySession
 var _match_screen: MatchScreen
 var _mode_id: String = "classic"
 var _audio: MatchAudio
+var _menu: MainMenuScreen
 
 
 func _ready() -> void:
@@ -27,6 +28,8 @@ func _ready() -> void:
 	# Mesma razão do ScreenStack: o composition root não é um widget. Sem isso ele consome o
 	# toque antes de virar unhandled_input (GSD 02, Plano 02-07).
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	CanvasFit.apply(get_window())
+	get_window().size_changed.connect(func() -> void: CanvasFit.apply(get_window()))
 	_config = Bootstrap.registry.resolve("config") as ConfigService
 	_theme = Bootstrap.registry.resolve("theme") as ThemeService
 	if _theme:
@@ -58,7 +61,17 @@ func _show_main_menu() -> void:
 	menu.settings_requested.connect(_open_settings)
 	screen_stack.replace_root(menu)
 	menu.show_progress(progress, _mode_id)
+	_menu = menu
+	menu.resized.connect(_frame_demo)
+	_frame_demo()
 	_audio.enter_menu()
+
+
+## A partida de fundo ocupa o que o menu deixa livre, em qualquer proporção.
+func _frame_demo() -> void:
+	if is_instance_valid(_menu) and is_instance_valid(_session) and _session.demo:
+		var covered := _menu.covered()
+		_session.view.camera.set_hud_insets(covered.x, covered.y, covered.z)
 
 
 func _process(_delta: float) -> void:
@@ -71,13 +84,11 @@ func _open_modes() -> void:
 	modes.mode_selected.connect(func(mode_id: String) -> void:
 		_mode_id = mode_id
 		progress.set_last_mode(mode_id)
-		screen_stack.pop())
+		screen_stack.pop()
+		if is_instance_valid(_menu):
+			_menu.show_progress(progress, _mode_id))
 	modes.exit_requested.connect(func() -> void: screen_stack.pop())
 	screen_stack.push(modes, {"current": _mode_id, "progress": progress})
-	modes.tree_exited.connect(func() -> void:
-		var menu := screen_stack.top() as MainMenuScreen if is_instance_valid(screen_stack) else null
-		if menu:
-			menu.show_progress(progress, _mode_id))
 
 
 func _open_settings() -> void:
@@ -116,6 +127,7 @@ func _replace_session(rules: MatchRules, demo: bool) -> void:
 	add_child(_session)
 	_session.setup(_config, _palette(), rules, randi(), demo)
 	if demo:
+		_frame_demo()
 		_session.finished.connect(func(_result: MatchResult) -> void: _replace_session.call_deferred(rules, true))
 
 

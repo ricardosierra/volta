@@ -2,11 +2,10 @@ keys,pt_BR
 menu_play,JOGAR
 menu_settings,Configurações
 menu_titulo,VOLTA
-menu_modo,Modo: %s
+menu_modo,Modo
 menu_nivel,Nível %d
 menu_recorde,Recorde %s
 menu_voltar,Voltar
-splash_titulo,VOLTA
 modos_titulo,Modo de jogo
 modo_classic,Clássico
 modo_classic_regra,3 minutos. Vence quem tiver mais território.

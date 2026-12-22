@@ -1,42 +1,42 @@
 class_name SplashScreen
 extends Screen
 
+## Abertura: o laço da marca se desenha e o menu entra. Um segundo e pouco
+## (docs/ui/screens.md: no máximo 1,5 s); tocar pula.
+
 signal finished
+
+const MARK_DP: float = 72.0
+const TRACE_SEC: float = 0.70
+const HOLD_SEC: float = 0.35
+
+var _done: bool = false
 
 
 func on_pushed(_args: Dictionary = {}) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	var background := ColorRect.new()
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.color = palette().background
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(640.0, 0.0)
-	box.add_theme_constant_override("separation", 24)
-	center.add_child(box)
-
-	var title := Label.new()
-	title.text = tr("splash_titulo")
-	title.add_theme_font_size_override("font_size", DesignUnits.to_int_units(64.0))
-	title.add_theme_font_override("font", display_font())
-	title.add_theme_color_override("font_color", palette().text_main)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.modulate.a = 0.0
-	box.add_child(title)
-
-	var tween := create_tween()
-	tween.tween_property(title, "modulate:a", 1.0, 0.30)
-	tween.tween_interval(0.70)
-	tween.tween_callback(_on_splash_done)
+	var mark := BrandMark.new()
+	add_child(mark)
+	mark.setup(palette(), display_font(), MARK_DP, tr("menu_titulo"))
+	mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tween := mark.play(TRACE_SEC)
+	tween.tween_interval(HOLD_SEC)
+	tween.tween_callback(_finish)
 
 
-func _on_splash_done() -> void:
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed or event is InputEventScreenTouch and event.pressed:
+		_finish()
+
+
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
 	finished.emit()

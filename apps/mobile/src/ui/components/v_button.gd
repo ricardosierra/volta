@@ -20,6 +20,11 @@ const MIN_HEIGHT_DP: float = 60.0
 const PAD_X_DP: float = 12.0
 const PAD_Y_DP: float = 8.0
 
+const PRESSED_DARKEN: float = 0.22
+const PRESSED_SCALE: float = 0.97
+const PRESS_SEC: float = 0.06
+const RELEASE_SEC: float = 0.12
+
 var variant: Variant = Variant.SECONDARY:
 	set(value):
 		variant = value
@@ -41,6 +46,14 @@ func _ready() -> void:
 		maxf(custom_minimum_size.y, DesignUnits.to_units(MIN_HEIGHT_DP))
 	)
 	_apply_style()
+	button_down.connect(_squeeze.bind(PRESSED_SCALE, PRESS_SEC))
+	button_up.connect(_squeeze.bind(1.0, RELEASE_SEC))
+
+
+## O botão cede sob o dedo: responde antes de a ação acontecer.
+func _squeeze(amount: float, duration: float) -> void:
+	pivot_offset = size * 0.5
+	create_tween().tween_property(self, "scale", Vector2.ONE * amount, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Toque de UI: som curto e pulso mínimo, iguais em todo botão do jogo.
@@ -81,7 +94,7 @@ func _apply_primary(colors: ThemePalette, radius: int) -> void:
 	add_theme_stylebox_override(
 		"hover", _pad(colors, StyleKit.flat(colors, colors.primary, radius)))
 	add_theme_stylebox_override(
-		"pressed", _pad(colors, StyleKit.flat(colors, colors.secondary, radius)))
+		"pressed", _pad(colors, StyleKit.flat(colors, colors.primary.darkened(PRESSED_DARKEN), radius)))
 
 
 ## Apoio: superfície com borda discreta. O rótulo não muda de cor entre estados — é assim
@@ -93,7 +106,7 @@ func _apply_secondary(colors: ThemePalette, radius: int) -> void:
 	add_theme_stylebox_override(
 		"hover", _pad(colors, StyleKit.raised(colors, colors.primary, radius)))
 	add_theme_stylebox_override(
-		"pressed", _pad(colors, StyleKit.raised(colors, colors.warning, radius)))
+		"pressed", _pad(colors, StyleKit.raised(colors, colors.primary, radius)))
 
 
 ## Terciário: sem caixa até o toque.

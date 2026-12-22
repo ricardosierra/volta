@@ -9,6 +9,7 @@ trabalho em paralelo; ele é descontado do efetivo.
 | B01 | 01–07 | 03:15 | 04:50 | 95 min | não cronometrada | ≤ 95 min | leitura, linha de base, palco 3D, telas, áudio, regras, bots, modos, testes |
 | B02 | 08–09 | 07:50 | 08:10 | 20 min | não cronometrada | ≤ 20 min | câmera na borda, balanceamento, testes completos, capturas |
 | B03 | 10 | 18:53 | 19:11 | 18 min | não cronometrada | ≤ 18 min | partida: esteira, seta, rastro, piso, abismo, risco em paisagem; ferramentas de captura |
+| B04 | 11 | 19:11 | 19:17 | 6 min | não cronometrada | ≤ 6 min | marca, abertura, menu, transições, escala por orientação |
 
-**Acumulado:** no máximo 133 min de relógio, com espera de processo dentro. Faltam ao menos 467.
+**Acumulado:** no máximo 139 min de relógio, com espera de processo dentro. Faltam ao menos 461.
 **Orçamento mínimo:** 600 min.

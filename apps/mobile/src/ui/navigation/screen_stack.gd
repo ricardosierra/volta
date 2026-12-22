@@ -1,6 +1,10 @@
 class_name ScreenStack
 extends Control
 
+## Entrada e saída de tela. Nunca bloqueiam o toque: a que sai para de responder na hora.
+const ENTER_SEC: float = 0.20
+const LEAVE_SEC: float = 0.12
+
 var _stack: Array[Screen] = []
 
 ## Injetado pelo composition root. Toda tela empilhada recebe o mesmo serviço, para que
@@ -42,6 +46,7 @@ func push(screen: Screen, args: Dictionary = {}) -> void:
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.on_pushed(args)
 	screen.show()
+	_fade_in(screen)
 	screen.on_focus_gained()
 
 
@@ -50,7 +55,7 @@ func replace_root(screen: Screen, args: Dictionary = {}) -> void:
 		var current: Screen = _stack.pop_back()
 		current.on_focus_lost()
 		current.on_popped()
-		current.queue_free()
+		_dismiss(current)
 	push(screen, args)
 
 
@@ -59,10 +64,27 @@ func pop() -> void:
 		var current: Screen = _stack.pop_back()
 		current.on_focus_lost()
 		current.on_popped()
-		current.queue_free()
-		
+		_dismiss(current)
 		_stack.back().show()
+		_fade_in(_stack.back())
 		_stack.back().on_focus_gained()
+
+
+func _fade_in(screen: Screen) -> void:
+	screen.modulate.a = 0.0
+	create_tween().tween_property(screen, "modulate:a", 1.0, ENTER_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Tira a tela da navegação já e a apaga em seguida. Escondida, sai direto.
+func _dismiss(screen: Screen) -> void:
+	if not screen.visible or not is_inside_tree():
+		screen.queue_free()
+		return
+	screen.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	var tween := create_tween()
+	tween.tween_property(screen, "modulate:a", 0.0, LEAVE_SEC)
+	tween.tween_callback(screen.queue_free)
+
 
 func can_pop() -> bool:
 	return _stack.size() > 1

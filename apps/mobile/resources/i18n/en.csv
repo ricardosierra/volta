@@ -2,11 +2,10 @@ keys,en
 menu_play,PLAY
 menu_settings,Settings
 menu_titulo,VOLTA
-menu_modo,Mode: %s
+menu_modo,Mode
 menu_nivel,Level %d
 menu_recorde,Best %s
 menu_voltar,Back
-splash_titulo,VOLTA
 modos_titulo,Game mode
 modo_classic,Classic
 modo_classic_regra,3 minutes. Most territory wins.

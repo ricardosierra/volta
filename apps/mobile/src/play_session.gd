@@ -10,6 +10,9 @@ signal finished(result: MatchResult)
 
 const DEFAULT_ARENA: String = "res://resources/arenas/open_field.tres"
 const DEMO_PROFILE: String = "res://resources/config/bots/archetypes/raider.tres"
+## Raio médio, em células, do terreno já tomado quando o menu abre: a partida de fundo começa
+## no meio, não num campo vazio. Só no modo de demonstração.
+const DEMO_CLAIM_RADIUS: float = 11.0
 const MODES_DIR: String = "res://resources/config/modes/"
 
 var director: MatchDirector
@@ -51,5 +54,22 @@ func apply_settings() -> void:
 
 
 func _start_demo() -> void:
+	for runner in director.runners:
+		_seed_demo_claim(runner)
 	director.ai_scheduler.register_bot(director.player_runner, BotBrain.new(load(DEMO_PROFILE) as BotProfile))
 	director.game_state.request_transition(GameState.Id.PLAYING)
+
+
+## Uma mancha de contorno irregular, diferente para cada Runner.
+func _seed_demo_claim(runner: Runner) -> void:
+	var grid := director.grid
+	var home := grid.cell_at(runner.state.position)
+	var phase := float(runner.state.id) * 1.7
+	var reach := int(DEMO_CLAIM_RADIUS * 1.5)
+	for y in range(-reach, reach + 1):
+		for x in range(-reach, reach + 1):
+			var angle := atan2(float(y), float(x))
+			var limit := DEMO_CLAIM_RADIUS * (1.0 + 0.22 * sin(angle * 2.0 + phase) + 0.14 * sin(angle * 5.0 - phase))
+			var cell := home + Vector2i(x, y)
+			if Vector2(x, y).length() < limit and grid.is_valid(cell.x, cell.y) and not grid.is_blocked(cell.x, cell.y):
+				grid.set_owner(cell.x, cell.y, runner.state.id)

@@ -10,7 +10,7 @@ extends Node
 ##   godot --path apps/mobile --fixed-fps 30 --script tools/dev/launch.gd -- \
 ##       tools/dev/playtest.gd <prefixo> <largura> <altura> <modo> <momento>...
 ##
-## Momentos: `menu`, um número (segundos de partida), `seal` (0,10 s depois de o jogador
+## Momentos: `splash`, `menu`, um número (segundos de partida), `seal` (0,10 s depois de o jogador
 ## fechar), `seal_big` (idem, só acima de 2 % do campo), `break` (jogador elimina), `death`
 ## (jogador morre), `push` (Final Push), `results`, `pause`, `modes`, `settings`.
 ##
@@ -43,6 +43,10 @@ func run(argv: PackedStringArray) -> void:
 		await get_tree().process_frame
 	get_tree().reload_current_scene()
 	await _frames(2)
+	if _moments.has("splash"):
+		await _frames(20)
+		await _shoot("splash")
+		_moments.erase("splash")
 	await _wait_for("PlayButton")
 	if _moments.has("menu"):
 		await _frames(45)
@@ -65,9 +69,6 @@ func run(argv: PackedStringArray) -> void:
 func _resize(size: Vector2i) -> void:
 	var window := get_tree().root
 	DisplayServer.window_set_size(size)
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	window.content_scale_size = Vector2i(1080, 1920)
 	window.size = size
 
 

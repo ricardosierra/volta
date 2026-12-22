@@ -30,7 +30,10 @@
 - [x] **Rastro na cor do dono** — antes todo rastro clareava até quase branco. Território e malha do piso ficaram mais discretos para corpo e rastro aparecerem primeiro
 - [x] **Campo com altura** — lateral iluminada e fundo distante além da parede, no lugar da faixa preta
 - [x] **Rivais que jogam** — cada bot planeja a volta, calcula se dá tempo de voltar antes de ser cortado e só intercepta quando alcança
-- [x] **Menu com uma partida ao vivo ao fundo** — no lugar da tela vazia
+- [x] **Menu com uma partida ao vivo ao fundo** — já em andamento, centrada no espaço que o menu deixa livre
+- [x] **Marca nova** — o O de VOLTA é um rastro prestes a fechar; na abertura ele se desenha
+- [x] **Telas em paisagem e tablet** — texto e botões têm o mesmo tamanho com o aparelho em pé ou deitado; no menu deitado as ações ficam à direita
+- [x] **Transição entre telas e botões que cedem ao toque**
 - [x] **Fonte própria** — Saira (licença OFL); antes o Android caía na fonte padrão do motor
 - [x] **Direcional visível** — aparece onde o dedo toca e acompanha o arraste; o esquema escolhido fica gravado
 - [x] **Resposta mais rápida ao deslizar** — o gesto mínimo cai de 3 para 2,2 mm

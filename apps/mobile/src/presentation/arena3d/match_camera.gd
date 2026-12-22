@@ -36,6 +36,7 @@ var _punch_left: float = 0.0
 var _punch_total: float = 0.0
 var _shake: float = 0.0
 var _hud_shift: float = 0.0
+var _side_shift: float = 0.0
 var _yaw: float = 0.0
 
 
@@ -57,10 +58,11 @@ func follow(pod: RunnerPod) -> void:
 	_place()
 
 
-## Fração da altura da tela coberta pela HUD em cima e embaixo; desloca o centro óptico
-## para o meio da área livre.
-func set_hud_insets(top: float, bottom: float) -> void:
+## Fração da tela coberta pela interface em cima, embaixo e à direita; desloca o centro
+## óptico para o meio da área livre.
+func set_hud_insets(top: float, bottom: float, right: float = 0.0) -> void:
 	_hud_shift = (top - bottom) * 0.5
+	_side_shift = right * 0.5
 
 
 ## balance.md §11: Claim 0 % usa zoom_max (perto); 100 % usa zoom_min (aberto).
@@ -158,4 +160,6 @@ func _place() -> void:
 		center += Vector3(randf_range(-reach, reach), 0.0, randf_range(-reach, reach))
 	position = center + offset
 	rotation = Vector3(-pitch, _yaw, 0.0)
-	v_offset = _hud_shift * 2.0 * distance * tan(deg_to_rad(fov) * 0.5)
+	var visible_height := 2.0 * distance * tan(deg_to_rad(fov) * 0.5)
+	v_offset = _hud_shift * visible_height
+	h_offset = _side_shift * visible_height * _aspect()
