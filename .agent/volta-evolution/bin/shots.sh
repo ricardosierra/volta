@@ -2,8 +2,8 @@
 # Conjunto padrão de capturas, em paralelo, cada processo com o seu perfil.
 # uso: shots.sh <rotulo> [partida|telas|tudo]
 B=${0:A:h}; R=${VOLTA_TMP:-/tmp/volta-evolution}; L=$1; W=${2:-tudo}
-run() { local slot=$1; shift; (VOLTA_TMP=$R/s$slot $B/play.sh $L "$@" >/dev/null) & }
-# Aquece o cache de shader um a um: três perfis novos abertos juntos já travaram.
+run() { local slot=$1; shift; (VOLTA_SLOT=$slot VOLTA_TMP=$R/s$slot $B/play.sh $L "$@" >/dev/null) & }
+# Aquece o cache de shader um a um.
 for s in 1 2 3 4; do [ -d $R/s$s/profile/Library ] || VOLTA_TMP=$R/s$s $B/play.sh aquecer 540 1170 classic menu >/dev/null; done
 if [ $W != telas ]; then
 	run 1 540 1170 classic 8 25 seal_big 60

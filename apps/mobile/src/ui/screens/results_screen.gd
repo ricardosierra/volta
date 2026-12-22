@@ -8,6 +8,8 @@ signal play_again_requested
 signal menu_requested
 
 const VEIL_ALPHA: float = 0.91
+## Abaixo desta altura as duas ações dividem a linha, para o nível não cair fora da tela.
+const SHORT_DP: float = 720.0
 const COUNT_SEC: float = 0.9
 const ROW_STAGGER: float = 0.07
 
@@ -16,6 +18,7 @@ var _panel: MenuPanel
 ## a coluna das ações.
 var _details: VBoxContainer
 var _earned: VBoxContainer
+var _actions: BoxContainer
 
 
 func on_pushed(_args: Dictionary = {}) -> void:
@@ -39,7 +42,7 @@ func show_results(result: MatchResult, summary: Dictionary = {}, progress: Playe
 	var won := result.winner_id == result.player_id
 	_add_label(_headline(result, rank, won), 34.0, colors.success if won else colors.text_main, display_font())
 	_add_label(tr("results_causa_" + result.cause.to_lower()), 14.0, colors.text_muted)
-	_add_space(8.0)
+	_add_space(3.0)
 	_add_standings(result, colors)
 	if result.player_score:
 		_add_score(result, summary, colors)
@@ -110,12 +113,24 @@ func _build_ui() -> void:
 		box.add_theme_constant_override("separation", DesignUnits.to_int_units(4.0))
 		_panel.column.add_child(box)
 	_add_label(tr("results_partida_encerrada"), 34.0, colors.text_main, display_font())
-	_panel.button("PlayAgainButton", tr("results_play_again"), VButton.Variant.PRIMARY, colors, 76.0, 22.0, _panel.footer) \
-			.pressed.connect(func() -> void: play_again_requested.emit())
-	_panel.button("MenuButton", tr("results_voltar_menu"), VButton.Variant.SECONDARY, colors, 60.0, 18.0, _panel.footer) \
-			.pressed.connect(func() -> void: menu_requested.emit())
+	_actions = BoxContainer.new()
+	_actions.add_theme_constant_override("separation", DesignUnits.to_int_units(12.0))
+	_panel.footer.add_child(_actions)
+	var again := _panel.button("PlayAgainButton", tr("results_play_again"), VButton.Variant.PRIMARY, colors, 76.0, 22.0, _actions)
+	again.pressed.connect(func() -> void: play_again_requested.emit())
+	var leave := _panel.button("MenuButton", tr("results_voltar_menu"), VButton.Variant.SECONDARY, colors, 60.0, 18.0, _actions)
+	leave.pressed.connect(func() -> void: menu_requested.emit())
+	for button in [again, leave]:
+		(button as VButton).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	again.size_flags_stretch_ratio = 2.0
+	_panel.resized.connect(_stack_actions)
+	_stack_actions()
 	_panel.layout_changed.connect(_place_earned)
 	_place_earned(_panel.is_wide())
+
+
+func _stack_actions() -> void:
+	_actions.vertical = _panel.is_wide() or _panel.size.y >= DesignUnits.to_units(SHORT_DP)
 
 
 func _place_earned(wide: bool) -> void:

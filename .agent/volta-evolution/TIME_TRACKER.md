@@ -12,6 +12,7 @@ trabalho em paralelo; ele é descontado do efetivo.
 | B04 | 11 | 19:11 | 19:17 | 6 min | não cronometrada | ≤ 6 min | marca, abertura, menu, transições, escala por orientação |
 | B05 | 12 | 19:17 | 19:22 | 5 min | não cronometrada | ≤ 5 min | resultado, pausa, modos e ajustes, em pé e deitado |
 | B06 | 13–14 | 19:22 | 19:31 | 9 min | não cronometrada | ≤ 9 min | pontuação, XP, primeira partida, zona morta |
+| B07 | 15 | 19:31 | 19:42 | 11 min | não cronometrada | ≤ 11 min | temas, 16:9, 16:10, ultrawide, foco e botão Voltar |
 
-**Acumulado:** no máximo 153 min de relógio, com espera de processo dentro. Faltam ao menos 447.
+**Acumulado:** no máximo 164 min de relógio, com espera de processo dentro. Faltam ao menos 436.
 **Orçamento mínimo:** 600 min.

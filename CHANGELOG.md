@@ -49,7 +49,9 @@
 - [x] **Parede apagava o rastro sem parar** — conta só o contato, e bater de frente desliza em vez de travar (R6.2)
 - [x] **Bot renascido corria para a casa antiga** — a casa muda junto com o ponto onde ele renasce
 - [x] **Reação dos bots piorava com mais bots na partida** — o relógio de cada um anda em todo tick
-- [x] **Botão de voltar do Android** — pausa a partida; antes fechava o aplicativo
+- [x] **Botão de voltar do Android** — pausa a partida; antes o aplicativo também recebia o aviso por outro caminho e fechava
+- [x] **Voltar de uma ligação com o jogo pausado** — a partida continua pausada até você retomar
+- [x] **Tema cinza** — piso neutro e borda do campo menos clara que o jogador
 
 ### 🔧 Técnico
 

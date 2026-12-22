@@ -22,6 +22,9 @@ var _finger: Vector2
 func run(argv: PackedStringArray) -> void:
 	_prefix = argv[0]
 	seed(7)
+	# O jogo pausa sem foco; em capturas paralelas só uma janela tem foco de cada vez.
+	SceneManager.app_paused.connect(func() -> void: get_tree().paused = false)
+	get_tree().paused = false
 	get_tree().root.size = Vector2i(int(argv[1]), int(argv[2]))
 	var locale := OS.get_environment("VOLTA_LOCALE")
 	if not locale.is_empty():

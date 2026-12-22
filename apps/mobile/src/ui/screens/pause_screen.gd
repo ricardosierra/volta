@@ -35,7 +35,6 @@ func _build_ui() -> void:
 	var panel := MenuPanel.new(colors, VEIL_ALPHA, 8.0)
 	add_child(panel)
 	panel.label(tr("pause_titulo"), 32.0, colors.text_main, display_font())
-	panel.gap(4.0)
 	panel.button("ResumeButton", tr("pause_continuar"), VButton.Variant.PRIMARY, colors, 72.0, 22.0) \
 			.pressed.connect(func() -> void: resume_requested.emit())
 	panel.button("RestartButton", tr("pause_restart"), VButton.Variant.SECONDARY, colors) \

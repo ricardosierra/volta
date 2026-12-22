@@ -8,6 +8,8 @@ const BARRIER_SHADER: String = "res://assets/shaders/barrier_3d.gdshader"
 const ABYSS_SHADER: String = "res://assets/shaders/abyss_3d.gdshader"
 const SKIRT_SHADER: String = "res://assets/shaders/skirt_3d.gdshader"
 const BARRIER_HEIGHT: float = 3.0
+## Luminância máxima da borda: numa paleta clara (cinza) ela brilhava mais que o jogador.
+const EDGE_LUMINANCE: float = 0.55
 const PYLON_SCALE: float = 5.0
 const BLOCK_HEIGHT: float = 3.2
 const HAZARD_HEIGHT: float = 1.6
@@ -70,9 +72,14 @@ func _build_environment() -> void:
 func _build_barrier() -> void:
 	_barrier = ShaderMaterial.new()
 	_barrier.shader = load(BARRIER_SHADER) as Shader
-	_barrier.set_shader_parameter("barrier_color", _palette.primary)
+	_barrier.set_shader_parameter("barrier_color", _edge_color())
 	var half := _space.field_cells * 0.5
 	_fence(half, BARRIER_HEIGHT * 0.5, BARRIER_HEIGHT, _barrier)
+
+
+func _edge_color() -> Color:
+	var bright := _palette.primary.get_luminance()
+	return _palette.primary.darkened(1.0 - EDGE_LUMINANCE / bright) if bright > EDGE_LUMINANCE else _palette.primary
 
 
 ## Quatro planos em volta do campo, na altura pedida.
@@ -112,7 +119,7 @@ func _build_abyss() -> void:
 	add_child(node)
 	var skirt := ShaderMaterial.new()
 	skirt.shader = load(SKIRT_SHADER) as Shader
-	skirt.set_shader_parameter("edge_color", _palette.primary)
+	skirt.set_shader_parameter("edge_color", _edge_color())
 	skirt.set_shader_parameter("back_color", _palette.background)
 	_fence(_space.field_cells * 0.5, ABYSS_DEPTH * 0.5, absf(ABYSS_DEPTH), skirt)
 

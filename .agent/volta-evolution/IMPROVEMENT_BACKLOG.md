@@ -11,7 +11,7 @@
 - [ ] `assets/brand/volta_app_icon.png` tem os quatro cantos brancos; ícone e abertura do sistema não usam a marca nova.
 - [ ] Caído, o jogador não vê quanto falta para voltar.
 - [ ] Capturas de 1 a 5 células ainda frequentes nos bots (`tools/dev/bot_trace.gd`).
-- [ ] Conferir todas as telas em 1280×720, 1920×1080, ultrawide, tablet, 16:9 e 20:9.
+- [x] Telas conferidas em 540×960, 540×1170, 768×1024, 800×1280, 1170×540 e 1720×720 (ciclos 11 a 15).
 - [ ] Balancear com `match_sim`: ocupação do campo, capturas por minuto, vitórias por arquétipo.
 - [ ] Overload (E07: Arc acima de 1.200 células) com aviso; hoje só o shader reage.
 - [ ] Ouvir a trilha e os efeitos; conferir níveis no alto-falante do telefone.

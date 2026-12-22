@@ -47,10 +47,24 @@ func _ready() -> void:
 	ui_layer.add_child(screen_stack)
 	screen_stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	SceneManager.app_resumed.connect(_keep_paused)
+
 	var splash := SplashScreen.new()
 	# core-loop.md: na primeira vez o jogo abre direto numa partida fácil, sem menu.
 	splash.finished.connect(_show_main_menu if progress.tutorial_done() else _start_first_match)
 	screen_stack.push(splash)
+
+
+## O SceneManager também recebe o Voltar do Android e fecha o app quando a cena não responde.
+## Quem trata é a ScreenStack, pela mesma notificação; aqui só se diz que está tratado.
+func handle_back() -> bool:
+	return true
+
+
+## Ao recuperar o foco o SceneManager despausa a árvore sem saber que o jogador tinha pausado.
+func _keep_paused() -> void:
+	if is_instance_valid(_session) and _session.director.game_state.current_state() == GameState.Id.PAUSED:
+		get_tree().paused = true
 
 
 func _show_main_menu() -> void:

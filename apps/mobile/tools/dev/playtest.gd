@@ -39,6 +39,9 @@ func run(argv: PackedStringArray) -> void:
 		_moments.append(argv[index])
 	_resize(size)
 	seed(7)
+	# O jogo pausa sem foco; em capturas paralelas só uma janela tem foco de cada vez.
+	SceneManager.app_paused.connect(func() -> void: get_tree().paused = false)
+	get_tree().paused = false
 	var locale := OS.get_environment("VOLTA_LOCALE")
 	if not locale.is_empty():
 		LocaleManager.set_locale(locale)
@@ -78,6 +81,8 @@ func _resize(size: Vector2i) -> void:
 	var window := get_tree().root
 	DisplayServer.window_set_size(size)
 	window.size = size
+	window.always_on_top = true
+	window.position = Vector2i(60 + 170 * int(OS.get_environment("VOLTA_SLOT")), 40)
 
 
 func _select_mode(mode: String) -> void:
@@ -111,7 +116,7 @@ func _collect() -> void:
 				break
 			hit = _next_hit()
 		RenderingServer.render_loop_enabled = true
-		if hit.is_empty():
+		if hit.is_empty() or hit == "over":
 			print("PLAYTEST_MISSED ", _moments)
 			return
 		_moments.erase(hit)
@@ -128,6 +133,8 @@ func _collect() -> void:
 ## Os acontecimentos já vêm com o atraso que mostra o efeito no auge.
 func _next_hit() -> String:
 	var now := _director.time_elapsed
+	if _events.has("results"):
+		return "results" if _moments.has("results") else "over"
 	for moment in _moments:
 		if moment.is_valid_float():
 			if now >= float(moment) - float(WARMUP_FRAMES) / 30.0:
