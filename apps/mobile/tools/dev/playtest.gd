@@ -14,6 +14,8 @@ extends Node
 ## fechar), `seal_big` (idem, só acima de 2 % do campo), `break` (jogador elimina), `death`
 ## (jogador morre), `push` (Final Push), `results`, `pause`, `modes`, `settings`.
 ##
+## `VOLTA_LOCALE` e `VOLTA_THEME` no ambiente escolhem idioma e tema.
+##
 ## Entre um momento e outro o desenho fica desligado: a partida anda mais rápido que o
 ## relógio. Isto é playtest AUTOMATIZADO; não substitui gente segurando o aparelho.
 
@@ -37,6 +39,12 @@ func run(argv: PackedStringArray) -> void:
 		_moments.append(argv[index])
 	_resize(size)
 	seed(7)
+	var locale := OS.get_environment("VOLTA_LOCALE")
+	if not locale.is_empty():
+		LocaleManager.set_locale(locale)
+	var theme_id := OS.get_environment("VOLTA_THEME")
+	if not theme_id.is_empty():
+		PlayerPreferences.set_theme_id(theme_id)
 	# Perfil novo abre direto na primeira partida, sem menu. Rode com HOME descartável.
 	PlayerProgress.new(SaveManager).mark_tutorial_done()
 	while get_tree().current_scene == null:

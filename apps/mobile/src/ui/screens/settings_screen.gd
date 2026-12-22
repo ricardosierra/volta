@@ -24,15 +24,14 @@ func _build_ui() -> void:
 	for child in get_children():
 		child.queue_free()
 	var colors := palette()
-	var panel := MenuPanel.new(colors, VEIL_ALPHA, 16.0)
+	var panel := MenuPanel.new(colors, VEIL_ALPHA, 11.0)
 	add_child(panel)
 	panel.label(tr("menu_settings"), 28.0, colors.text_main, display_font())
 	_controls(panel, colors)
 	_sound(panel, colors)
 	_comfort(panel, colors)
 	_look(panel, colors)
-	panel.gap(4.0)
-	panel.button("CloseButton", tr("controles_fechar"), VButton.Variant.PRIMARY, colors) \
+	panel.button("CloseButton", tr("controles_fechar"), VButton.Variant.PRIMARY, colors, 60.0, 18.0, panel.footer) \
 			.pressed.connect(func() -> void: exit_requested.emit())
 
 

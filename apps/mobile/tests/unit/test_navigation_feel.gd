@@ -39,3 +39,16 @@ func test_splash_finishes_once_even_if_skipped() -> void:
 	splash._finish()
 	await wait_seconds(1.4)
 	assert_signal_emit_count(splash, "finished", 1)
+
+
+func test_panel_actions_stay_on_screen_in_both_orientations() -> void:
+	var panel: MenuPanel = add_child_autofree(MenuPanel.new(ThemePalette.new(), 0.9))
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var action := panel.button("Close", "x", VButton.Variant.PRIMARY, ThemePalette.new(), 60.0, 18.0, panel.footer)
+	panel.gap(4000.0)
+	for screen in [Vector2(1080.0, 1920.0), Vector2(1920.0, 1080.0)]:
+		panel.size = screen
+		await wait_process_frames(2)
+		var box := action.get_global_rect()
+		assert_true(Rect2(panel.global_position, screen).encloses(box), "%s fora de %s" % [box, screen])
+	assert_true(panel.is_wide())

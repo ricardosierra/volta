@@ -7,12 +7,15 @@ extends Screen
 signal play_again_requested
 signal menu_requested
 
-const VEIL_ALPHA: float = 0.80
+const VEIL_ALPHA: float = 0.91
 const COUNT_SEC: float = 0.9
 const ROW_STAGGER: float = 0.07
 
 var _panel: MenuPanel
+## Colocação e classificação; pontuação e nível. Em pé empilham; deitado, a segunda vai para
+## a coluna das ações.
 var _details: VBoxContainer
+var _earned: VBoxContainer
 
 
 func on_pushed(_args: Dictionary = {}) -> void:
@@ -29,15 +32,15 @@ func handle_back_button() -> bool:
 ## `summary` vem de PlayerProgress.apply(); vazio quando não há progresso a mostrar.
 func show_results(result: MatchResult, summary: Dictionary = {}, progress: PlayerProgress = null) -> void:
 	var colors := palette()
-	for child in _details.get_children():
-		child.queue_free()
+	for box in [_details, _earned]:
+		for child in box.get_children():
+			child.queue_free()
 	var rank := result.player_rank()
 	var won := result.winner_id == result.player_id
 	_add_label(_headline(result, rank, won), 34.0, colors.success if won else colors.text_main, display_font())
 	_add_label(tr("results_causa_" + result.cause.to_lower()), 14.0, colors.text_muted)
 	_add_space(8.0)
 	_add_standings(result, colors)
-	_add_space(10.0)
 	if result.player_score:
 		_add_score(result, summary, colors)
 	if progress and not summary.is_empty():
@@ -67,7 +70,7 @@ func _add_standings(result: MatchResult, colors: ThemePalette) -> void:
 
 func _add_score(result: MatchResult, summary: Dictionary, colors: ThemePalette) -> void:
 	var score := result.player_score.total_score
-	var value := _add_label("0", 44.0, colors.text_main, tabular_font())
+	var value := _add_label("0", 44.0, colors.text_main, tabular_font(), _earned)
 	value.name = "ScoreValue"
 	var tween := create_tween()
 	tween.tween_method(func(amount: float) -> void: value.text = LocaleFormat.integer(int(amount)),
@@ -77,20 +80,20 @@ func _add_score(result: MatchResult, summary: Dictionary, colors: ThemePalette) 
 		note = tr("results_novo_recorde")
 	elif int(summary.get("best", 0)) > score:
 		note = tr("results_recorde") % LocaleFormat.integer(summary["best"])
-	_add_label(note, 14.0, colors.success if summary.get("record", false) else colors.text_muted)
+	_add_label(note, 14.0, colors.success if summary.get("record", false) else colors.text_muted, null, _earned)
 	var stats := result.player_score
-	_add_label(tr("results_resumo") % [stats.seals, stats.breaks, stats.deaths], 14.0, colors.text_muted)
+	_add_label(tr("results_resumo") % [stats.seals, stats.breaks, stats.deaths], 14.0, colors.text_muted, null, _earned)
 
 
 func _add_progress(summary: Dictionary, progress: PlayerProgress, colors: ThemePalette) -> void:
-	_add_space(6.0)
+	_add_space(6.0, _earned)
 	var after: int = int(summary["xp_before"]) + int(summary["xp_gained"])
 	var rose: bool = int(summary["level_after"]) > int(summary["level_before"])
 	var text := tr("results_nivel_subiu") if rose else tr("results_nivel")
 	_add_label((text % summary["level_after"]) + "   +%s XP" % LocaleFormat.integer(summary["xp_gained"]),
-			15.0, colors.success if rose else colors.text_main)
+			15.0, colors.success if rose else colors.text_main, null, _earned)
 	var bar := ProgressLine.new(colors)
-	_details.add_child(bar)
+	_earned.add_child(bar)
 	bar.fraction = 0.0 if rose else progress.level_fraction(summary["xp_before"])
 	var tween := create_tween()
 	tween.tween_property(bar, "fraction", progress.level_fraction(after), 0.6).set_delay(0.5) \
@@ -102,17 +105,26 @@ func _build_ui() -> void:
 	_panel = MenuPanel.new(colors, VEIL_ALPHA)
 	add_child(_panel)
 	_details = VBoxContainer.new()
-	_details.add_theme_constant_override("separation", DesignUnits.to_int_units(4.0))
-	_panel.column.add_child(_details)
+	_earned = VBoxContainer.new()
+	for box in [_details, _earned]:
+		box.add_theme_constant_override("separation", DesignUnits.to_int_units(4.0))
+		_panel.column.add_child(box)
 	_add_label(tr("results_partida_encerrada"), 34.0, colors.text_main, display_font())
-	_panel.gap(14.0)
-	_panel.button("PlayAgainButton", tr("results_play_again"), VButton.Variant.PRIMARY, colors, 76.0, 22.0) \
+	_panel.button("PlayAgainButton", tr("results_play_again"), VButton.Variant.PRIMARY, colors, 76.0, 22.0, _panel.footer) \
 			.pressed.connect(func() -> void: play_again_requested.emit())
-	_panel.button("MenuButton", tr("results_voltar_menu"), VButton.Variant.SECONDARY, colors) \
+	_panel.button("MenuButton", tr("results_voltar_menu"), VButton.Variant.SECONDARY, colors, 60.0, 18.0, _panel.footer) \
 			.pressed.connect(func() -> void: menu_requested.emit())
+	_panel.layout_changed.connect(_place_earned)
+	_place_earned(_panel.is_wide())
 
 
-func _add_label(text: String, size_dp: float, color: Color, font: Font = null) -> Label:
+func _place_earned(wide: bool) -> void:
+	_earned.reparent(_panel.footer if wide else _panel.column, false)
+	if wide:
+		_panel.footer.move_child(_earned, 0)
+
+
+func _add_label(text: String, size_dp: float, color: Color, font: Font = null, parent: Control = null) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,11 +133,11 @@ func _add_label(text: String, size_dp: float, color: Color, font: Font = null) -
 	label.add_theme_color_override("font_color", color)
 	if font:
 		label.add_theme_font_override("font", font)
-	_details.add_child(label)
+	(parent if parent else _details).add_child(label)
 	return label
 
 
-func _add_space(dp: float) -> void:
+func _add_space(dp: float, parent: Control = null) -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = DesignUnits.to_units(dp)
-	_details.add_child(spacer)
+	(parent if parent else _details).add_child(spacer)

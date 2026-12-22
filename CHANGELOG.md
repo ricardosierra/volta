@@ -34,6 +34,7 @@
 - [x] **Marca nova** — o O de VOLTA é um rastro prestes a fechar; na abertura ele se desenha
 - [x] **Telas em paisagem e tablet** — texto e botões têm o mesmo tamanho com o aparelho em pé ou deitado; no menu deitado as ações ficam à direita
 - [x] **Transição entre telas e botões que cedem ao toque**
+- [x] **Ações sempre à vista** — em Modos, Configurações e Resultado, voltar e continuar não dependem mais de rolar a tela; deitado, ficam numa coluna à direita
 - [x] **Fonte própria** — Saira (licença OFL); antes o Android caía na fonte padrão do motor
 - [x] **Direcional visível** — aparece onde o dedo toca e acompanha o arraste; o esquema escolhido fica gravado
 - [x] **Resposta mais rápida ao deslizar** — o gesto mínimo cai de 3 para 2,2 mm

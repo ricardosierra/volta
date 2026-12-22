@@ -10,19 +10,21 @@ const LABEL_DP: float = 14.0
 const OPTION_DP: float = 15.0
 const OPTION_HEIGHT_DP: float = 48.0
 const SLIDER_STEP: float = 0.05
+const SLIDER_LABEL_DP: float = 72.0
 
 var _palette: ThemePalette
+var _label: Label
 
 
 func _init(palette: ThemePalette, text: String) -> void:
 	_palette = palette
 	add_theme_constant_override("separation", DesignUnits.to_int_units(6.0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", DesignUnits.to_int_units(LABEL_DP))
-	label.add_theme_color_override("font_color", palette.text_muted)
-	add_child(label)
+	_label = Label.new()
+	_label.text = text
+	_label.add_theme_font_size_override("font_size", DesignUnits.to_int_units(LABEL_DP))
+	_label.add_theme_color_override("font_color", palette.text_muted)
+	add_child(_label)
 
 
 ## `options` é uma lista de pares [valor, texto].
@@ -49,10 +51,13 @@ func choices(options: Array, current: Variant) -> SettingRow:
 	return self
 
 
+## Rótulo, trilho e número na mesma linha.
 func slider(current: float) -> SettingRow:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", DesignUnits.to_int_units(12.0))
 	add_child(row)
+	_label.reparent(row, false)
+	_label.custom_minimum_size.x = DesignUnits.to_units(SLIDER_LABEL_DP)
 	var control := HSlider.new()
 	control.max_value = 1.0
 	control.step = SLIDER_STEP

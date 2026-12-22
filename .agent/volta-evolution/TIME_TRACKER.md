@@ -10,6 +10,7 @@ trabalho em paralelo; ele é descontado do efetivo.
 | B02 | 08–09 | 07:50 | 08:10 | 20 min | não cronometrada | ≤ 20 min | câmera na borda, balanceamento, testes completos, capturas |
 | B03 | 10 | 18:53 | 19:11 | 18 min | não cronometrada | ≤ 18 min | partida: esteira, seta, rastro, piso, abismo, risco em paisagem; ferramentas de captura |
 | B04 | 11 | 19:11 | 19:17 | 6 min | não cronometrada | ≤ 6 min | marca, abertura, menu, transições, escala por orientação |
+| B05 | 12 | 19:17 | 19:22 | 5 min | não cronometrada | ≤ 5 min | resultado, pausa, modos e ajustes, em pé e deitado |
 
-**Acumulado:** no máximo 139 min de relógio, com espera de processo dentro. Faltam ao menos 461.
+**Acumulado:** no máximo 144 min de relógio, com espera de processo dentro. Faltam ao menos 456.
 **Orçamento mínimo:** 600 min.

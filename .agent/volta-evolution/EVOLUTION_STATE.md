@@ -1,6 +1,6 @@
 # Estado da evolução do VOLTA
 
-**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 11 fechado; próximo é o 12 (resultado, pausa, modos, ajustes)
+**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 12 fechado; próximo é o 13 (pontuação e XP), depois primeira partida
 **Base:** master `036c582` (v0.4.1). Ponto seguro commitado em master local; nada enviado.
 
 ## O que o jogo é
@@ -26,6 +26,7 @@ Regras em `docs/gameplay/rules.md`, números em `docs/design/balance.md`.
 |---|---|---|
 | 10 | partida: esteira, seta, rastro na cor do dono, malha discreta, campo com altura | `shots/c10_partida_antes_depois.png` |
 | 11 | marca, abertura, menu, transições, escala em paisagem | `shots/c11_menu_antes_depois.png` |
+| 12 | resultado, pausa, modos e ajustes com ações fixas; duas colunas em paisagem | `shots/c12_telas_antes_depois.png` |
 
 ## Armadilhas descobertas
 

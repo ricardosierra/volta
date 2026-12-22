@@ -6,7 +6,7 @@
 - [ ] Dominação não chega a 50 % entre bots (líder com ~14 %); ver com gente jogando.
 - [x] Em paisagem, risco/Surge encostavam no corpo do Runner (ciclo 10).
 - [x] Em paisagem, textos e botões ficavam minúsculos (ciclo 11, `CanvasFit`).
-- [ ] Em paisagem, Modos, Ajustes e Resultado são uma coluna só e exigem rolagem.
+- [x] (ciclo 12) Em paisagem, Modos, Ajustes e Resultado eram uma coluna só e exigem rolagem.
 - [ ] `assets/brand/volta_app_icon.png` tem os quatro cantos brancos; ícone e abertura do sistema não usam a marca nova.
 - [ ] Caído, o jogador não vê quanto falta para voltar.
 - [ ] Capturas de 1 a 5 células ainda frequentes nos bots (`tools/dev/bot_trace.gd`).

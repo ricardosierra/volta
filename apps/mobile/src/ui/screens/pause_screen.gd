@@ -10,7 +10,7 @@ signal restart_requested
 signal settings_requested
 signal quit_requested
 
-const VEIL_ALPHA: float = 0.72
+const VEIL_ALPHA: float = 0.80
 
 
 func on_pushed(_args: Dictionary = {}) -> void:
@@ -32,15 +32,15 @@ func handle_back_button() -> bool:
 
 func _build_ui() -> void:
 	var colors := palette()
-	var panel := MenuPanel.new(colors, VEIL_ALPHA)
+	var panel := MenuPanel.new(colors, VEIL_ALPHA, 8.0)
 	add_child(panel)
 	panel.label(tr("pause_titulo"), 32.0, colors.text_main, display_font())
-	panel.gap(12.0)
+	panel.gap(4.0)
 	panel.button("ResumeButton", tr("pause_continuar"), VButton.Variant.PRIMARY, colors, 72.0, 22.0) \
 			.pressed.connect(func() -> void: resume_requested.emit())
 	panel.button("RestartButton", tr("pause_restart"), VButton.Variant.SECONDARY, colors) \
 			.pressed.connect(func() -> void: restart_requested.emit())
 	panel.button("SettingsButton", tr("menu_settings"), VButton.Variant.SECONDARY, colors) \
 			.pressed.connect(func() -> void: settings_requested.emit())
-	panel.button("QuitButton", tr("pause_desistir"), VButton.Variant.SECONDARY, colors) \
+	panel.button("QuitButton", tr("pause_desistir"), VButton.Variant.GHOST, colors) \
 			.pressed.connect(func() -> void: quit_requested.emit())

@@ -167,6 +167,7 @@ func _row(director: MatchDirector, ended: Array[MatchResult], match_seed: int, l
 		"winner": ended[0].winner_id if not ended.is_empty() else -1,
 		"time": snappedf(director.time_elapsed, 0.1),
 		"claims": claims,
+		"score": _score_parts(director),
 		"field_used": snappedf(total * 100.0, 0.1),
 		"seals": _seals,
 		"seal_avg": snappedf(float(_captured_total) / maxf(1.0, float(_seals)), 0.1),
@@ -181,6 +182,14 @@ func _row(director: MatchDirector, ended: Array[MatchResult], match_seed: int, l
 		"tick_p99_us": _tick_us[int(count * 0.99)] if count > 0 else 0,
 		"tick_max_us": _tick_us[count - 1] if count > 0 else 0,
 	}
+
+
+## De onde vem a pontuação do jogador, já com o fechamento da partida.
+func _score_parts(director: MatchDirector) -> Dictionary:
+	var state := director.score_service.state_of(director.player_runner.state.id)
+	return {"total": state.total_score, "territory": state.territory_points, "breaks": state.break_points,
+		"survival": state.survival_points, "bonus": state.bonus_points, "final": state.final_points,
+		"seals": state.seals, "kills": state.breaks, "deaths": state.deaths}
 
 
 func _print_summary(mode: String, rows: Array[Dictionary]) -> void:
