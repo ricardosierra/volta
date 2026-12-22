@@ -72,15 +72,19 @@ func run(argv: PackedStringArray) -> void:
 		_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 		_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport))
 		_draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	_report(argv[2], memory_before)
+	get_tree().quit(0)
+
+
+func _report(preset: String, memory_before: float) -> void:
 	print("PERF ", JSON.stringify({
-		"preset": argv[2], "janela": str(window.size), "quadros": _frames.size(),
+		"preset": preset, "janela": str(get_tree().root.size), "quadros": _frames.size(),
 		"quadro_ms": _spread(_frames), "gpu_ms": _spread(_gpu), "desenho_cpu_ms": _spread(_cpu),
 		"tick_ms": _spread(_sim), "nos_e_objetos": [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)], "draw_calls": _spread(_draws),
 		"memoria_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
 		"memoria_cresceu_mb": snappedf((Performance.get_monitor(Performance.MEMORY_STATIC) - memory_before) / 1048576.0, 0.01),
 		"video_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
 	}))
-	get_tree().quit(0)
 
 
 func _physics_process(delta: float) -> void:
