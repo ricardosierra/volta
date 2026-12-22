@@ -17,7 +17,7 @@
 - [x] **HUD da partida** — território, posição e tempo restante, a divisão do campo entre todos, risco ao vivo junto do Runner, power-up ativo com o tempo que resta e seta quando um rival fora da tela se aproxima do seu rastro
 - [x] **Som** — 28 efeitos e uma trilha em seis camadas que acompanha a partida: entra ritmo ao sair do território, tensão com o rastro longo, e muda nos 30 segundos finais. Tudo sintetizado pelo próprio projeto
 - [x] **Cinco modos** — Clássico, Contra o tempo, Sobrevivência, Dominação e Sem fim, escolhidos no menu. Antes só o Clássico abria
-- [x] **Primeira partida que ensina** — quem abre o jogo pela primeira vez cai direto numa partida fácil, com uma dica por vez
+- [x] **Primeira partida que ensina** — quem abre o jogo pela primeira vez cai direto numa partida fácil. Ela espera o primeiro gesto, mostra como fazê-lo e aponta para onde ir a cada dica
 - [x] **Resultado de verdade** — classificação, pontuação, recorde por modo e nível, com "Jogar de novo" em um toque
 - [x] **Progresso gravado** — XP, nível, Sparks, recordes e estatísticas ficam no aparelho
 - [x] **Configurações** — controle, música, efeitos, vibração, tremor e clarões, cores (com opção para daltonismo), gráficos e idioma, no menu e na pausa
@@ -33,6 +33,7 @@
 - [x] **Menu com uma partida ao vivo ao fundo** — já em andamento, centrada no espaço que o menu deixa livre
 - [x] **Marca nova** — o O de VOLTA é um rastro prestes a fechar; na abertura ele se desenha
 - [x] **Telas em paisagem e tablet** — texto e botões têm o mesmo tamanho com o aparelho em pé ou deitado; no menu deitado as ações ficam à direita
+- [x] **Pontuação e níveis na escala do documento** — uma partida clássica fecha entre 12 e 25 mil pontos (eram cerca de 60 mil); colocação e cortes voltam a pesar, e os níveis altos levam mais de uma partida
 - [x] **Transição entre telas e botões que cedem ao toque**
 - [x] **Ações sempre à vista** — em Modos, Configurações e Resultado, voltar e continuar não dependem mais de rolar a tela; deitado, ficam numa coluna à direita
 - [x] **Fonte própria** — Saira (licença OFL); antes o Android caía na fonte padrão do motor
@@ -42,6 +43,7 @@
 ### 🐛 Correções
 
 - [x] **Gráficos não mudava a resolução nem o serrilhado** — a opção agora chega à tela da partida
+- [x] **Sensibilidade do deslizar mudava com a resolução da tela** — o gesto mínimo agora mede o mesmo no dedo em qualquer aparelho
 - [x] **Risco em cima do corpo em paisagem** — a folga acompanha o tamanho do corpo na tela; ganho abaixo de 0,1 % não vira mais "+0,0%"
 - [x] **Rastro perdido não custava nada** — agora tira 40 % da velocidade por 1,2 s e zera o Surge (R6.3)
 - [x] **Parede apagava o rastro sem parar** — conta só o contato, e bater de frente desliza em vez de travar (R6.2)

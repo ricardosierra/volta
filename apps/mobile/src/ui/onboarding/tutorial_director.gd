@@ -11,7 +11,9 @@ const ARC_CELLS: int = 8
 const RIVAL_CELLS: float = 20.0
 ## Não se ensina no meio de um susto.
 const SCARE_CELLS: float = 10.0
-const MOVED_DOT: float = 0.9
+## Até onde procurar o rastro a cortar, para a guia apontar.
+const GUIDE_CELLS: float = 60.0
+const NOWHERE := Vector2(-1.0, -1.0)
 
 var _director: MatchDirector
 var _steps: Array[TutorialStep] = []
@@ -19,7 +21,7 @@ var _seen: Dictionary = {} # Event -> instante
 var _current: TutorialStep
 var _shown_at: float = 0.0
 var _clock: float = 0.0
-var _start_direction: Vector2 = Vector2.ZERO
+var _home: Vector2 = Vector2.ZERO
 var _last_key: String = ""
 
 
@@ -27,7 +29,6 @@ static func default_steps(control_scheme: String) -> Array[TutorialStep]:
 	var E := TutorialStep.Event
 	return [
 		TutorialStep.make("move", "dica_mover_" + control_scheme, E.STARTED, E.MOVED),
-		TutorialStep.make("leave", "dica_sair", E.MOVED, E.LEFT_CLAIM, 0.6),
 		TutorialStep.make("return", "dica_voltar", E.ARC_GREW, E.SEALED),
 		TutorialStep.make("cut", "dica_cortar", E.RIVAL_DRAWING, E.BROKE_RIVAL, 0.0, 25.0),
 		TutorialStep.make("backwash", "dica_backwash", E.BACKWASHED, E.SEALED, 0.0, 6.0),
@@ -37,7 +38,8 @@ static func default_steps(control_scheme: String) -> Array[TutorialStep]:
 func setup(director: MatchDirector, steps: Array[TutorialStep]) -> void:
 	_director = director
 	_steps = steps
-	_start_direction = director.player_runner.state.direction
+	_home = director.player_runner.state.position
+	director.waits_for_gesture = true
 	director.territory_changed.connect(func(id: int, captured: int) -> void:
 		if id == _player() and captured > 0:
 			_note(TutorialStep.Event.SEALED))
@@ -57,16 +59,27 @@ func _process(delta: float) -> void:
 	_advance()
 
 
+## O passo atual pede o gesto de mover?
+func wants_gesture() -> bool:
+	return _current != null and _current.id == "move"
+
+
+## Para onde a dica atual manda ir, em coordenadas da simulação; NOWHERE quando ela não
+## aponta para lugar nenhum.
+func guide_target() -> Vector2:
+	if _current == null or _last_key.is_empty():
+		return NOWHERE
+	if _current.id == "return":
+		return _home
+	return _nearest_rival_arc(GUIDE_CELLS) if _current.id == "cut" else NOWHERE
+
+
 func _watch() -> void:
 	_note_once(TutorialStep.Event.STARTED)
-	var player := _director.player_runner
-	if player.state.direction.dot(_start_direction) < MOVED_DOT:
+	if _director.input_router == null or _director.input_router.engaged:
 		_note_once(TutorialStep.Event.MOVED)
 	var tracker := _director.arc_tracker_for(_player())
 	var length := tracker.length() if tracker else 0
-	if length > 0:
-		_note_once(TutorialStep.Event.LEFT_CLAIM)
-		_note_once(TutorialStep.Event.MOVED)
 	if length >= ARC_CELLS:
 		_note_once(TutorialStep.Event.ARC_GREW)
 	if _seen.has(TutorialStep.Event.SEALED) and _rival_drawing_nearby():
@@ -112,12 +125,20 @@ func _note_once(event: TutorialStep.Event) -> void:
 
 
 func _rival_drawing_nearby() -> bool:
+	return _nearest_rival_arc(RIVAL_CELLS) != NOWHERE
+
+
+func _nearest_rival_arc(reach_cells: float) -> Vector2:
 	var here := _director.player_runner.state.position
-	var reach := RIVAL_CELLS * _director.grid.grid_space().cell_size
+	var reach := reach_cells * _director.grid.grid_space().cell_size
+	var found := NOWHERE
 	for runner in _director.runners:
-		if runner.state.id != _player() and _director.grid.nearest_arc_point(runner.state.id, here, reach).x >= 0.0:
-			return true
-	return false
+		if runner.state.id == _player():
+			continue
+		var point := _director.grid.nearest_arc_point(runner.state.id, here, reach)
+		if point.x >= 0.0 and (found == NOWHERE or here.distance_to(point) < here.distance_to(found)):
+			found = point
+	return found
 
 
 func _under_threat() -> bool:

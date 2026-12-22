@@ -17,16 +17,18 @@
 
 | # | Gatilho | Texto | Sai quando |
 |---|---|---|---|
-| 1 | Partida começa | **"Deslize para mover"** | primeiro swipe reconhecido |
-| 2 | 2 s após o passo 1 | **"Saia do seu território"** | o Arc começa |
-| 3 | Arc com ≥ 8 células | **"Volte para capturar"** | primeiro Seal |
-| 4 | 1º Seal | *(sem texto)* celebração exagerada + `+X%` | — |
-| 5 | Bot inimigo desenhando a < 20 células | **"Corte o arco inimigo"** | primeiro Break, ou 25 s |
-| 6 | Jogador sofre Backwash | **"Você tocou seu próprio arco"** | próximo Seal |
-| 7 | Fim da partida | Resultado + primeiro Rank + 1 desbloqueio garantido | — |
+| 1 | Partida começa | **"Deslize para mover"**, com o gesto desenhado; a partida espera | primeiro arraste, para qualquer lado |
+| 2 | Arc com ≥ 8 células | **"Dê a volta e feche no seu território"**, com halo no Claim | primeiro Seal |
+| 3 | 1º Seal | *(sem texto)* celebração exagerada + `+X%` | — |
+| 4 | Bot inimigo desenhando a < 20 células | **"Cruze o rastro do rival para derrubá-lo"**, com seta até ele | primeiro Break, ou 25 s |
+| 5 | Jogador sofre Backwash | **"Se tocar no próprio rastro, ele some"** | próximo Seal |
+| 6 | Fim da partida | Resultado + primeiro Rank + 1 desbloqueio garantido | — |
 
 Cada passo é um `TutorialStepResource` com: gatilho, texto, condição de saída, evento de
 analytics. Adicionar ou remover passo é **dado**, não código.
+
+O Runner anda sozinho: ele sai do Claim em 0,2 s, com ou sem o jogador. Por isso não há passo
+"saia do seu território", e por isso a partida só começa a andar no primeiro gesto.
 
 ## Regras de apresentação
 
@@ -61,7 +63,7 @@ Depois da primeira partida, o ensino continua sem tutorial:
 |---|---|
 | Tempo até o 1º Seal | < 25 s para ≥ 80 % dos novos |
 | Conclusão da 1ª partida | ≥ 90 % |
-| Passos do tutorial concluídos | ≥ 85 % chegam ao passo 5 |
+| Passos do tutorial concluídos | ≥ 85 % chegam ao passo 4 |
 | Jogadores que iniciam a 2ª partida | ≥ 70 % |
 
 Se qualquer uma falhar no playtest, o onboarding é refeito **antes** de seguir para Beta.

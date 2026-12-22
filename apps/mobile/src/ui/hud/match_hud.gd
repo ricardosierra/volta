@@ -16,9 +16,13 @@ const THREAT_RANGE_CELLS: float = 13.0
 const RISK_LIFT_CELLS: float = 2.4
 const RISK_LIFT_DP: float = 16.0
 const PROJECTION_HEIGHT: float = 1.0
+## Halo em volta do alvo da dica: cobre o Claim inicial com folga.
+const GUIDE_CELLS: float = 6.0
 
 var popups: HudPopups
 var top_bar: HudTopBar
+## Quem ensina na primeira partida; nulo nas demais.
+var guide: TutorialDirector
 
 var _palette: ThemePalette
 var _overlay: HudOverlay
@@ -71,8 +75,10 @@ func _arrange() -> void:
 	_countdown.size = Vector2(size.x, DesignUnits.to_units(110.0))
 	_countdown.pivot_offset = _countdown.size * 0.5
 	var side := DesignUnits.to_units(28.0)
-	_hint.position = Vector2(side, size.y * 0.30)
-	_hint.size = Vector2(size.x - side * 2.0, DesignUnits.to_units(64.0))
+	# Deitado não há altura sobrando: a dica encosta na barra para não cair sobre o corpo.
+	var wide := size.x > size.y
+	_hint.position = Vector2(side, top_bar.extent() + DesignUnits.to_units(4.0) if wide else size.y * 0.30)
+	_hint.size = Vector2(size.x - side * 2.0, DesignUnits.to_units(40.0 if wide else 64.0))
 
 
 func _process(delta: float) -> void:
@@ -130,7 +136,7 @@ func _refresh_countdown() -> void:
 	if text == _count_shown:
 		return
 	if text.is_empty() and not _count_shown.is_empty():
-		text = tr("match_contagem_vai")
+		text = "" if is_instance_valid(guide) else tr("match_contagem_vai")
 		_count_shown = ""
 		_pop_countdown(text, true)
 		return
@@ -160,10 +166,27 @@ func _overlay_state() -> Dictionary:
 	if not dead:
 		_add_risk(state, runner)
 		_add_power(state, id)
+	if is_instance_valid(guide):
+		_add_guide(state)
 	var stick := _input.driver as JoystickDriver if is_instance_valid(_input) else null
 	if stick and stick.is_touching:
 		state["stick"] = {"center": stick.center_pos, "knob": stick.current_pos, "radius": stick.radius}
 	return state
+
+
+func _add_guide(state: Dictionary) -> void:
+	state["clock"] = _elapsed
+	state["gesture"] = guide.wants_gesture() and _countdown.text.is_empty()
+	var target := guide.guide_target()
+	if target == TutorialDirector.NOWHERE:
+		return
+	var at: Vector2 = _projector.call(target, 0.0)
+	var free := Rect2(Vector2(0.0, top_bar.extent()), size - Vector2(0.0, top_bar.extent()))
+	var edge: Vector2 = _projector.call(target + Vector2(GUIDE_CELLS * _director.grid.grid_space().cell_size, 0.0), 0.0)
+	state["guide"] = {
+		"at": at, "on_screen": at.x >= 0.0 and free.has_point(at), "radius": absf(edge.x - at.x),
+		"dir": _director.player_runner.state.position.direction_to(target),
+	}
 
 
 func _add_risk(state: Dictionary, runner: Runner) -> void:
@@ -230,6 +253,8 @@ func show_hint(text: String) -> void:
 	if text.is_empty():
 		tween.tween_property(_hint, "modulate:a", 0.0, 0.2)
 		return
+	_countdown.visible = false
+	_countdown.text = ""
 	_hint.text = text
 	tween.tween_property(_hint, "modulate:a", 1.0, 0.15)
 

@@ -12,9 +12,17 @@ const PIP_GAP_DP: float = 4.0
 const ARROW_DP: float = 15.0
 const POWER_DP: float = 26.0
 const EDGE_DP: float = 26.0
+const GESTURE_SEC: float = 1.5
+const GESTURE_REACH_DP: float = 62.0
+const GESTURE_FINGER_DP: float = 17.0
+const GESTURE_HEIGHT: float = 0.74
+const GESTURE_HEIGHT_WIDE: float = 0.91
+const GUIDE_ARROW_DP: float = 26.0
+## Um círculo no piso visto pela câmera da partida (seno da inclinação, 61 graus).
+const GUIDE_SQUASH: float = 0.87
 
 ## Chaves: stick {center, knob, radius}, risk_at, risk, risk_heat, surge, surge_max, threats [{dir, color, near}],
-## power_glyph, power_left, bottom_inset, dead.
+## power_glyph, power_left, bottom_inset, dead, clock, gesture, guide {at, on_screen, radius, dir}.
 var state: Dictionary = {}
 
 var _palette: ThemePalette
@@ -42,6 +50,37 @@ func _draw() -> void:
 	_draw_risk()
 	_draw_power()
 	_draw_stick()
+	_draw_guide()
+	if bool(state.get("gesture", false)):
+		_draw_gesture(fmod(float(state["clock"]), GESTURE_SEC) / GESTURE_SEC)
+
+
+## O gesto a fazer, na zona do polegar: o dedo pousa, arrasta e solta.
+func _draw_gesture(phase: float) -> void:
+	var slide := smoothstep(0.12, 0.70, phase)
+	var alpha := smoothstep(0.0, 0.12, phase) * (1.0 - smoothstep(0.80, 1.0, phase))
+	var reach := DesignUnits.to_units(GESTURE_REACH_DP)
+	var start := Vector2(size.x * 0.5 - reach, size.y * (GESTURE_HEIGHT_WIDE if size.x > size.y else GESTURE_HEIGHT))
+	var finger := start + Vector2(reach * 2.0 * slide, 0.0)
+	var radius := DesignUnits.to_units(GESTURE_FINGER_DP)
+	draw_line(start, finger, _palette.tint(_palette.primary, alpha), DesignUnits.to_units(5.0), true)
+	draw_circle(finger, radius, _palette.tint(_palette.background, alpha), true, -1.0, true)
+	draw_circle(finger, radius, _palette.tint(_palette.text_main, alpha), false, DesignUnits.to_units(3.0), true)
+
+
+## Onde a dica manda ir: um halo que pulsa em volta do alvo ou, fora da tela, a seta na borda.
+func _draw_guide() -> void:
+	var guide: Dictionary = state.get("guide", {})
+	if guide.is_empty():
+		return
+	var pulse := 0.5 + 0.5 * sin(float(state["clock"]) * 5.0)
+	if not guide["on_screen"]:
+		_draw_edge_arrow(guide["dir"], _palette.text_main, DesignUnits.to_units(GUIDE_ARROW_DP) * lerpf(0.9, 1.15, pulse))
+		return
+	var radius: float = float(guide["radius"]) * lerpf(0.92, 1.08, pulse)
+	draw_set_transform(guide["at"], 0.0, Vector2(1.0, GUIDE_SQUASH))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, _palette.tint(_palette.text_main, lerpf(0.55, 1.0, pulse)), DesignUnits.to_units(2.5), true)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## O direcional flutuante, onde o dedo tocou. Some ao soltar.
@@ -103,8 +142,12 @@ func _draw_surge(at: Vector2) -> void:
 
 
 func _draw_threat(threat: Dictionary) -> void:
-	var direction: Vector2 = threat["dir"]
 	var near: float = threat["near"]
+	_draw_edge_arrow(threat["dir"], _palette.tint(threat["color"], lerpf(0.45, 1.0, near)),
+			DesignUnits.to_units(ARROW_DP) * lerpf(0.8, 1.35, near))
+
+
+func _draw_edge_arrow(direction: Vector2, color: Color, length: float) -> void:
 	var inset := DesignUnits.to_units(EDGE_DP)
 	var half := size * 0.5 - Vector2(inset, inset)
 	var top := float(state.get("top_inset", 0.0))
@@ -112,10 +155,9 @@ func _draw_threat(threat: Dictionary) -> void:
 	half.y -= top * 0.5
 	var reach := minf(half.x / maxf(absf(direction.x), 0.001), half.y / maxf(absf(direction.y), 0.001))
 	var tip := center + direction * reach
-	var length := DesignUnits.to_units(ARROW_DP) * lerpf(0.8, 1.35, near)
 	var side := direction.orthogonal() * length * 0.62
 	var points := PackedVector2Array([tip, tip - direction * length + side, tip - direction * length * 0.62, tip - direction * length - side])
-	draw_colored_polygon(points, _palette.tint(threat["color"], lerpf(0.45, 1.0, near)))
+	draw_colored_polygon(points, color)
 	points.append(tip)
 	draw_polyline(points, _palette.background, 2.0, true)
 

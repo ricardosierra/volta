@@ -50,6 +50,7 @@ func teach() -> void:
 	_tutorial = TutorialDirector.new()
 	add_child(_tutorial)
 	_tutorial.hint_changed.connect(func(key: String) -> void: hud.show_hint("" if key.is_empty() else tr(key)))
+	hud.guide = _tutorial
 	_tutorial.completed.connect(func() -> void: tutorial_completed.emit())
 	_tutorial.setup(_session.director, TutorialDirector.default_steps(PlayerPreferences.control_scheme()))
 

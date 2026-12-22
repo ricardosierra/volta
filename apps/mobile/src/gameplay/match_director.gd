@@ -78,6 +78,8 @@ var power_up_service: PowerUpService
 var _match_power_ups: MatchPowerUps
 var is_final_push: bool = false
 var _victory_emitted: bool = false
+## Primeira partida: nada anda até o jogador fazer o primeiro gesto (onboarding.md, passo 1).
+var waits_for_gesture: bool = false
 
 
 func _ready() -> void:
@@ -586,7 +588,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	game_state.fsm.tick(delta)
-	if game_state.current_state() == GameState.Id.PLAYING:
+	var held := waits_for_gesture and input_router != null and not input_router.engaged
+	if game_state.current_state() == GameState.Id.PLAYING and not held:
 		step(delta)
 		update_time(delta)
 		if game_state.current_state() == GameState.Id.PLAYING:

@@ -48,10 +48,9 @@ powerup_amplify,Próxima captura vale mais
 dica_mover_swipe,Deslize para mover
 dica_mover_joystick,Toque e arraste para mover
 dica_mover_relative,Arraste para os lados para virar
-dica_sair,Saia do seu território
-dica_voltar,Volte para capturar
-dica_cortar,Corte o rastro do rival
-dica_backwash,Você tocou seu próprio rastro
+dica_voltar,Dê a volta e feche no seu território
+dica_cortar,Cruze o rastro do rival para derrubá-lo
+dica_backwash,"Se tocar no próprio rastro, ele some"
 dica_overload,Rastro longo demais
 pause_titulo,Pausado
 pause_continuar,Continuar

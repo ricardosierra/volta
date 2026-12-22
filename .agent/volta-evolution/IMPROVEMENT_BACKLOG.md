@@ -1,8 +1,9 @@
 # Backlog
 
 ## Alta
-- [ ] Pontuação e XP inflados: ~68 mil pontos e ~2.400 XP por Classic, jogador salta de nível várias
-      vezes por partida. Rever CELL_VALUE/score_per_xp com decisão de balanceamento.
+- [x] Pontuação e XP inflados (ciclo 13): média simulada 53 mil → 17 mil; curva 70 × n^1,8.
+- [ ] Save antigo cai de nível com a curva nova (só há saves de desenvolvimento).
+- [ ] Onboarding promete repetir a introdução em Ajustes; o botão não existe.
 - [ ] Dominação não chega a 50 % entre bots (líder com ~14 %); ver com gente jogando.
 - [x] Em paisagem, risco/Surge encostavam no corpo do Runner (ciclo 10).
 - [x] Em paisagem, textos e botões ficavam minúsculos (ciclo 11, `CanvasFit`).

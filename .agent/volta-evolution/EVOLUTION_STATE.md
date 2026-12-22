@@ -1,6 +1,6 @@
 # Estado da evolução do VOLTA
 
-**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 12 fechado; próximo é o 13 (pontuação e XP), depois primeira partida
+**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 14 fechado; próximo é o 15 (temas e proporções), depois desempenho e Android
 **Base:** master `036c582` (v0.4.1). Ponto seguro commitado em master local; nada enviado.
 
 ## O que o jogo é
@@ -27,8 +27,13 @@ Regras em `docs/gameplay/rules.md`, números em `docs/design/balance.md`.
 | 10 | partida: esteira, seta, rastro na cor do dono, malha discreta, campo com altura | `shots/c10_partida_antes_depois.png` |
 | 11 | marca, abertura, menu, transições, escala em paisagem | `shots/c11_menu_antes_depois.png` |
 | 12 | resultado, pausa, modos e ajustes com ações fixas; duas colunas em paisagem | `shots/c12_telas_antes_depois.png` |
+| 13 | pontuação, bônus e curva de nível | `shots/c13_pontos_antes_depois.png` |
+| 14 | primeira partida espera o gesto, guia até o alvo | `shots/c14_primeira_partida_antes_depois.png` |
 
 ## Armadilhas descobertas
+
+- Sem tela, a janela tem 64 × 64: conta que use pixel físico precisa tratar `headless`.
+- A primeira partida só se prova com `tools/dev/first_match_shots.gd` (dedo sintético, HOME vazio).
 
 - Três Godot abertos juntos com perfil novo travaram no boot (causa não provada; com cache quente,
   12 de 12 passaram). `shots.sh` aquece os perfis um a um e `play.sh` desiste em 100 s.

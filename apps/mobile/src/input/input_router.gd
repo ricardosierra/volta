@@ -9,6 +9,13 @@ extends Node
 
 const PAD_DEADZONE: float = 0.35
 
+## Arraste acumulado, em unidades da tela, que já conta como "o jogador assumiu o controle".
+const ENGAGE_TRAVEL: float = 40.0
+
+## Verdadeiro depois do primeiro gesto de direção, para qualquer lado.
+var engaged: bool = false
+
+var _travel: float = 0.0
 var driver: InputDriver
 var buffer: InputBuffer
 
@@ -30,6 +37,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key_dir := _direction_from_key(event.keycode)
 		if key_dir != Vector2.ZERO:
+			engaged = true
 			buffer.push_command(key_dir)
 			_last_pushed_direction = key_dir
 			var vp := get_viewport()
@@ -37,6 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				vp.set_input_as_handled()
 			return
 
+	_watch_gesture(event)
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		if driver and driver.has_method("process_event"):
 			driver.process_event(event)
@@ -59,6 +68,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			vp.set_input_as_handled()
 
 
+func _watch_gesture(event: InputEvent) -> void:
+	if driver is SwipeDriver:
+		(driver as SwipeDriver).unit_scale = _units_per_pixel()
+	if engaged:
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_travel = 0.0
+	elif event is InputEventScreenDrag:
+		_travel += (event as InputEventScreenDrag).relative.length()
+		engaged = _travel >= ENGAGE_TRAVEL
+
+
+## O toque chega em unidades da tela de referência; a zona morta é medida em pixels físicos.
+func _units_per_pixel() -> float:
+	var window := get_window()
+	# Sem tela não existe pixel físico: a janela falsa tem 64 × 64.
+	if window == null or window.size.x <= 0 or DisplayServer.get_name() == "headless":
+		return 1.0
+	return get_viewport().get_visible_rect().size.x / float(window.size.x)
+
+
 func _direction_from_key(code: Key) -> Vector2:
 	match code:
 		KEY_UP, KEY_W:
@@ -76,6 +106,7 @@ func poll_direction(delta: float) -> Vector2:
 	buffer.tick(delta)
 	var held := _held_direction()
 	if held != Vector2.ZERO:
+		engaged = true
 		if driver:
 			driver.align(held)
 		_last_pushed_direction = held

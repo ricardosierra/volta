@@ -48,10 +48,9 @@ powerup_amplify,Next capture scores more
 dica_mover_swipe,Swipe to move
 dica_mover_joystick,Touch and drag to move
 dica_mover_relative,Drag sideways to steer
-dica_sair,Leave your territory
-dica_voltar,Come back to capture
-dica_cortar,Cut the rival's trail
-dica_backwash,You touched your own trail
+dica_voltar,Loop around and close at your territory
+dica_cortar,Cross a rival's trail to take them down
+dica_backwash,"Touch your own trail and it vanishes"
 dica_overload,Trail too long
 pause_titulo,Paused
 pause_continuar,Resume

@@ -65,3 +65,21 @@ func test_second_touch_cannot_cancel_or_redirect_active_swipe() -> void:
 
 	assert_true(driver.is_touching, "soltar um segundo dedo nao pode encerrar o gesto ativo")
 	assert_almost_eq(driver.poll(0.016).x, 1.0, 0.01, "o segundo dedo nao pode redirecionar o Runner")
+
+
+## A mesma distância no dedo vale em 1080p e em 1440p, onde cada unidade cobre mais pixels.
+func test_deadzone_is_physical_not_canvas() -> void:
+	for scale in [1.0, 0.75, 2.0]:
+		var driver := SwipeDriver.new()
+		driver.deadzone_px = 20.0
+		driver.unit_scale = scale
+		var touch := InputEventScreenTouch.new()
+		touch.pressed = true
+		driver.process_event(touch)
+		var drag := InputEventScreenDrag.new()
+		drag.position = Vector2(19.0 * scale, 0.0)
+		driver.process_event(drag)
+		assert_eq(driver.poll(0.0), Vector2.UP, "19 px não bastam (escala %s)" % scale)
+		drag.position = Vector2(21.0 * scale, 0.0)
+		driver.process_event(drag)
+		assert_eq(driver.poll(0.0), Vector2.RIGHT, "21 px bastam (escala %s)" % scale)

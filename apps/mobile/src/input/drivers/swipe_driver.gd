@@ -11,6 +11,9 @@ var current_dir: Vector2 = Vector2.UP
 # inverter o rumo custa o dobro dela: com 3 mm eram 6 mm de arraste até o Runner responder.
 var deadzone_mm: float = 2.2
 var deadzone_px: float = 20.0
+## Unidades da tela por pixel físico (InputRouter). Sem isto a zona morta mudava de tamanho
+## no dedo conforme a resolução do aparelho.
+var unit_scale: float = 1.0
 
 func _init() -> void:
 	var dpi := DisplayServer.screen_get_dpi()
@@ -54,9 +57,10 @@ func process_event(event: InputEvent) -> void:
 func poll(_delta: float) -> Vector2:
 	if is_touching:
 		var diff: Vector2 = current_pos - start_pos
-		if diff.length() > deadzone_px:
+		var reach := deadzone_px * unit_scale
+		if diff.length() > reach:
 			current_dir = diff.normalized()
-			start_pos = current_pos - (current_dir * deadzone_px)
+			start_pos = current_pos - (current_dir * reach)
 
 	return current_dir
 

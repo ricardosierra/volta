@@ -4,7 +4,7 @@ extends Resource
 ## Um passo do ensino dentro da partida (docs/design/onboarding.md): quando aparece, o que
 ## diz e o que o faz sumir. Acrescentar um passo é acrescentar dado, não código.
 
-enum Event { NONE, STARTED, MOVED, LEFT_CLAIM, ARC_GREW, SEALED, RIVAL_DRAWING, BROKE_RIVAL, BACKWASHED }
+enum Event { NONE, STARTED, MOVED, ARC_GREW, SEALED, RIVAL_DRAWING, BROKE_RIVAL, BACKWASHED }
 
 @export var id: String = ""
 @export var text_key: String = ""
