@@ -77,6 +77,12 @@ func set_beat(amount: float) -> void:
 	_material.set_shader_parameter("beat", amount)
 
 
+## `cell` é a posição do Runner do jogador, em células.
+func set_lamp(cell: Vector2, color: Color) -> void:
+	_material.set_shader_parameter("lamp_cell", cell)
+	_material.set_shader_parameter("lamp_color", color)
+
+
 func set_heat(amount: float) -> void:
 	_material.set_shader_parameter("heat", amount)
 

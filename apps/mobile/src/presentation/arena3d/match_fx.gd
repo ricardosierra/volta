@@ -12,7 +12,7 @@ const RING_SHADER: String = "res://assets/shaders/rings_3d.gdshader"
 const SHARD_CAPACITY: int = 320
 const RING_CAPACITY: int = 16
 const SHARD_LIFE: float = 0.75
-const RING_THICKNESS: float = 0.16
+const RING_THICKNESS: float = 0.075
 
 var density: float = 1.0
 ## Settings > Reduzir flashes: ondas mais fracas, sem clarão.

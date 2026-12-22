@@ -4,7 +4,9 @@
 - [ ] Pontuação e XP inflados: ~68 mil pontos e ~2.400 XP por Classic, jogador salta de nível várias
       vezes por partida. Rever CELL_VALUE/score_per_xp com decisão de balanceamento.
 - [ ] Dominação não chega a 50 % entre bots (líder com ~14 %); ver com gente jogando.
-- [ ] Em paisagem, risco/Surge encostam no corpo do Runner; "Menu" do resultado só rolando.
+- [x] Em paisagem, risco/Surge encostavam no corpo do Runner (ciclo 10).
+- [ ] Em paisagem, textos e botões ficam minúsculos (escala sai da altura); "Menu" do resultado só rolando.
+- [ ] Caído, o jogador não vê quanto falta para voltar.
 - [ ] Capturas de 1 a 5 células ainda frequentes nos bots (`tools/dev/bot_trace.gd`).
 - [ ] Conferir todas as telas em 1280×720, 1920×1080, ultrawide, tablet, 16:9 e 20:9.
 - [ ] Balancear com `match_sim`: ocupação do campo, capturas por minuto, vitórias por arquétipo.

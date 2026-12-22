@@ -12,7 +12,7 @@ extends MultiMeshInstance3D
 
 const SHADER_PATH: String = "res://assets/shaders/arc_3d.gdshader"
 const SEGMENT_CELLS: float = 0.5
-const WIDTH_CELLS: float = 0.34
+const WIDTH_CELLS: float = 0.46
 const HEIGHT_CELLS: float = 0.62
 ## Cobre o maior Arc do jogo (arc_max_cells, 1.200 células) com folga. Reservado de uma vez:
 ## ampliar o buffer no meio da partida depende do renderizador e falha sem janela.

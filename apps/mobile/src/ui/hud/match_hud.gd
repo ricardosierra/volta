@@ -12,7 +12,9 @@ signal pause_pressed
 const SLOW_REFRESH_SEC: float = 0.12
 const TREND_HOLD_SEC: float = 1.6
 const THREAT_RANGE_CELLS: float = 13.0
-const RISK_LIFT_DP: float = 44.0
+## O risco fica acima do corpo: a folga acompanha o tamanho dele na tela, em qualquer proporção.
+const RISK_LIFT_CELLS: float = 2.4
+const RISK_LIFT_DP: float = 16.0
 const PROJECTION_HEIGHT: float = 1.0
 
 var popups: HudPopups
@@ -171,7 +173,8 @@ func _add_risk(state: Dictionary, runner: Runner) -> void:
 	var drawing := tracker != null and tracker.length() > 0
 	if not drawing and surge <= 0:
 		return
-	var at: Vector2 = _projector.call(runner.state.position, PROJECTION_HEIGHT)
+	var lift := Vector2(0.0, RISK_LIFT_CELLS * _director.grid.grid_space().cell_size)
+	var at: Vector2 = _projector.call(runner.state.position - lift, PROJECTION_HEIGHT)
 	if at.x < 0.0:
 		return
 	state["risk_at"] = at - Vector2(0.0, DesignUnits.to_units(RISK_LIFT_DP))

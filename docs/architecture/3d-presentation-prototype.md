@@ -11,6 +11,7 @@ lento que subir.
 |---|---|---|
 | `Arena3DView` | cria as peças, liga os sinais da partida a elas | — |
 | `TerritorySurface` | piso, grade e todos os Claims | 1 draw call; CPU só quando a grade muda |
+| `MotionWake` | esteira curta de movimento, malha fixa dobrada no shader | 1 draw call por Runner; CPU escreve 12 pontos |
 | `ArcRibbon` | o rastro de um Runner, em trechos instanciados | 1 draw call por Arc; escreve 1 trecho |
 | `RunnerPod` | corpo, inclinação na curva, squash, anel no piso | interpolação entre ticks |
 | `MatchCamera` | segue o jogador, zoom pelo Claim, tranco e tremor | — |

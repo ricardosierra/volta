@@ -26,6 +26,9 @@
 
 ### 🎨 Melhorias
 
+- [x] **Movimento que se vê** — esteira curta atrás de cada corpo, seta que mostra para onde você vai e luz no piso que acompanha o jogador
+- [x] **Rastro na cor do dono** — antes todo rastro clareava até quase branco. Território e malha do piso ficaram mais discretos para corpo e rastro aparecerem primeiro
+- [x] **Campo com altura** — lateral iluminada e fundo distante além da parede, no lugar da faixa preta
 - [x] **Rivais que jogam** — cada bot planeja a volta, calcula se dá tempo de voltar antes de ser cortado e só intercepta quando alcança
 - [x] **Menu com uma partida ao vivo ao fundo** — no lugar da tela vazia
 - [x] **Fonte própria** — Saira (licença OFL); antes o Android caía na fonte padrão do motor
@@ -34,6 +37,8 @@
 
 ### 🐛 Correções
 
+- [x] **Gráficos não mudava a resolução nem o serrilhado** — a opção agora chega à tela da partida
+- [x] **Risco em cima do corpo em paisagem** — a folga acompanha o tamanho do corpo na tela; ganho abaixo de 0,1 % não vira mais "+0,0%"
 - [x] **Rastro perdido não custava nada** — agora tira 40 % da velocidade por 1,2 s e zera o Surge (R6.3)
 - [x] **Parede apagava o rastro sem parar** — conta só o contato, e bater de frente desliza em vez de travar (R6.2)
 - [x] **Bot renascido corria para a casa antiga** — a casa muda junto com o ponto onde ele renasce

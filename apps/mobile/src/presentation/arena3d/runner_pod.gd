@@ -17,6 +17,8 @@ const OVERDRIVE_STRETCH: float = 1.35
 const SPAWN_SEC: float = 0.35
 const RING_INNER: float = 1.18
 const RING_OUTER: float = 1.34
+const NOSE_GAP: float = 1.30
+const NOSE_SIZE := Vector3(1.35, 0.85, 0.12)
 
 var runner: Runner
 var color: Color
@@ -35,6 +37,7 @@ var _pop: float = 0.0
 var _spawn: float = 0.0
 var _alive: bool = true
 var _is_player: bool = false
+var _wake: MotionWake
 
 
 func setup(target: Runner, space: ArenaSpace, palette: ThemePalette, is_player: bool) -> void:
@@ -51,6 +54,11 @@ func setup(target: Runner, space: ArenaSpace, palette: ThemePalette, is_player: 
 	_tilt.add_child(_model)
 	_tilt.position.y = HOVER
 	_build_ring(palette)
+	if _is_player:
+		_build_nose()
+	_wake = MotionWake.new()
+	add_child(_wake)
+	_wake.setup(color, is_player)
 	snap()
 
 
@@ -61,6 +69,7 @@ func snap() -> void:
 	_prev_direction = runner.state.direction
 	_curr_direction = runner.state.direction
 	_spawn = SPAWN_SEC
+	_wake.reset(_space.to_world(runner.state.position))
 
 
 ## Uma vez por tick de simulação, depois do MatchDirector.
@@ -91,9 +100,11 @@ func advance(delta: float, time_sec: float, stretched: bool) -> void:
 	if not alive:
 		return
 	position = _space.to_world(visual_position())
+	_wake.advance(delta, position)
 	var fraction := Engine.get_physics_interpolation_fraction()
 	var angle := lerp_angle(_prev_direction.angle(), _curr_direction.angle(), fraction)
 	_tilt.rotation.y = -angle
+	_ring.rotation.y = -angle
 	_lean(delta)
 	_tilt.position.y = HOVER + sin(time_sec * 4.0 + runner.state.id) * 0.07
 	_apply_scale(delta, stretched)
@@ -143,6 +154,20 @@ func _build_ring(palette: ThemePalette) -> void:
 	_ring_material.albedo_color = palette.text_main if _is_player else color
 	_ring.material_override = _ring_material
 	add_child(_ring)
+
+
+## A ponta à frente do anel: para onde o jogador vai, mesmo quando o corpo é uma esfera.
+func _build_nose() -> void:
+	var prism := PrismMesh.new()
+	prism.size = NOSE_SIZE
+	var nose := MeshInstance3D.new()
+	nose.mesh = prism
+	nose.material_override = _ring_material
+	nose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# O prisma aponta para +Y; deitado no piso, passa a apontar para a frente (+X).
+	nose.rotation = Vector3(-PI * 0.5, 0.0, -PI * 0.5)
+	nose.position = Vector3(NOSE_GAP + NOSE_SIZE.y * 0.5, 0.0, 0.0)
+	_ring.add_child(nose)
 
 
 func _fallback_model() -> Node3D:

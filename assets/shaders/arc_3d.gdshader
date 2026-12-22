@@ -22,10 +22,12 @@ uniform float sealed = 0.0;
 
 varying float height01;
 varying float along;
+varying float across;
 
 void vertex() {
 	along = INSTANCE_CUSTOM.x;
 	height01 = VERTEX.y + 0.5;
+	across = VERTEX.z * 2.0;
 	float progress = clamp(dissolve * 1.6 - (along / max(head_distance, 0.001)) * 0.6, 0.0, 1.0);
 	// A malha vai de 0 (piso) a 1 (topo); ao sumir, afunda abaixo do piso.
 	VERTEX.y = height01 * (1.0 - progress) - 0.5 * progress;
@@ -39,9 +41,11 @@ void fragment() {
 	float tip = exp(-from_head * 0.35);
 	vec3 base = mix(arc_color, warning_color, overload * (0.55 + 0.45 * step(0.5, fract(time_sec * 6.0 + along * 0.13))));
 	base = mix(base, vec3(1.0), guarded * 0.75);
-	float body = mix(0.32, 1.05, height01);
+	// A cor de quem fez o rastro ocupa quase toda a largura; o claro é só o fio do meio.
+	float body = mix(0.22, 0.78, height01);
+	float core = (1.0 - smoothstep(0.20, 0.50, abs(across))) * smoothstep(0.93, 1.0, height01);
 	vec3 col = base * body * (0.85 + 0.35 * danger + wave * mix(0.12, 0.55, danger));
-	col += vec3(1.0) * (tip * 0.55 + smoothstep(0.93, 1.0, height01) * 0.35);
+	col = mix(col, vec3(1.0), core * (0.42 + 0.25 * danger + 0.33 * tip));
 	col = mix(col, vec3(1.0), sealed * dissolve * 0.7);
 	ALBEDO = col;
 }

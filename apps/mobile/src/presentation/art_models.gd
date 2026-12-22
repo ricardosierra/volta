@@ -5,6 +5,9 @@ extends RefCounted
 ## Cada GLB tem superficies nomeadas body / core / ring / trim; aqui elas ganham a cor do
 ## jogador. Se um GLB nao existir, quem chama recebe null e cai na primitiva.
 
+## Brilho próprio do corpo. Baixo de propósito: acima disto a cor satura, a luz não modela
+## mais o volume e o corpo vira um disco chapado.
+const BODY_GLOW: float = 0.10
 const ROOT := "res://assets/models/"
 
 ## Uma silhueta por jogador: cor nunca e o unico diferencial (daltonismo).
@@ -51,7 +54,7 @@ static func _recolor(node: Node, tint: Color, emission: float) -> void:
 					mat.albedo_color = tint
 					mat.emission_enabled = true
 					mat.emission = tint
-					mat.emission_energy_multiplier = emission * 0.35
+					mat.emission_energy_multiplier = emission * BODY_GLOW
 				"ring":
 					mat.albedo_color = tint
 					mat.emission_enabled = true

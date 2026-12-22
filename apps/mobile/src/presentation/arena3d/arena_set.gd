@@ -5,6 +5,8 @@ extends Node3D
 ## Tudo sai da ArenaDefinition; nada aqui muda durante a partida além do brilho da parede.
 
 const BARRIER_SHADER: String = "res://assets/shaders/barrier_3d.gdshader"
+const ABYSS_SHADER: String = "res://assets/shaders/abyss_3d.gdshader"
+const SKIRT_SHADER: String = "res://assets/shaders/skirt_3d.gdshader"
 const BARRIER_HEIGHT: float = 3.0
 const PYLON_SCALE: float = 5.0
 const BLOCK_HEIGHT: float = 3.2
@@ -70,37 +72,49 @@ func _build_barrier() -> void:
 	_barrier.shader = load(BARRIER_SHADER) as Shader
 	_barrier.set_shader_parameter("barrier_color", _palette.primary)
 	var half := _space.field_cells * 0.5
-	var lift := BARRIER_HEIGHT * 0.5
-	_wall(Vector3(0.0, lift, -half.y), 0.0, _space.field_cells.x)
-	_wall(Vector3(0.0, lift, half.y), PI, _space.field_cells.x)
-	_wall(Vector3(-half.x, lift, 0.0), PI * 0.5, _space.field_cells.y)
-	_wall(Vector3(half.x, lift, 0.0), -PI * 0.5, _space.field_cells.y)
+	_fence(half, BARRIER_HEIGHT * 0.5, BARRIER_HEIGHT, _barrier)
 
 
-func _wall(at: Vector3, yaw: float, length: float) -> void:
+## Quatro planos em volta do campo, na altura pedida.
+func _fence(half: Vector2, lift: float, height: float, material: ShaderMaterial) -> void:
+	_wall(Vector3(0.0, lift, -half.y), 0.0, Vector2(half.x * 2.0, height), material)
+	_wall(Vector3(0.0, lift, half.y), PI, Vector2(half.x * 2.0, height), material)
+	_wall(Vector3(-half.x, lift, 0.0), PI * 0.5, Vector2(half.y * 2.0, height), material)
+	_wall(Vector3(half.x, lift, 0.0), -PI * 0.5, Vector2(half.y * 2.0, height), material)
+
+
+func _wall(at: Vector3, yaw: float, size: Vector2, material: ShaderMaterial) -> void:
 	var quad := QuadMesh.new()
-	quad.size = Vector2(length, BARRIER_HEIGHT)
+	quad.size = size
 	var node := MeshInstance3D.new()
 	node.mesh = quad
 	node.position = at
 	node.rotation.y = yaw
-	node.material_override = _barrier
+	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
 
-## O chão fora do campo: um plano escuro bem abaixo, para a borda ler como beirada.
+## Fora do campo: a lateral que desce da borda e uma malha apagada lá embaixo, para o campo
+## ler como uma plataforma e não como um recorte numa tela preta.
 func _build_abyss() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = _space.field_cells * 3.0
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = _palette.background
+	var material := ShaderMaterial.new()
+	material.shader = load(ABYSS_SHADER) as Shader
+	material.set_shader_parameter("back_color", _palette.background)
+	material.set_shader_parameter("mesh_color", _palette.primary)
+	material.set_shader_parameter("field_half", _space.field_cells * 0.5)
 	var node := MeshInstance3D.new()
 	node.mesh = plane
 	node.material_override = material
 	node.position.y = ABYSS_DEPTH
 	add_child(node)
+	var skirt := ShaderMaterial.new()
+	skirt.shader = load(SKIRT_SHADER) as Shader
+	skirt.set_shader_parameter("edge_color", _palette.primary)
+	skirt.set_shader_parameter("back_color", _palette.background)
+	_fence(_space.field_cells * 0.5, ABYSS_DEPTH * 0.5, absf(ABYSS_DEPTH), skirt)
 
 
 func _build_landmarks(definition: ArenaDefinition) -> void:

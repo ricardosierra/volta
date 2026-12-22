@@ -116,3 +116,35 @@ func test_pod_interpolates_between_ticks_and_snaps_on_teleport() -> void:
 	runner.state.position = Vector2(600.0, 600.0)
 	pod.capture()
 	assert_eq(pod._prev_position, pod._curr_position, "renascer não desliza pela tela")
+
+
+func test_wake_follows_the_body_and_folds_on_reset() -> void:
+	var wake: MotionWake = add_child_autofree(MotionWake.new())
+	wake.reset(Vector3.ZERO)
+	for step in range(1, 40):
+		wake.advance(1.0 / 60.0, Vector3(float(step), 0.0, 0.0))
+	assert_eq(wake.trail()[0], Vector2(39.0, 0.0), "a frente é o corpo")
+	assert_lt(wake.trail()[MotionWake.POINTS - 1].x, 25.0, "a ponta guarda o caminho de um terço de segundo atrás")
+	assert_gt(wake.trail()[MotionWake.POINTS - 1].x, 10.0)
+	wake.reset(Vector3(5.0, 0.0, 5.0))
+	assert_eq(wake.trail()[MotionWake.POINTS - 1], Vector2(5.0, 5.0), "renascer não risca a tela")
+
+
+func test_wake_has_as_many_points_as_its_shader() -> void:
+	var code := (load(MotionWake.SHADER_PATH) as Shader).code
+	assert_string_contains(code, "const int POINTS = %d;" % MotionWake.POINTS)
+
+
+func test_graphics_preset_reaches_the_viewport() -> void:
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	var director: MatchDirector = add_child_autofree(MatchDirector.new())
+	director.configure(ConfigService.new(), load(PlaySession.DEFAULT_ARENA) as ArenaDefinition, null)
+	director.setup_match(MatchRules.new())
+	var view := Arena3DView.new()
+	viewport.add_child(view)
+	view.setup(director, ThemePalette.new())
+	view.apply_quality("high")
+	assert_eq(viewport.msaa_3d, Viewport.MSAA_2X)
+	view.apply_quality("low")
+	assert_eq(viewport.msaa_3d, Viewport.MSAA_DISABLED)
+	assert_almost_eq(viewport.scaling_3d_scale, 0.75, 0.001)

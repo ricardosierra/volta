@@ -8,6 +8,8 @@ const GAIN_MIN_DP: float = 20.0
 const GAIN_MAX_DP: float = 40.0
 const GAIN_FULL_FRACTION: float = 0.08
 const GAIN_HEIGHT: float = 2.0
+## Abaixo disto o texto diria "+0,0%": a onda no campo já mostra a captura.
+const GAIN_MIN_FRACTION: float = 0.001
 ## Nasce acima do risco e do Surge, que ficam colados no Runner.
 const GAIN_LIFT_DP: float = 78.0
 
@@ -41,6 +43,8 @@ func _on_territory_changed(runner_id: int, captured: int) -> void:
 	if runner_id != _player() or captured <= 0:
 		return
 	var fraction := float(captured) / float(maxi(1, _director.grid.playable_cells()))
+	if fraction < GAIN_MIN_FRACTION:
+		return
 	var weight := clampf(sqrt(fraction / GAIN_FULL_FRACTION), 0.0, 1.0)
 	var at: Vector2 = _projector.call(_director.player_runner.state.position, GAIN_HEIGHT)
 	at.y -= DesignUnits.to_units(GAIN_LIFT_DP)

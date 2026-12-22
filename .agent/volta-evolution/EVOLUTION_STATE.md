@@ -1,6 +1,6 @@
 # Estado da evolução do VOLTA
 
-**Atualizado:** 2026-12-22 08:10 · **Ciclo:** 01 a 07 iniciados em paralelo; nenhum fechado
+**Atualizado:** 2026-12-22 19:11 · **Ciclo:** 10 fechado; próximo é o 11 (menu e abertura)
 **Base:** master `036c582` (v0.4.1). Ponto seguro commitado em master local; nada enviado.
 
 ## O que o jogo é
@@ -20,7 +20,17 @@ Regras em `docs/gameplay/rules.md`, números em `docs/design/balance.md`.
 - **Não feito:** ninguém jogou com o dedo, ninguém ouviu o áudio, nada rodou em aparelho,
   FPS e memória não foram medidos.
 
+## Ciclos com imagem de antes e depois
+
+| Ciclo | O quê | Imagem |
+|---|---|---|
+| 10 | partida: esteira, seta, rastro na cor do dono, malha discreta, campo com altura | `shots/c10_partida_antes_depois.png` |
+
 ## Armadilhas descobertas
+
+- Três Godot abertos juntos com perfil novo travaram no boot (causa não provada; com cache quente,
+  12 de 12 passaram). `shots.sh` aquece os perfis um a um e `play.sh` desiste em 100 s.
+- `abs()` de coordenada no vértice interpola para constante: faça no fragmento.
 
 - `MatchSession` já existe em `src/server/`. A sessão local chama-se `PlaySession`.
 - Script em `--script` compila antes dos autoloads: ferramenta que usa classe do jogo entra por

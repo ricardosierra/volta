@@ -30,6 +30,9 @@ uniform float beat = 0.0;
 // Final Push esquenta a malha do campo.
 uniform float heat = 0.0;
 uniform vec3 heat_color : source_color = vec3(1.0, 0.2, 0.2);
+// Luz do Runner do jogador no piso: a malha só acende em volta dele e corre por baixo.
+uniform vec2 lamp_cell = vec2(-1000.0);
+uniform vec3 lamp_color : source_color = vec3(0.0, 0.9, 1.0);
 
 const float NEUTRAL = 254.0;
 const float BLOCKED = 255.0;
@@ -114,7 +117,11 @@ vec3 shade_floor(vec2 p, float spill_owner, float spill) {
 	float minor = max(line(p.x, 4.0, 0.015), line(p.y, 4.0, 0.015));
 	float major = max(line(p.x, 16.0, 0.05), line(p.y, 16.0, 0.05));
 	vec3 mesh = mix(grid_color, heat_color, heat);
-	vec3 col = floor_color + mesh * (minor * 0.045 + major * (0.11 + 0.10 * beat));
+	float lamp = exp(-distance(p, lamp_cell) * 0.13);
+	vec3 col = floor_color + mesh * (minor * 0.010 + major * (0.028 + 0.04 * beat + 0.05 * heat));
+	// O grão desfaz os degraus de 8 bits do degradê escuro.
+	float grain = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+	col += lamp_color * lamp * (0.030 + minor * 0.075 + major * 0.10) + vec3(grain * 0.0022);
 	if (detail > 0.5 && spill_owner < NEUTRAL) {
 		col += owner_color(spill_owner) * spill * spill * 0.30;
 	}
@@ -128,13 +135,14 @@ vec3 shade_top(vec4 v, vec2 p) {
 	vec3 c = owner_color(v.x);
 	float edge = 1.0 - smoothstep(0.16, 0.16 + fwidth(v.y) * 1.5, v.y);
 	float inner = pow(1.0 - v.y, 2.0);
-	float fill = 0.30 + 0.10 * inner;
+	// Abaixo do corpo e do rastro na hierarquia (art-direction §2): área grande, cor contida.
+	float fill = 0.17 + 0.10 * inner;
 	if (detail > 0.5) {
-		fill += pattern(v.x, p) * 0.075;
+		fill += pattern(v.x, p) * 0.05;
 	}
 	float sweep = 0.85 + 0.35 * sin((p.x + p.y) * 0.22 - time_sec * 1.8);
 	vec3 col = c * fill + c * edge * sweep;
-	return col + mix(c, vec3(1.0), 0.45) * v.z * 0.85;
+	return col + mix(c, vec3(1.0), 0.25) * v.z * 0.45;
 }
 
 void fragment() {

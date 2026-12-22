@@ -66,6 +66,10 @@ func apply_quality(tier: String) -> void:
 	_set.apply_quality(bool(config["shadows_enabled"]), not low)
 	_surface.set_detail(0.0 if low else 1.0)
 	fx.density = float(config["particle_density"])
+	var viewport := get_viewport()
+	if viewport:
+		viewport.msaa_3d = int(config["msaa_3d"]) as Viewport.MSAA
+		viewport.scaling_3d_scale = float(config["scaling_3d"])
 
 
 func apply_accessibility(reduced_motion: bool) -> void:
@@ -144,6 +148,7 @@ func _process(delta: float) -> void:
 	camera.advance(delta)
 	if camera.target:
 		_set.advance(_elapsed, camera.target.position)
+		_surface.set_lamp(camera.target.visual_position() / _space.cell_size, camera.target.color)
 
 
 func _update_ribbons(runner: Runner, pod: RunnerPod, delta: float, guarded: bool) -> void:
