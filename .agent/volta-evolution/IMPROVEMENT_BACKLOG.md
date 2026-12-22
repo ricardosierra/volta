@@ -19,10 +19,7 @@
 - [ ] Perfil com estatísticas (já são gravadas).
 - [ ] Alto contraste e escala de interface.
 
-## Decisão do Ricardo
-- [ ] Apagar stubs sem uso: `presentation/audio/{sfx_service,ui_audio,adaptive_music}.gd`,
-      `ui/hud/{hud,countdown_view,domination_bars,final_push_banner,bonus_popup,power_up_indicator}.gd`,
-      `ui/screens/{match_field_renderer,settings_controls}.gd`, `ai/actions/collect_powerup.gd` e as
-      views 2D (`arena_view`, `territory_view`, `runner_view*`, `arc_renderer`, `camera/game_camera`).
-- [ ] Núcleo em Rust (decisão de 2026-10-15 para jogos desta pasta): medir o tick antes; a
-      exportação Android com gdext ainda não foi provada.
+## Decidido pelo usuário em 2026-12-22
+- [x] Stubs e views 2D sem uso apagados (18 arquivos e os testes que só cobriam essas classes).
+- [x] Sem Rust por enquanto: seguir em GDScript.
+- Foco dos próximos ciclos: UX, UI e aparência, sempre com imagem de antes e depois.

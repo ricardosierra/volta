@@ -4,7 +4,7 @@ extends Screen
 # Shows current loadout and preview
 
 func on_pushed(args: Dictionary = {}) -> void:
-	# Show RunnerView preview
+	# Show RunnerPod preview
 	pass
 
 func _on_slot_pressed(type: CosmeticItem.Type) -> void:

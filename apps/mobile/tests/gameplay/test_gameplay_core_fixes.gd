@@ -55,14 +55,6 @@ func test_mouse_drag_input_steering() -> void:
 	assert_eq(router.poll_direction(0.01), Vector2.DOWN, "Mouse drag DOWN steers DOWN")
 
 
-func test_arc_renderer_has_texture_and_stretch_mode() -> void:
-	var arc := ArcRenderer.new()
-	add_child_autofree(arc)
-	assert_eq(arc.texture_mode, Line2D.LINE_TEXTURE_STRETCH, "ArcRenderer must use LINE_TEXTURE_STRETCH")
-	assert_not_null(arc.texture, "ArcRenderer must have a non-null texture for UV generation")
-	assert_not_null(arc.material, "ArcRenderer must have a ShaderMaterial")
-
-
 func test_closing_loop_captures_interior_and_steals_enemy_territory() -> void:
 	var definition := ArenaDefinition.new()
 	definition.width_cells = 40

@@ -6,7 +6,7 @@ extends Resource
 
 ## Quantas células o enquadramento base deve mostrar. balance.md §11 define zoom_base 1,0
 ## como "mostra ≈ 42 × 24 células em 19,5:9" — esses são os números daquela frase, agora
-## explícitos como dado em vez de ficarem só no comentário. A GameCamera converte isso no
+## explícitos como dado em vez de ficarem só no comentário. A MatchCamera converte isso no
 ## zoom real de Camera2D a partir da área útil medida em execução; sem eles, zoom_base era
 ## aplicado cru e a câmera mostrava 146 × 67 células num aparelho 2340×1080.
 @export_range(10.0, 120.0) var visible_cells_x: float = 42.0

@@ -7,7 +7,7 @@ extends GutTest
 ## em vez de empurrar o evento pelo despacho do viewport.
 ##
 ## Estes testes travam o invariante: nenhum conteiner da camada de navegacao pode consumir
-## toque. So telas que de fato tem widget (PauseScreen, ResultsScreen, SettingsControls) usam
+## toque. So telas que de fato tem widget (PauseScreen, ResultsScreen, SettingsScreen) usam
 ## MOUSE_FILTER_STOP, e isso e proposital.
 
 

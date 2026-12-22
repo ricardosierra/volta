@@ -45,23 +45,14 @@ func test_tela_sem_injecao_cai_no_padrao_em_vez_de_quebrar() -> void:
 	screen.queue_free()
 
 
-func test_runner_arc_e_territorio_usam_a_mesma_cor_do_tema() -> void:
+func test_runner_e_arc_usam_a_mesma_cor_do_tema() -> void:
 	var colors := ThemePalette.new()
-	var expected := colors.player_color(0)
-
-	var view := RunnerView.new()
-	view.set_palette(colors)
-	view.configure_for_runner(0)
-
-	var arc := ArcRenderer.new()
-	arc.set_palette(colors)
-	arc.configure_for_runner(0)
-
-	assert_eq(view.body_color, expected, "o corpo do Runner leva o papel player.1 do tema")
-	assert_eq(arc.default_color, expected, "o Arc leva a MESMA cor do Runner que o desenha")
-
-	view.queue_free()
-	arc.queue_free()
+	var pod: RunnerPod = add_child_autofree(RunnerPod.new())
+	pod.setup(Runner.new(0, Vector2.ZERO, Vector2.UP), ArenaSpace.new(ArenaDefinition.new()), colors, true)
+	var arc: ArcRibbon = add_child_autofree(ArcRibbon.new())
+	arc.setup(colors.player_color(0), colors.warning)
+	assert_eq(pod.color, colors.player_color(0), "o corpo do Runner leva o papel player.1 do tema")
+	assert_eq(arc._material.get_shader_parameter("arc_color"), pod.color, "o Arc leva a mesma cor")
 
 
 func test_cada_runner_tem_uma_cor_distinta() -> void:

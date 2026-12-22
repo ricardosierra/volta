@@ -4,10 +4,10 @@ extends Node
 ## Ferramenta de dev para medir latência toque -> mudança de direção (MOV-05, GSD 02
 ## MOVE-010). Mede três estágios por amostra: (1) timestamp do InputEvent bruto,
 ## (2) tick de simulação em que Runner.state.desired_direction efetivamente mudou,
-## (3) primeiro _process() em que a RunnerView JÁ COMEÇOU a girar. Isso só produz número
+## (3) primeiro _process() em que a RunnerPod JÁ COMEÇOU a girar. Isso só produz número
 ## real rodando dentro de uma partida de verdade, num aparelho real — headless não tem
 ## touchscreen nem vsync. Anexe este nó como filho de MatchDirector durante uma partida
-## real, sete `director` e `player_view` (a RunnerView do jogador), toque a tela 100 vezes
+## real, sete `director` e `player_view` (a RunnerPod do jogador), toque a tela 100 vezes
 ## alternando direção, e chame generate_report() (ver checkpoint do Plano 02-07).
 ##
 ## A amostra fecha na PRIMEIRA mudança visível de rotação, não quando o giro termina.

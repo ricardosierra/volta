@@ -103,3 +103,16 @@ func test_ribbon_pair_frees_itself_after_the_arc_ends() -> void:
 	assert_false(ribbon.is_free(), "ainda some")
 	ribbon.advance(1.0, 0.0)
 	assert_true(ribbon.is_free())
+
+
+func test_pod_interpolates_between_ticks_and_snaps_on_teleport() -> void:
+	var runner := Runner.new(0, Vector2(100.0, 100.0), Vector2.RIGHT)
+	var pod: RunnerPod = add_child_autofree(RunnerPod.new())
+	pod.setup(runner, _space, ThemePalette.new(), true)
+	runner.state.position = Vector2(110.0, 100.0)
+	pod.capture()
+	assert_eq(pod._prev_position, Vector2(100.0, 100.0))
+	assert_eq(pod._curr_position, Vector2(110.0, 100.0), "ADR-0014: desenha entre dois ticks")
+	runner.state.position = Vector2(600.0, 600.0)
+	pod.capture()
+	assert_eq(pod._prev_position, pod._curr_position, "renascer não desliza pela tela")
