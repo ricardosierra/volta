@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // Campo e território da arena 3D num único draw call.
 //
 // A malha é um plano na altura do TOPO das lajes de Claim. O fragmento segue o raio da
@@ -113,24 +115,24 @@ float pattern(float owner, vec2 p) {
 	return line(p.x - p.y, 3.0, 0.16);
 }
 
-vec3 shade_floor(vec2 p, float spill_owner, float spill) {
+vec3 shade_floor(vec2 p, float spill_owner, float spill, bool srgb_out) {
 	float minor = max(line(p.x, 4.0, 0.015), line(p.y, 4.0, 0.015));
 	float major = max(line(p.x, 16.0, 0.05), line(p.y, 16.0, 0.05));
-	vec3 mesh = mix(grid_color, heat_color, heat);
+	vec3 mesh = mix(to_linear(grid_color, srgb_out), to_linear(heat_color, srgb_out), heat);
 	float lamp = exp(-distance(p, lamp_cell) * 0.13);
-	vec3 col = floor_color + mesh * (minor * 0.010 + major * (0.028 + 0.04 * beat + 0.05 * heat));
+	vec3 col = to_linear(floor_color, srgb_out) + mesh * (minor * 0.010 + major * (0.028 + 0.04 * beat + 0.05 * heat));
 	// O grão desfaz os degraus de 8 bits do degradê escuro.
 	float grain = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-	col += lamp_color * lamp * (0.030 + minor * 0.075 + major * 0.10) + vec3(grain * 0.0022);
+	col += to_linear(lamp_color, srgb_out) * lamp * (0.030 + minor * 0.075 + major * 0.10) + vec3(grain * 0.0022);
 	if (detail > 0.5 && spill_owner < NEUTRAL) {
 		col += owner_color(spill_owner) * spill * spill * 0.30;
 	}
 	return col;
 }
 
-vec3 shade_top(vec4 v, vec2 p) {
+vec3 shade_top(vec4 v, vec2 p, bool srgb_out) {
 	if (v.x > 254.5) {
-		return blocked_color * (0.8 + 0.5 * v.y);
+		return to_linear(blocked_color, srgb_out) * (0.8 + 0.5 * v.y);
 	}
 	vec3 c = owner_color(v.x);
 	float edge = 1.0 - smoothstep(0.16, 0.16 + fwidth(v.y) * 1.5, v.y);
@@ -151,19 +153,19 @@ void fragment() {
 	vec4 top = vote(cell_pos, top_spill);
 	vec3 col;
 	if (top.x != NEUTRAL) {
-		col = shade_top(top, cell_pos);
+		col = shade_top(top, cell_pos, OUTPUT_IS_SRGB);
 	} else {
 		vec2 base_pos = cell_pos + ray.xz / max(0.05, -ray.y) * slab_height;
 		float spill_owner;
 		vec4 base = vote(base_pos, spill_owner);
 		if (base.x == NEUTRAL) {
-			col = shade_floor(base_pos, spill_owner, base.w);
+			col = shade_floor(base_pos, spill_owner, base.w, OUTPUT_IS_SRGB);
 		} else if (base.x > 254.5) {
-			col = blocked_color * 0.55;
+			col = to_linear(blocked_color, OUTPUT_IS_SRGB) * 0.55;
 		} else {
 			// Parede: acesa em cima (perto da linha de borda), apagada junto ao piso.
 			col = owner_color(base.x) * mix(0.62, 0.20, base.y) + vec3(base.z * 0.3);
 		}
 	}
-	ALBEDO = col;
+	ALBEDO = to_output(col, OUTPUT_IS_SRGB);
 }

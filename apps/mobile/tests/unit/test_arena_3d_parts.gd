@@ -148,3 +148,18 @@ func test_graphics_preset_reaches_the_viewport() -> void:
 	view.apply_quality("low")
 	assert_eq(viewport.msaa_3d, Viewport.MSAA_DISABLED)
 	assert_almost_eq(viewport.scaling_3d_scale, 0.75, 0.001)
+
+
+## No Compatibility (web, Android sem Vulkan) o motor não codifica a saída: shader que faz
+## conta em luz linear e escreve direto em ALBEDO deixa o território quase preto.
+func test_every_match_shader_handles_both_color_spaces() -> void:
+	var dir := "res://assets/shaders/"
+	var checked := 0
+	for file in DirAccess.get_files_at(dir):
+		if not file.ends_with("_3d.gdshader"):
+			continue
+		checked += 1
+		for line in (load(dir + file) as Shader).code.split("\n"):
+			if line.strip_edges().begins_with("ALBEDO"):
+				assert_string_contains(line, "to_output(", file)
+	assert_gte(checked, 8)

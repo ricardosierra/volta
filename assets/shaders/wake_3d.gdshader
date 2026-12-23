@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // Esteira curta atrás do Runner (art-direction §3): larga no corpo, some em ponta.
 // A malha é uma tira de 0 a 1 em Y; cada vértice procura o seu lugar na lista de posições
 // recentes. Assim a tira acompanha a curva sem refazer malha na CPU.
@@ -28,5 +30,5 @@ void vertex() {
 void fragment() {
 	float across = 1.0 - abs(UV.x * 2.0 - 1.0);
 	float fade = 1.0 - UV.y;
-	ALBEDO = wake_color * smoothstep(0.0, 0.7, across) * fade * strength;
+	ALBEDO = to_output(to_linear(wake_color, OUTPUT_IS_SRGB) * smoothstep(0.0, 0.7, across) * fade * strength, OUTPUT_IS_SRGB);
 }

@@ -43,6 +43,10 @@ Regras em `docs/gameplay/rules.md`, números em `docs/design/balance.md`.
 
 ## Armadilhas descobertas
 
+- Mudou shader ou cor: capture também com `VOLTA_RENDERER=gl_compatibility` (web e Android sem
+  Vulkan). Lá ninguém converte cor; use `color_space.gdshaderinc`. O piso ainda sai ~10/255 mais
+  escuro que no mobile. Imagem: `shots/c17_compatibility_antes_depois.png`.
+
 - Não anime `font_size`: cada corpo novo cria um atlas de letras. Corpo fixo e escala.
 
 - Sem tela, a janela tem 64 × 64: conta que use pixel físico precisa tratar `headless`.

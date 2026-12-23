@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // O fio incandescente do Arc. Cada instância é um trecho curto; INSTANCE_CUSTOM.x guarda a
 // distância percorrida até ali, para o pulso correr do começo até o Runner.
 // Brilho e frequência crescem com o comprimento: o risco é sentido antes de ser lido.
@@ -39,7 +41,7 @@ void fragment() {
 	float speed = mix(9.0, 22.0, danger);
 	float wave = 0.5 + 0.5 * sin(from_head * 0.55 + time_sec * speed);
 	float tip = exp(-from_head * 0.35);
-	vec3 base = mix(arc_color, warning_color, overload * (0.55 + 0.45 * step(0.5, fract(time_sec * 6.0 + along * 0.13))));
+	vec3 base = mix(to_linear(arc_color, OUTPUT_IS_SRGB), to_linear(warning_color, OUTPUT_IS_SRGB), overload * (0.55 + 0.45 * step(0.5, fract(time_sec * 6.0 + along * 0.13))));
 	base = mix(base, vec3(1.0), guarded * 0.75);
 	// A cor de quem fez o rastro ocupa quase toda a largura; o claro é só o fio do meio.
 	float body = mix(0.22, 0.78, height01);
@@ -47,5 +49,5 @@ void fragment() {
 	vec3 col = base * body * (0.85 + 0.35 * danger + wave * mix(0.12, 0.55, danger));
 	col = mix(col, vec3(1.0), core * (0.42 + 0.25 * danger + 0.33 * tip));
 	col = mix(col, vec3(1.0), sealed * dissolve * 0.7);
-	ALBEDO = col;
+	ALBEDO = to_output(col, OUTPUT_IS_SRGB);
 }

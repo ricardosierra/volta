@@ -42,6 +42,7 @@
 
 ### 🐛 Correções
 
+- [x] **Território quase preto na web e em Android sem Vulkan** — as cores da partida agora saem iguais nos dois renderizadores
 - [x] **Memória crescia durante a partida** — o número do risco e os ganhos criavam um conjunto novo de letras a cada tamanho; agora usam um só
 - [x] **Gráficos não mudava a resolução nem o serrilhado** — a opção agora chega à tela da partida
 - [x] **Sensibilidade do deslizar mudava com a resolução da tela** — o gesto mínimo agora mede o mesmo no dedo em qualquer aparelho

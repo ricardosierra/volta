@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, world_vertex_coords;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // Estilhaços geométricos: a trajetória inteira sai do shader (posição inicial na transform
 // da instância, velocidade e instante em INSTANCE_CUSTOM). A CPU só escreve ao nascer.
 
@@ -36,5 +38,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(shard_color, vec3(1.0), fade * fade * 0.55) * (0.7 + 0.7 * fade);
+	ALBEDO = to_output(mix(shard_color, vec3(1.0), fade * fade * 0.55) * (0.7 + 0.7 * fade), OUTPUT_IS_SRGB);
 }

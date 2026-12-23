@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // Ondas de choque no piso. Cada instância é um quad do tamanho do raio final;
 // INSTANCE_CUSTOM = (nascimento, duração, espessura relativa, intensidade).
 
@@ -23,5 +25,5 @@ void fragment() {
 	float d = length(UV * 2.0 - 1.0);
 	float band = 1.0 - smoothstep(0.0, ring.z * (1.0 - t * 0.6), abs(d - radius * (1.0 - ring.z)));
 	float inside = smoothstep(radius, 0.0, d) * 0.18;
-	ALBEDO = ring_color * (band + inside) * (1.0 - t) * ring.w;
+	ALBEDO = to_output(ring_color * (band + inside) * (1.0 - t) * ring.w, OUTPUT_IS_SRGB);
 }

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled;
 
+#include "res://assets/shaders/color_space.gdshaderinc"
+
 // O fundo além da parede: uma malha larga e apagada bem abaixo do campo. Por estar longe,
 // corre mais devagar que o piso quando a câmera anda, e é isso que dá altura ao campo.
 
@@ -24,5 +26,5 @@ void fragment() {
 	vec2 beyond = max(abs(world_pos.xz) - field_half, vec2(0.0));
 	float fade = exp(-length(beyond) / fade_cells);
 	float mesh = max(line(world_pos.x, 8.0, 0.05), line(world_pos.z, 8.0, 0.05));
-	ALBEDO = back_color + mesh_color * fade * (0.012 + mesh * 0.055);
+	ALBEDO = to_output(to_linear(back_color, OUTPUT_IS_SRGB) + to_linear(mesh_color, OUTPUT_IS_SRGB) * fade * (0.012 + mesh * 0.055), OUTPUT_IS_SRGB);
 }
