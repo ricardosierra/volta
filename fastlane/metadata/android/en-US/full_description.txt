@@ -1,0 +1,26 @@
+You leave your territory drawing a trail. Close the loop and everything inside becomes yours. If a rival crosses the trail first, you go down and lose your territory.
+
+The bigger the loop, the bigger the capture and the bigger the risk.
+
+MODES
+• Classic: 3 minutes, most territory wins
+• Time Attack: 90 seconds, each capture gives time back
+• Survival: one life, and more rivals arrive with each wave
+• Domination: first to take half the field wins
+• Endless: no clock, and the field renews itself
+
+IN THE MATCH
+• Rivals are controlled by the game
+• Five field items, such as a shield, speed and trail protection
+• Points for chained captures, for cutting rivals and for taking risks
+• Best score per mode and level, stored on your device
+
+CONTROLS AND COMFORT
+• Three control schemes: swipe, joystick or steering
+• Colorblind palette, and each player has its own shape and pattern
+• Shake, flashes and vibration can be reduced or turned off
+• Plays in portrait
+
+No ads, no purchases, no account. Works offline and collects no data.
+
+The code is open: https://github.com/ricardosierra/volta

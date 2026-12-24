@@ -1,0 +1,5 @@
+Primeira versão na loja.
+• Cinco modos de jogo contra rivais controlados pelo jogo
+• Primeira partida que ensina a jogar
+• Três tipos de controle e cores para daltonismo
+• Português e inglês

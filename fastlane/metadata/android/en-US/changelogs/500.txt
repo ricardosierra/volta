@@ -1,0 +1,5 @@
+First store release.
+• Five game modes against computer rivals
+• A first match that teaches you to play
+• Three control schemes and a colorblind palette
+• English and Portuguese

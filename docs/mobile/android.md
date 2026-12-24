@@ -7,8 +7,8 @@ Plataforma **primária**. Se algo funciona no iOS mas não no Android, é bug de
 | | |
 |---|---|
 | `minSdk` | 24 (Android 7.0) |
-| `targetSdk` | 34 (exigência atual do Play; revisar antes de cada release) |
-| ABIs | `arm64-v8a` (principal) + `armeabi-v7a` (compatibilidade) |
+| `targetSdk` | 36 (revisar a exigência do Play antes de cada release) |
+| ABIs | `arm64-v8a`; `armeabi-v7a` fora por ora (BL-033) |
 | Formato | **AAB** para o Play; APK só para teste interno |
 | Renderer | `Mobile` (Vulkan quando disponível) com fallback `Compatibility` (GLES3) |
 | Orientação | portrait travado |
@@ -23,7 +23,7 @@ Sem armazenamento externo, sem localização, sem contatos, sem identificadores 
 
 ## Preparação (GSD 21)
 
-1. Export template 4.3 stable instalado (mesma build do CI).
+1. Export template 4.7.2 stable instalado (mesma build do CI).
 2. `keystore` de release gerado e guardado **fora do repositório** (senhas em `.env` local e
    nos secrets do GitHub Actions).
 3. `export_presets.cfg` não é versionado; é gerado por `tools/ci/make_export_presets.sh` a
@@ -74,8 +74,7 @@ Safety, classificação etária e declaração de anúncios (a partir de GSD 25)
 - Background: Solid Color `#0D0D14`
 - Rendered safely inside the 72dp mask.
 
-## Explicit Permissions
-- `INTERNET`: Required for backend API and Multiplayer telemetry.
-- `VIBRATE`: Required for haptic feedback.
-- **NO** external storage.
-- **NO** precise location.
+## Permissões no manifesto
+
+- `VIBRATE`: resposta tátil.
+- Mais nada. Sem `INTERNET`: `tools/ci/check_release_build.sh` reprova o pacote se aparecer outra.

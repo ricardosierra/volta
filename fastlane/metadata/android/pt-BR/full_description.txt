@@ -1,0 +1,26 @@
+Você sai do seu território deixando um rastro. Se fechar a volta, tudo o que ficou dentro passa a ser seu. Se um rival cruzar o rastro antes disso, você cai e perde o território.
+
+Quanto maior a volta, maior a captura e maior o risco.
+
+MODOS
+• Clássico: 3 minutos, vence quem tiver mais território
+• Contra o tempo: 90 segundos, cada captura devolve tempo
+• Sobrevivência: uma vida, e chegam mais rivais a cada onda
+• Dominação: vence quem tomar metade do campo
+• Sem fim: sem relógio, e o campo se renova
+
+NA PARTIDA
+• Os rivais são controlados pelo jogo
+• Cinco itens no campo, como escudo, velocidade e proteção do rastro
+• Pontos por capturas em sequência, por cortar rivais e por arriscar
+• Recorde por modo e nível, guardados no aparelho
+
+CONTROLE E CONFORTO
+• Três controles: deslizar, direcional ou volante
+• Cores para daltonismo, e cada jogador tem forma e padrão próprios
+• Tremor, clarões e vibração podem ser reduzidos ou desligados
+• Funciona com o aparelho em pé
+
+Sem anúncios, sem compras e sem conta. Funciona sem internet e não coleta dados.
+
+O código é aberto: https://github.com/ricardosierra/volta
