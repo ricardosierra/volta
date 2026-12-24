@@ -85,7 +85,8 @@ func test_bodies_push_each_other_apart_without_dying() -> void:
 	var b := _director.runners[1]
 	b.state.position = a.state.position + Vector2(4.0, 0.0)
 	_director.conditions.separate(_director.runners)
-	assert_gte(a.state.position.distance_to(b.state.position), 19.9, "R5.3: dois raios de 10 u")
+	var reach := _director.balances.runner.collision_radius * 2.0
+	assert_gte(a.state.position.distance_to(b.state.position), reach - 0.1, "R5.3: a soma dos dois raios")
 	assert_ne(a.state.fsm_state, RunnerState.State.ELIMINATED)
 
 

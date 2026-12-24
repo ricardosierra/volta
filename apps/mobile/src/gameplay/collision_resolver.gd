@@ -136,6 +136,16 @@ func _at_arena_boundary(position: Vector2, limits: Rect2) -> bool:
 	)
 
 
+## O rival entrou neste tick na célula onde `r` desenhava e deixou ali o marcador dele. Quem
+## cortou foi o rival: contar também o contrário transformava todo corte perto da ponta em
+## morte mútua.
+func _was_just_cut_by(r: Runner, rival: int, crossed_arc_owners: Dictionary) -> bool:
+	if r.state.fsm_state != RunnerState.State.DRAWING_TRAIL:
+		return false
+	var rival_crossed: Array = crossed_arc_owners.get(rival, [])
+	return rival_crossed.has(r.state.id)
+
+
 func _find_contacted_arc_owners(r: Runner, grid: TerritoryGrid, crossed_arc_owners: Dictionary) -> Array[int]:
 	var owners: Array[int] = []
 	if crossed_arc_owners.has(r.state.id):
@@ -153,7 +163,7 @@ func _find_contacted_arc_owners(r: Runner, grid: TerritoryGrid, crossed_arc_owne
 	if grid.is_valid(cur_cell.x, cur_cell.y):
 		var cur_arc_owner := grid.arc_owner_of(cur_cell.x, cur_cell.y)
 		if cur_arc_owner != TerritoryGrid.NO_ARC and cur_arc_owner != r.state.id:
-			if not owners.has(cur_arc_owner):
+			if not owners.has(cur_arc_owner) and not _was_just_cut_by(r, cur_arc_owner, crossed_arc_owners):
 				owners.append(cur_arc_owner)
 	return owners
 

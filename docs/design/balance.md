@@ -28,7 +28,7 @@
 |---|---|---|
 | `base_speed` | 220 u/s | 13,75 células/s — igual para todos (R3.2) |
 | `turn_rate` | 540 °/s | alto de propósito: responsividade > realismo |
-| `collision_radius` | 10 u | |
+| `collision_radius` | 16 u | 1 célula; com 10 u os corpos desenhados (≈ 19 u) se atravessavam |
 | `arc_visual_width` | 6 u | leitura clara sem cobrir o Field |
 | `spawn_invuln` | 2,0 s | cai ao sair do Claim (R2.4) |
 | `respawn_delay` | 1,5 s | Classic/Domination/Endless |
@@ -42,6 +42,7 @@
 |---|---|
 | `speed_penalty` | −40 % |
 | `penalty_duration` | 1,2 s |
+| `self_touch_grace_cells` | 6 células (a menor volta real, a 540 °/s, tem mais de 9) |
 | `surge_loss` | zera |
 | `deflection` | desliza tangente à barreira |
 

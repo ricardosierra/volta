@@ -7,5 +7,6 @@ extends Resource
 
 @export_range(-0.9, 0.0) var speed_penalty: float = -0.40
 @export_range(0.0, 10.0) var penalty_duration: float = 1.2
+@export_range(1, 12) var self_touch_grace_cells: int = 6
 @export var reset_surge_on_backwash: bool = true
 @export var tangent_deflection: bool = true

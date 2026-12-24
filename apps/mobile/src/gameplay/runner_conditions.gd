@@ -63,7 +63,8 @@ func first_wall_hits(hits: Array[int], runners: Array[Runner]) -> Array[int]:
 
 
 ## R5.3: corpos não se atravessam nem se matam. Cada um cede metade da sobreposição, na
-## ordem da lista, então o resultado é o mesmo em qualquer máquina.
+## ordem da lista, então o resultado é o mesmo em qualquer máquina. De frente, os dois também
+## escorregam para lados opostos: só empurrar para trás deixava a dupla travada cabeça com cabeça.
 func separate(runners: Array[Runner]) -> void:
 	var reach := _runner.collision_radius * 2.0
 	for i in range(runners.size()):
@@ -82,6 +83,11 @@ func separate(runners: Array[Runner]) -> void:
 			var amount := (reach - distance) * 0.5
 			a.state.position -= push * amount
 			b.state.position += push * amount
+			var facing := minf(a.state.direction.dot(push), -b.state.direction.dot(push))
+			if facing > 0.0:
+				var aside := push.orthogonal() * amount * facing
+				a.state.position += aside
+				b.state.position -= aside
 
 
 func _inside_own_claim(r: Runner, grid: TerritoryGrid) -> bool:

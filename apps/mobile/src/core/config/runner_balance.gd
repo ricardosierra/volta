@@ -7,7 +7,7 @@ extends Resource
 
 @export_range(50.0, 600.0) var base_speed: float = 220.0
 @export_range(90.0, 1080.0) var turn_rate: float = 540.0
-@export_range(4.0, 32.0) var collision_radius: float = 10.0
+@export_range(4.0, 32.0) var collision_radius: float = 16.0
 @export_range(2.0, 16.0) var arc_visual_width: float = 6.0
 @export_range(0.0, 10.0) var spawn_invuln: float = 2.0
 @export_range(0.0, 10.0) var respawn_delay: float = 1.5

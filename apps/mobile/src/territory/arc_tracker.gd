@@ -25,6 +25,9 @@ var now: float = 0.0
 ## Arc Guard: Callable(owner_id: int, cell_index: int) -> bool. Devolve true quando a celula do
 ## Arc de `owner_id` esta incortavel; atravessa-la nao conta como corte. Vazio = sem protecao.
 var guard: Callable = Callable()
+## Quantas células a partir da ponta podem ser revisitadas sem contar como auto-colisão (R3.4).
+## O MatchDirector preenche com BackwashBalance.self_touch_grace_cells; 1 = só a própria ponta.
+var grace_cells: int = 1
 var _born: Dictionary = {} # cell index -> instante em que entrou no Arc
 
 
@@ -37,12 +40,17 @@ func _init(id: int, target_grid: TerritoryGrid) -> void:
 ## Rasteriza from_cell->to_cell (ArcRasterizer, supercover 4-conectado) e marca cada célula
 ## como Arc deste runner. Uma célula que já é Arc próprio não é duplicada em `_cells`, mas
 ## dispara self_intersect — exceto quando é simplesmente a ponta atual sendo revisitada
-## (o runner parado na mesma célula entre dois ticks não é uma auto-interseção).
+## (o runner parado na mesma célula entre dois ticks não é uma auto-interseção) ou uma das
+## `grace_cells` últimas: oscilar na divisa entre duas células não é cruzar o próprio rastro.
+##
+## A célula de partida não conta como travessia de Arc alheio: quem estava nela já era o
+## Runner, e um rival que acabou de entrar ali é quem cortou, não quem foi cortado.
 func mark(from_cell: Vector2i, to_cell: Vector2i) -> void:
 	_crossed_arc_owners.clear()
 	_self_intersected = false
 	var path := ArcRasterizer.supercover_line(from_cell, to_cell)
-	for cell in path:
+	for step in range(path.size()):
+		var cell := path[step]
 		if not grid.is_valid(cell.x, cell.y):
 			continue
 
@@ -50,12 +58,12 @@ func mark(from_cell: Vector2i, to_cell: Vector2i) -> void:
 		var existing_arc_owner: int = grid._arc[idx]
 		if existing_arc_owner != TerritoryGrid.NO_ARC and existing_arc_owner != runner_id:
 			var guarded: bool = guard.is_valid() and bool(guard.call(existing_arc_owner, idx))
-			if not guarded and not _crossed_arc_owners.has(existing_arc_owner):
+			var departing := step == 0 and path.size() > 1
+			if not departing and not guarded and not _crossed_arc_owners.has(existing_arc_owner):
 				_crossed_arc_owners.append(existing_arc_owner)
 
 		if existing_arc_owner == runner_id:
-			var is_current_tip: bool = _cells.size() > 0 and _cells[_cells.size() - 1] == idx
-			if not is_current_tip:
+			if not _is_near_tip(idx):
 				_self_intersected = true
 				self_intersect.emit(runner_id, cell)
 			continue
@@ -90,6 +98,13 @@ func clear() -> void:
 	_born.clear()
 	_crossed_arc_owners.clear()
 	_self_intersected = false
+
+
+func _is_near_tip(idx: int) -> bool:
+	for back in range(1, mini(grace_cells, _cells.size()) + 1):
+		if _cells[_cells.size() - back] == idx:
+			return true
+	return false
 
 
 func length() -> int:

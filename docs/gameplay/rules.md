@@ -56,7 +56,8 @@ Modificadores só vêm de power-ups e de Backwash.
 **R3.3** — O Arc é rasterizado no grid por traçado *supercover*, garantindo conectividade de
 4 vizinhos. Não existe Arc "furado na diagonal".
 **R3.4** — Reentrar numa célula já marcada como Arc próprio no mesmo trajeto conta como
-auto-colisão (R6).
+auto-colisão (R6), **exceto** nas últimas `self_touch_grace_cells` células do Arc: oscilar na
+divisa entre duas células, ou ser empurrado de volta por um rival (R5.3), não é cruzar o rastro.
 **R3.5** — Andar sobre o Claim de um inimigo é permitido e **não** oferece proteção alguma.
 
 ---
@@ -88,8 +89,10 @@ e conta como Seal válido (mas não gera pontuação de área nem combo).
 **R5.1** — Um Runner morre (**Break**) quando outro Runner ocupa uma célula marcada como Arc dele.
 **R5.2** — O Runner **não** morre pisando no próprio Arc — isso é Backwash (R6).
 **R5.3** — Contato corpo a corpo entre Runners, sem Arc envolvido, não mata: aplica repulsão suave.
+De frente, os dois escorregam para lados opostos em vez de travar.
 **R5.4** — Se A entra no Arc de B e B entra no Arc de A no mesmo tick, ambos sofrem Break
-(morte mútua). Nenhum dos dois recebe crédito de Break.
+(morte mútua). Nenhum dos dois recebe crédito de Break. Só conta quem **entrou**: se A entra na célula
+onde B já estava desenhando, B morre e A recebe o crédito.
 **R5.5** — Ao morrer, todo o Claim do Runner morto vira **neutro** (não vai para o matador).
 O matador recebe pontos e Surge, não território — território se conquista selando.
 **R5.6** — Quem causa o Break recebe: pontos de Break, +1 nível de Surge e um pulso de câmera.

@@ -18,8 +18,15 @@ static func solve(runner_id: int, grid: TerritoryGrid, arc_tracker: ArcTracker) 
 	var bbox := _compute_bounding_box(arc_tracker, grid)
 	result.bounding_box = bbox
 
-	var visited := _flood_fill_exterior(bbox, grid, runner_id)
-	_collect_captured_cells(bbox, grid, runner_id, visited, result)
+	# A célula tem um só marcador de Arc: um rival que atravessa um Arc protegido (Arc Guard,
+	# Bulwark) escreve por cima. A lista do tracker é que diz por onde o Arc passou; sem ela o
+	# flood fill vazaria pelo furo e a volta fechada não capturaria nada.
+	var own_arc: Dictionary = {}
+	for idx in arc_tracker._cells:
+		own_arc[idx] = true
+
+	var visited := _flood_fill_exterior(bbox, grid, runner_id, own_arc)
+	_collect_captured_cells(bbox, grid, runner_id, own_arc, visited, result)
 
 	_append_arc_cells(arc_tracker, grid, runner_id, result)
 
@@ -97,7 +104,7 @@ static func _compute_bounding_box(arc_tracker: ArcTracker, grid: TerritoryGrid) 
 
 ## Flood fill a partir da borda da bounding box, marcando como "visitado" (exterior) tudo
 ## que não é claim nem arc do runner_id. O que sobra não-visitado é a região fechada.
-static func _flood_fill_exterior(bbox: Rect2i, grid: TerritoryGrid, runner_id: int) -> PackedByteArray:
+static func _flood_fill_exterior(bbox: Rect2i, grid: TerritoryGrid, runner_id: int, own_arc: Dictionary) -> PackedByteArray:
 	var min_x: int = bbox.position.x
 	var min_y: int = bbox.position.y
 	var max_x: int = bbox.position.x + bbox.size.x - 1
@@ -111,12 +118,12 @@ static func _flood_fill_exterior(bbox: Rect2i, grid: TerritoryGrid, runner_id: i
 	var queue := PackedInt32Array()
 
 	for x in range(min_x, max_x + 1):
-		_enqueue_if_exterior(x, min_y, min_x, min_y, bbox_w, grid, runner_id, queue, visited)
-		_enqueue_if_exterior(x, max_y, min_x, min_y, bbox_w, grid, runner_id, queue, visited)
+		_enqueue_if_exterior(x, min_y, min_x, min_y, bbox_w, grid, runner_id, own_arc, queue, visited)
+		_enqueue_if_exterior(x, max_y, min_x, min_y, bbox_w, grid, runner_id, own_arc, queue, visited)
 
 	for y in range(min_y + 1, max_y):
-		_enqueue_if_exterior(min_x, y, min_x, min_y, bbox_w, grid, runner_id, queue, visited)
-		_enqueue_if_exterior(max_x, y, min_x, min_y, bbox_w, grid, runner_id, queue, visited)
+		_enqueue_if_exterior(min_x, y, min_x, min_y, bbox_w, grid, runner_id, own_arc, queue, visited)
+		_enqueue_if_exterior(max_x, y, min_x, min_y, bbox_w, grid, runner_id, own_arc, queue, visited)
 
 	var q_idx: int = 0
 	while q_idx < queue.size():
@@ -133,7 +140,7 @@ static func _flood_fill_exterior(bbox: Rect2i, grid: TerritoryGrid, runner_id: i
 			var ny: int = gy + NEIGHBOR_DY[i]
 
 			if nx >= min_x and nx <= max_x and ny >= min_y and ny <= max_y:
-				_enqueue_if_exterior(nx, ny, min_x, min_y, bbox_w, grid, runner_id, queue, visited)
+				_enqueue_if_exterior(nx, ny, min_x, min_y, bbox_w, grid, runner_id, own_arc, queue, visited)
 
 	return visited
 
@@ -141,7 +148,7 @@ static func _flood_fill_exterior(bbox: Rect2i, grid: TerritoryGrid, runner_id: i
 ## As células não visitadas pelo flood fill exterior (e que não são barreira) foram
 ## fechadas pelo Seal: entram em captured_cells, e quem era dono/arco alheio entra em
 ## stolen_from_owners/swallowed_arcs.
-static func _collect_captured_cells(bbox: Rect2i, grid: TerritoryGrid, runner_id: int, visited: PackedByteArray, result: SealResult) -> void:
+static func _collect_captured_cells(bbox: Rect2i, grid: TerritoryGrid, runner_id: int, own_arc: Dictionary, visited: PackedByteArray, result: SealResult) -> void:
 	var min_x: int = bbox.position.x
 	var min_y: int = bbox.position.y
 	var max_x: int = bbox.position.x + bbox.size.x - 1
@@ -157,7 +164,7 @@ static func _collect_captured_cells(bbox: Rect2i, grid: TerritoryGrid, runner_id
 			if visited[local_idx] == 0:
 				var global_idx: int = grid.cell_index(x, y)
 				var is_our_claim: bool = grid._owner[global_idx] == runner_id
-				var is_our_arc: bool = grid._arc[global_idx] == runner_id
+				var is_our_arc: bool = own_arc.has(global_idx)
 				var is_blocked: bool = grid.is_blocked(x, y)
 
 				if not is_our_claim and not is_our_arc and not is_blocked:
@@ -175,7 +182,7 @@ static func _collect_captured_cells(bbox: Rect2i, grid: TerritoryGrid, runner_id
 							result.swallowed_arcs.append(arc_owner)
 
 
-static func _enqueue_if_exterior(gx: int, gy: int, min_x: int, min_y: int, bbox_w: int, grid: TerritoryGrid, runner_id: int, queue: PackedInt32Array, visited: PackedByteArray) -> void:
+static func _enqueue_if_exterior(gx: int, gy: int, min_x: int, min_y: int, bbox_w: int, grid: TerritoryGrid, runner_id: int, own_arc: Dictionary, queue: PackedInt32Array, visited: PackedByteArray) -> void:
 	var lx: int = gx - min_x
 	var ly: int = gy - min_y
 	var local_idx: int = ly * bbox_w + lx
@@ -185,7 +192,7 @@ static func _enqueue_if_exterior(gx: int, gy: int, min_x: int, min_y: int, bbox_
 
 	var global_idx: int = grid.cell_index(gx, gy)
 	var is_our_claim: bool = grid._owner[global_idx] == runner_id
-	var is_our_arc: bool = grid._arc[global_idx] == runner_id
+	var is_our_arc: bool = own_arc.has(global_idx)
 
 	if not is_our_claim and not is_our_arc:
 		visited[local_idx] = 1

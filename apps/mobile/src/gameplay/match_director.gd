@@ -160,6 +160,7 @@ func _seed_runner_territory(r: Runner) -> void:
 	var cell := grid.cell_at(r.state.position)
 	grid.seed_claim(r.state.id, cell.x, cell.y, balances.territory.spawn_claim_cells)
 	_trackers[r.state.id] = ArcTracker.new(r.state.id, grid)
+	_trackers[r.state.id].grace_cells = balances.backwash.self_touch_grace_cells
 	if _match_power_ups:
 		_trackers[r.state.id].guard = _match_power_ups.arc_cell_guarded
 	_last_cells[r.state.id] = cell

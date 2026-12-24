@@ -11,6 +11,9 @@ const HYSTERESIS: float = 0.25
 ## Compromisso com a volta em andamento: só ameaça ou presa boa a interrompem.
 const PLAN_COMMITMENT: float = 1.2
 const REACH_CELLS: float = 1.4
+## Desvio do próprio Arc: até onde olha à frente e que ângulos tenta, do menor para o maior.
+const OWN_ARC_LOOK_CELLS: int = 4
+const OWN_ARC_DODGES_DEG: Array[float] = [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 130.0, -130.0]
 const STUCK_SEC: float = 1.5
 const STUCK_STEP: float = 0.1
 const HOME_REACH_CELLS: int = 96
@@ -42,6 +45,7 @@ var _stuck: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _planner := ExcursionPlanner.new(_rng)
 var _steering := BotSteering.new()
+var _grid: TerritoryGrid
 
 
 func _init(prof: BotProfile) -> void:
@@ -81,6 +85,7 @@ func is_due(delta: float) -> bool:
 ## Decide com o que percebe e devolve a direção desejada.
 func decide(ctx: Dictionary, _delta: float) -> Vector2:
 	_wait = profile.reaction_delay_ms / 1000.0
+	_grid = ctx["grid"]
 	_choose(ctx)
 	return steer(ctx["me"])
 
@@ -104,8 +109,33 @@ func steer(runner: Runner) -> Vector2:
 		return _last_direction
 	var direction := _steering.get_desired_direction(position, _target, _arena)
 	if direction.length_squared() > 0.01:
-		_last_direction = direction
+		_last_direction = _around_own_arc(position, direction)
 	return _last_direction
+
+
+## Cruzar o próprio rastro custa a volta inteira (R6.1). Escolhe o rumo mais próximo do
+## desejado que não o atravessa; sem saída, mantém o desejado.
+func _around_own_arc(position: Vector2, direction: Vector2) -> Vector2:
+	if _grid == null or _grid.arc_length_of(_runner_id) == 0:
+		return direction
+	for degrees in OWN_ARC_DODGES_DEG:
+		var candidate := direction.rotated(deg_to_rad(degrees))
+		if not _own_arc_ahead(position, candidate):
+			return candidate
+	return direction
+
+
+func _own_arc_ahead(position: Vector2, direction: Vector2) -> bool:
+	var here := _grid.cell_at(position)
+	for step in range(1, OWN_ARC_LOOK_CELLS * 2 + 1):
+		var cell := _grid.cell_at(position + direction * _cell_size() * 0.5 * float(step))
+		if cell == here:
+			continue
+		if _grid.owner_of(cell.x, cell.y) == _runner_id:
+			return false
+		if _grid.arc_owner_of(cell.x, cell.y) == _runner_id:
+			return true
+	return false
 
 
 func _choose(ctx: Dictionary) -> void:
