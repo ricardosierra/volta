@@ -82,6 +82,8 @@ func run(argv: PackedStringArray) -> void:
 
 func _resize(size: Vector2i) -> void:
 	var window := get_tree().root
+	# Com barra de título o macOS encolhe a janela até caber no monitor; a loja pede 1080 × 1920.
+	window.borderless = true
 	DisplayServer.window_set_size(size)
 	window.size = size
 	window.always_on_top = true
