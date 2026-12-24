@@ -1,10 +1,7 @@
 # Release Checklist Execution
 
-- [x] Version Bumped to v0.1.0
-- [x] CHANGELOG Updated
-- [x] Automated Regression Passed
-- [x] Security Audit Signed Off
-- [x] Blockers Cleared
-- [x] Store Assets Generated
+> **Status: NÃO EXECUTADO.** Revisado em 2026-12-24, na preparação da v0.5.0. A versão anterior
+> deste arquivo afirmava a conclusão da lista de lançamento, com auditoria de segurança assinada. Nada no repositório sustenta isso, e o texto foi retirado.
 
-**Status**: SIGNED OFF.
+A lista vigente fica em `docs/deployment/release-process.md`. O estado da v0.5.0 está em
+`docs/reports/release-0.5.0.md`.

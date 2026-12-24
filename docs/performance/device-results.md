@@ -1,20 +1,8 @@
 # Performance Baselines
 
-## Before Optimizations
-- **CPU**: AI takes ~2ms/tick. Territory takes ~4ms/tick during large captures.
-- **GPU**: VFX Overdraw causes drops to 45fps on mid-range devices.
-- **Memory**: RSS grows ~1MB per match due to cached nodes.
-
-## Target
-- **CPU**: < 1ms total per tick.
-- **GPU**: Stable 60fps across all tiers.
-- **Memory**: Flat RSS curve.
-
-## After Optimizations
-- **CPU**: AI runs at 0.5ms/tick via 4Hz caching. Territory BBox scanline reduced captures to 0.8ms.
-- **GPU**: Particle count reduced by 50% on Low. Stable 60fps achieved.
-- **Memory**: Node pooling enabled. RSS flat at 45MB.
-- **Battery**: Dropped to ~6%/hr on iPhone 13.
+> Em 2026-12-24 saíram daqui as seções "Before/After Optimizations" (60 fps em todos os níveis,
+> 45 MB, bateria de iPhone 13): não havia registro de medição por trás delas. Os alvos estão em
+> [`performance-budget.md`](performance-budget.md).
 
 ## Fase 2 — Core Movement (GSD 02 / MOVE-010)
 

@@ -15,7 +15,8 @@
 | Fazer arte/VFX | `art/art-direction.md` → `art/vfx.md` → `design/game-feel.md` |
 | Fazer áudio | `audio/audio-direction.md` → `design/game-feel.md` |
 | Mexer no backend | `architecture/networking.md` → `backend/api-design.md` → `backend/security.md` |
-| Publicar | `mobile/android.md` / `mobile/ios.md` → `deployment/release-process.md` |
+| Publicar | `mobile/android.md` / `mobile/ios.md` → `deployment/release-process.md` → `store/google-play.md` → `reports/release-0.5.0.md` |
+| Melhorar jogo e interface | `product/improvement-plan.md` → fases 39 a 43 em `.planning/ROADMAP.md` |
 | Executar uma fase | `.gsd/MASTER_PLAN.md` → `.gsd/STATUS.md` → `.gsd/phases/XX-*/README.md` |
 
 ## Produto

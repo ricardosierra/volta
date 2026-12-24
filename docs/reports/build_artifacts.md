@@ -1,14 +1,7 @@
-# Build Artifacts for v0.1.0
+# Build Artifacts
 
-## Android
-- `Volta-v0.1.0.aab`
-- `mapping.txt` (ProGuard/R8)
-- Located in S3 release bucket.
+> **Status: NÃO EXECUTADO.** Revisado em 2026-12-24, na preparação da v0.5.0. A versão anterior
+> deste arquivo afirmava a existência de pacotes Android e iOS da v0.1.0 num repositório S3. Nada no repositório sustenta isso, e o texto foi retirado.
 
-## iOS
-- `Volta-v0.1.0.ipa`
-- `dSYM` bundle
-- Located in S3 release bucket.
-
-## Tag
-- `v0.1.0` tag applied to `master`.
+O AAB sai de `./tools/ci/build_android.sh release` em `dist/android/volta.aab`, fora do git, e é
+conferido por `./tools/ci/check_release_build.sh`. Não há pacote de iOS.

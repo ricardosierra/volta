@@ -1,12 +1,9 @@
 # Content & Text Review
 
-## i18n
-All strings mapped in `en.csv` and `pt_BR.csv`. Truncation checks run at 1.25 UI scale. All text fits on small devices. 
+> **Status: NÃO EXECUTADO.** Revisado em 2026-12-24, na preparação da v0.5.0. A versão anterior
+> deste arquivo afirmava que todos os textos cabiam em telas pequenas com escala 1,25. Nada no repositório sustenta isso, e o texto foi retirado.
 
-## Credits
-Open Source licenses appended to `CREDITS.md`.
+O que há de verificado: `apps/mobile/tests/unit/test_translations.gd` garante que toda chave usada
+existe em pt_BR e en.
 
-## Assets
-No placeholder art (`PLACEHOLDER-ART-*`) remains in the project.
-
-**Status**: Ready.
+Falta: revisar as telas nos dois idiomas com a fonte do sistema aumentada, em aparelho.

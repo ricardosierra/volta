@@ -1,5 +1,6 @@
 # Balance History
 
-## v0.1.1 (Post-Launch Hotfix)
-- **Hunter Bot**: Reduced aggressive steering by 15% due to 70% win rate in initial telemetry.
-- **Bulwark Powerup**: Increased duration from 5s to 7s to encourage territorial pushes.
+> Revisado em 2026-12-24. A versão anterior citava uma "v0.1.1 pós-lançamento" ajustada por
+> telemetria. O jogo não foi lançado e não tem telemetria; o texto foi retirado.
+
+O histórico de verdade fica no fim de [`docs/design/balance.md`](../design/balance.md).
