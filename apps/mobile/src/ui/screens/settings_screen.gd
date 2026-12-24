@@ -31,8 +31,20 @@ func _build_ui() -> void:
 	_sound(panel, colors)
 	_comfort(panel, colors)
 	_look(panel, colors)
+	panel.button("AboutButton", tr("sobre_titulo"), VButton.Variant.SECONDARY, colors, 52.0, 16.0) \
+			.pressed.connect(_open_about)
 	panel.button("CloseButton", tr("controles_fechar"), VButton.Variant.PRIMARY, colors, 60.0, 18.0, panel.footer) \
 			.pressed.connect(func() -> void: exit_requested.emit())
+
+
+## As Configurações abrem do menu e da pausa; a tela Sobre sobe na mesma pilha.
+func _open_about() -> void:
+	var stack := get_parent() as ScreenStack
+	if stack == null:
+		return
+	var about := AboutScreen.new()
+	about.exit_requested.connect(func() -> void: stack.pop())
+	stack.push(about)
 
 
 func _controls(panel: MenuPanel, colors: ThemePalette) -> void:

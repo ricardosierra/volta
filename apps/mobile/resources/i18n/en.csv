@@ -102,3 +102,9 @@ graficos_medio,Medium
 graficos_alto,High
 ajustes_idioma,Language
 ranking_offline,Leaderboards (Offline/Loading)
+sobre_titulo,About
+sobre_versao,Version %s
+sobre_dados,The game works offline and collects no data. Your progress stays on your device.
+sobre_privacidade,Privacy policy
+sobre_licencas,Licenses
+sobre_componentes,Godot Engine components

@@ -102,3 +102,9 @@ graficos_medio,Médio
 graficos_alto,Alto
 ajustes_idioma,Idioma
 ranking_offline,Leaderboards (Offline/Loading)
+sobre_titulo,Sobre
+sobre_versao,Versão %s
+sobre_dados,O jogo funciona sem internet e não coleta dados. Seu progresso fica no aparelho.
+sobre_privacidade,Política de privacidade
+sobre_licencas,Licenças
+sobre_componentes,Componentes do Godot Engine
