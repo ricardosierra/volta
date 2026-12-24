@@ -40,7 +40,7 @@ done
 
 # apps/mobile/addons/**: dependências de terceiros pinadas (ex.: GUT, Plano 01-03/REPO-006).
 # Não são código nosso — não seguem nossas convenções de nome/TODO/tamanho, e não devem.
-VENDOR_PRUNE=(-path '*/addons/*' -prune -o)
+VENDOR_PRUNE=(\( -path '*/addons/*' -o -path 'apps/mobile/android' \) -prune -o)
 
 echo "== 3. Nomes de arquivo proibidos =="
 banned=$(find "${SRC_GLOBS[@]}" "${VENDOR_PRUNE[@]}" -type f \( -iname 'utils.gd' -o -iname 'helpers.gd' \

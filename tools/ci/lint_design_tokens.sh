@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../.." || exit 1
 
 FAIL=0
 GD_FILES=$(find apps packages services -name '*.gd' \
-  -not -path '*/addons/*' \
+  -not -path '*/addons/*' -not -path 'apps/mobile/android/*' \
   -not -path '*/tests/tools/fixtures/*' \
   -not -path '*/ui/design_system/tokens/*' 2>/dev/null)
 

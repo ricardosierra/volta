@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exporta o APK de debug (ou falha explicando o que falta) via CLI do Godot.
+# Exporta o APK de debug ou o AAB de release via CLI do Godot. Uso: build_android.sh [debug|release]
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 
@@ -16,7 +16,9 @@ if [ -z "$GODOT_BIN" ]; then
   fi
 fi
 
-./tools/ci/make_export_presets.sh
+if ! grep -q 'name="Android AAB"' apps/mobile/export_presets.cfg 2>/dev/null; then
+  ./tools/ci/make_export_presets.sh
+fi
 mkdir -p dist/android
 
 case "$MODE" in
@@ -25,11 +27,26 @@ case "$MODE" in
     code=$?
     ;;
   release)
-    echo "build de release é GSD 21 (ANDR-001..003) — não implementado nesta fase." >&2
+    # AAB da Google Play. A chave de envio fica fora do repositório; as variáveis são as que o Godot lê.
+    KEYS="${KEYS:-$HOME/Dev/keystores}"
+    export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYS/volta-upload.jks"
+    export GODOT_ANDROID_KEYSTORE_RELEASE_USER=volta
+    GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$KEYS/volta-upload.password.txt")" || exit 1
+    export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+    TEMPLATE=()
+    [ -d apps/mobile/android/build ] || TEMPLATE=(--install-android-build-template)
+    rm -f dist/android/volta.aab
+    "$GODOT_BIN" --headless --path apps/mobile ${TEMPLATE[@]+"${TEMPLATE[@]}"} --export-release "Android AAB" ../../dist/android/volta.aab
+    code=$?
+    if [ $code -eq 0 ] && [ -f dist/android/volta.aab ]; then
+      echo "✅ AAB assinado em dist/android/volta.aab"
+      exit 0
+    fi
+    echo "❌ export do AAB falhou (exit $code)" >&2
     exit 1
     ;;
   *)
-    echo "modo desconhecido: $MODE (use 'debug')" >&2
+    echo "modo desconhecido: $MODE (use 'debug' ou 'release')" >&2
     exit 1
     ;;
 esac

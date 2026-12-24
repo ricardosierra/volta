@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 
 FAIL=0
-GD_FILES=$(find apps packages services -name '*.gd' -not -path '*/addons/*' -not -path '*/tests/tools/fixtures/*' 2>/dev/null)
+GD_FILES=$(find apps packages services -name '*.gd' -not -path '*/addons/*' -not -path 'apps/mobile/android/*' -not -path '*/tests/tools/fixtures/*' 2>/dev/null)
 
 # 1. var sem tipo (nem ": Type" nem ":=") — aceita "var x: int = 5" e "var x := 5", rejeita "var x = 5"
 untyped_var=$(echo "$GD_FILES" | xargs grep -nE '\bvar[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=' 2>/dev/null | grep -vE ':=' || true)

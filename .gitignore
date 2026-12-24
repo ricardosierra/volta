@@ -4,7 +4,7 @@
 *.import
 export_presets.cfg
 *.translation
-apps/mobile/android/build/
+apps/mobile/android/
 apps/mobile/ios/build/
 apps/mobile/.godot/
 
