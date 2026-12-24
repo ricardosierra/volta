@@ -4,12 +4,21 @@
 
 ## [Futuro](https://github.com/ricardosierra/volta)
 
+- [ ] Ritmo da partida: campo que enche, capturas maiores e queda menos definitiva (fase 39)
+- [ ] Controle e câmera testados com pessoas (fase 40)
+- [ ] Barra, avisos e resultado mais claros (fase 41)
+- [ ] Primeira partida sem texto, aparências, desafios e quatro arenas (fase 42)
+- [ ] Ícone com a marca do jogo e capturas de tablet (fase 43)
 - [ ] Multiplayer online autoritativo (GSD 17)
 - [ ] Temporadas e eventos ao vivo (GSD 25)
 - [ ] Season pass cosmético (GSD 25)
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
-## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.4.1...develop)
+## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.5.0...develop)
+
+---
+
+## [v0.5.0 (2026-12-24)](https://github.com/ricardosierra/volta/compare/v0.4.1...v0.5.0)
 
 ### ✨ Novidades
 
@@ -23,6 +32,7 @@
 - [x] **Configurações** — controle, música, efeitos, vibração, tremor e clarões, cores (com opção para daltonismo), gráficos e idioma, no menu e na pausa
 - [x] **Bônus de jogada** — captura dupla, tripla e gigante, por um triz, risco alto e outros, com os valores de `balance.md §6`
 - [x] **Inglês e português** — a interface sai em pt_BR (padrão quando o aparelho está em português) e en (alternativa para os demais idiomas)
+- [x] **Tela Sobre** — versão, política de privacidade e licenças, em Configurações
 
 ### 🎨 Melhorias
 
@@ -42,6 +52,11 @@
 
 ### 🐛 Correções
 
+- [x] **Rastro sumia sozinho** — tremer o dedo na divisa entre duas células contava como bater no próprio rastro (R3.4)
+- [x] **Morte dupla no corte de perto** — quem entra na ponta do rastro do rival corta e sobrevive; antes os dois podiam morrer (R5.4)
+- [x] **Corpos atravessados e travados de frente** — a colisão acompanha o tamanho do desenho, e os dois escorregam para lados opostos (R5.3)
+- [x] **Rivais cruzavam o próprio rastro** — agora contornam; eram 69 rastros perdidos por partida, são 7
+- [x] **Captura vazava com escudo ou Arc Guard** — um rival que atravessa o rastro protegido não abre mais um furo na volta (R4.2)
 - [x] **Território quase preto na web e em Android sem Vulkan** — as cores da partida agora saem iguais nos dois renderizadores
 - [x] **Memória crescia durante a partida** — o número do risco e os ganhos criavam um conjunto novo de letras a cada tamanho; agora usam um só
 - [x] **Gráficos não mudava a resolução nem o serrilhado** — a opção agora chega à tela da partida
@@ -53,6 +68,7 @@
 - [x] **Reação dos bots piorava com mais bots na partida** — o relógio de cada um anda em todo tick
 - [x] **Botão de voltar do Android** — pausa a partida; antes o aplicativo também recebia o aviso por outro caminho e fechava
 - [x] **Voltar de uma ligação com o jogo pausado** — a partida continua pausada até você retomar
+- [x] **Ícone cortado na tela inicial** — o anel da marca agora cabe na máscara redonda do Android
 - [x] **Tema cinza** — piso neutro e borda do campo menos clara que o jogador
 
 ### 🔧 Técnico
@@ -62,6 +78,10 @@
 **Modos como dado:** `MatchRules.rules` lista scripts `ModeRule`; números em `modes.tres`, `bonuses.tres` e `progression.tres`.
 
 **Ferramentas:** `tools/dev/match_sim.gd` (partidas reais sem janela), `playtest.gd` (joga e fotografa), `check_scripts.gd` (compila tudo num processo) e `launch.gd`. Os gates de CI passaram a usar uma passada de `awk`: `validate-repo.sh` foi de 342 s para 12 s na mesma máquina.
+
+**Publicação:** `build_android.sh release` gera o AAB assinado, com a chave fora do repositório, e `check_release_build.sh` confere o pacote pronto (conteúdo, permissões, versão, assinatura e tamanho). Ficha em `fastlane/metadata/android/`, em pt-BR e en-US.
+
+**Documentos corrigidos:** a política de privacidade declarava telemetria e conta que não existem, a ficha anunciava multijogador, e sete relatórios em `docs/reports/` afirmavam testes, aprovações e números sem registro.
 
 **Traduções:** `apps/mobile/resources/i18n/` (`en.csv` e `pt_BR.csv`), registradas em `internationalization/locale/translations`. Idiomas suportados e fallback em `jogos/i18n/*` (`project.godot`), pelo `LocaleManager` de `addons/jogos_core/i18n`.
 

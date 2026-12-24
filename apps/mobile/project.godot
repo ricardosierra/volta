@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="VOLTA"
-config/version="0.4.1"
+config/version="0.5.0"
 config/quit_on_go_back=false
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
@@ -78,4 +78,5 @@ common/max_physics_steps_per_frame=4
 [rendering]
 
 renderer/rendering_method="mobile"
+renderer/rendering_method.web="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
