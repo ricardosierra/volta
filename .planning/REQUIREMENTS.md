@@ -99,3 +99,17 @@ Requisitos derivados de `docs/` e de `.gsd/phases/*/REQUIREMENTS.md`. IDs usados
 - [ ] QLT-04 — Build Android e iOS assinadas, sem debug, dentro do tamanho
 - [ ] QLT-05 — Migração de save testada e rollback ensaiado
 - [ ] QLT-06 — Lançamento com rollout gradual e monitoramento
+
+## Jogabilidade e interface, pós v0.5.0 (PLAY, UX)
+
+Diagnóstico em `docs/product/improvement-plan.md`; fases 39 a 43.
+
+- [ ] PLAY-01 — A partida enche o campo e a meta de cada modo é alcançável
+- [ ] PLAY-02 — Cair custa caro sem encerrar a partida de quem caiu
+- [ ] PLAY-03 — Controle padrão escolhido com pessoas, latência medida com dedo humano
+- [ ] PLAY-04 — Ameaça visível ou sinalizada antes do corte
+- [ ] UX-01 — Barra e avisos da partida lidos sem explicação
+- [ ] UX-02 — Resultado explica o que decidiu a partida
+- [ ] UX-03 — Primeira partida entendida sem ler
+- [ ] UX-04 — Progresso gravado aparece e tem uso; nenhuma tela inalcançável
+- [ ] UX-05 — Ícone, abertura, jogo e ficha com a mesma marca

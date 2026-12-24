@@ -68,6 +68,11 @@
 | BL-026 | debt | A contagem regressiva nasce no centro exato e cai por cima do Runner do jogador, que também nasce centrado (visto na captura de `tools/dev/shot.gd`) | 02 | 06 |
 | BL-027 | debt | `apps/mobile/src/` e `src/` na raiz são duas cópias da mesma árvore (113 e 194 arquivos), as duas versionadas. Só `apps/mobile/` tem `project.godot`; os gates (`lint_gdscript.sh`, `validate-repo.sh`) só olham `apps/`. Decidir e apagar a morta | 02 | sem fase |
 | BL-028 | debt | `MatchScreen.show_backwash()` e `show_runner_died()` montam texto de UI em código (`"BACKWASH • RASTRO REINICIADO"`), contra a regra 2 do design system: tudo por chave de tradução | 02 | 07 |
+| BL-029 | debt | Código sem uso vai no pacote: `src/server/`, `src/network/`, `src/platform/api/` e as telas sem entrada. Não abre rede (o app não tem a permissão), mas pesa e confunde quem lê | v0.5.0 | 42 |
+| BL-030 | debt | `docs/legal/PrivacyInfo.xcprivacy` declara dados de falha que o jogo não coleta | v0.5.0 | 22 |
+| BL-031 | debt | `apps/mobile/tools/ci/` é cópia antiga de `tools/ci/`; os workflows usam só a da raiz. Decidir e apagar | v0.5.0 | sem fase |
+| BL-032 | debt | `Bootstrap._notification` imprime "Forcing Cloud Save sync" ao ir para segundo plano e não faz nada disso | v0.5.0 | 42 |
+| BL-033 | feature | Aparelhos de 32 bits (`armeabi-v7a`) ficam de fora do AAB; `docs/mobile/android.md` previa incluir. Ver no Play Console quantos aparelhos isso exclui | v0.5.0 | 40 |
 
 ## Bugs conhecidos
 

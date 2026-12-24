@@ -1,5 +1,8 @@
 # Current Status
 
+> **2026-12-24:** o quadro abaixo é o do planejamento original e não foi mantido. O estado atual
+> está em `.planning/ROADMAP.md`, e o da versão em `docs/reports/release-0.5.0.md`.
+
 > Atualizado ao fim de toda sessão de trabalho, mesmo interrompida.
 > Última atualização: **2026-08-24**
 

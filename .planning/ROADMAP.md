@@ -39,7 +39,7 @@ de descoberta.
 - [ ] **Phase 18: Analytics & Telemetry** — eventos, crash reporting, métricas de performance (auditado 2026-08-31: não confiável — pipeline nunca instanciado)
 - [ ] **Phase 19: Optimization** — profiling, orçamentos, memória, carregamento, bateria (auditado 2026-08-31: não confiável — métricas sem origem)
 - [ ] **Phase 20: Accessibility & Device Compatibility** — matriz de aparelhos, a11y (fecha Beta) (auditado 2026-08-31: não confiável — Beta Gate nunca escrita)
-- [ ] **Phase 21: Android Release** — AAB assinado, ícones, permissões, Data Safety, loja (auditado 2026-08-31: não confiável — build de release sai com exit 1)
+- [ ] **Phase 21: Android Release** — AAB assinado, ícones, permissões, Data Safety, loja (2026-12-24: AAB assinado e conferido por script, ficha e política escritas; faltam teste em aparelho e teste interno)
 - [ ] **Phase 22: iOS Release** — Xcode, assinatura, Privacy Label, TestFlight, loja (auditado 2026-08-31: não confiável — TestFlight afirmado sem lastro)
 - [ ] **Phase 23: Production Readiness** — QA, regressão, migração de save, rollback (auditado 2026-08-31: não confiável — checklist vazio)
 - [ ] **Phase 24: Launch** — versão, changelog, tag, rollout gradual, monitoramento (auditado 2026-08-31: não confiável — publicação afirmada sem lastro)
@@ -58,6 +58,14 @@ de descoberta.
 - [ ] **Phase 36: QA Gamificação e Sidekick** — QA das features de ecossistema e compliance Google
 - [ ] **Phase 37: Performance Gamificação e Otimização** — orçamento de performance e bateria com gamificação ativa
 - [ ] **Phase 38: Release - Rollout Google Play Games** — rollout monitorado das features Google Play Games
+
+**Melhoria de jogabilidade e interface.** Executar as fases 39 a 43 antes das 27 a 38:
+
+- [ ] **Phase 39: Ritmo da Partida** — a partida enche o campo, capturar parece crescer e cair não encerra o jogo de ninguém
+- [ ] **Phase 40: Controle e Câmera** — o corredor vai para onde o dedo manda e a ameaça aparece no quadro antes de chegar
+- [ ] **Phase 41: Interface da Partida e do Resultado** — quem olha a tela por um segundo sabe quanto tem, em que lugar está e o que acabou de acontecer
+- [ ] **Phase 42: Primeira Partida e Motivo para Voltar** — a pessoa entende o jogo sem ler e tem um objetivo quando abre o aplicativo no dia seguinte
+- [ ] **Phase 43: Identidade Visual e Loja** — ícone, abertura, jogo e ficha da loja mostram a mesma marca e o jogo como ele é
 
 ## Phase Details
 
@@ -630,4 +638,65 @@ Plans:
   2. Resultados comprovados em relatórios (Auditoria, Sidekick, Compatibilidade 100%).
   3. Matriz final entregue justificando todo status ✅ ou N/A (Level Up requirements, Analytics, etc.).
   4. Plano de Rollout documentado com thresholds de rollback baseados em crashes/ANRs reportados.
+**Plans**: TBD
+
+### Phase 39: Ritmo da Partida
+**Goal**: A partida enche o campo, capturar parece crescer e cair não encerra o jogo de ninguém.
+**Depends on**: Phase 21 (teste interno da v0.5.0)
+**Requirements**: PLAY-01, PLAY-02
+**Canonical refs**: `.planning/phases/39-ritmo-da-partida/39-CONTEXT.md`, `docs/product/improvement-plan.md`
+**Success Criteria** (what must be TRUE):
+  1. Medição de base repetida com 30 partidas por modo, registrada em `docs/reports/balance.md` com comando e seeds.
+  2. No Clássico, o campo termina com 65 % ou mais de ocupação média e o vencedor com 20 % ou mais.
+  3. Na Dominação, pelo menos metade das partidas acaba pela meta, e não pelo tempo.
+  4. A captura média fica acima do piso que rende bônus.
+  5. Cinco pessoas de fora do projeto jogam três partidas cada; notas em `docs/reports/playtest-01.md`.
+**Plans**: TBD
+
+### Phase 40: Controle e Câmera
+**Goal**: O corredor vai para onde o dedo manda e a ameaça aparece no quadro antes de chegar.
+**Depends on**: Phase 39
+**Requirements**: PLAY-03, PLAY-04
+**Canonical refs**: `.planning/phases/40-controle-e-camera/40-CONTEXT.md`, `docs/product/improvement-plan.md`
+**Success Criteria** (what must be TRUE):
+  1. Latência medida com dedo humano em pelo menos um aparelho intermediário, com p95 abaixo de 50 ms.
+  2. Em 90 % das quedas do jogador, o rival esteve visível ou sinalizado por 0,7 s ou mais antes do corte.
+  3. Três pessoas testam os três controles e o padrão é escolhido pelo resultado, não por suposição.
+  4. 60 FPS estáveis num aparelho intermediário e 30 FPS ou mais num de entrada, registrados em `docs/performance/device-results.md`.
+**Plans**: TBD
+
+### Phase 41: Interface da Partida e do Resultado
+**Goal**: Quem olha a tela por um segundo sabe quanto tem, em que lugar está e o que acabou de acontecer.
+**Depends on**: Phase 39, Phase 40
+**Requirements**: UX-01, UX-02
+**Canonical refs**: `.planning/phases/41-interface-da-partida/41-CONTEXT.md`, `docs/product/improvement-plan.md`
+**Success Criteria** (what must be TRUE):
+  1. Quatro de cinco pessoas explicam corretamente cada elemento da barra do topo sem ajuda.
+  2. Nunca há dois textos de aviso ao mesmo tempo, e nenhum cobre o corredor ou a ponta do rastro.
+  3. O resultado mostra o que mais pesou na colocação e uma ação sugerida para a próxima partida.
+  4. Capturas antes e depois em 16:9, 20:9 e tablet, nos dois idiomas e nos três temas.
+**Plans**: TBD
+
+### Phase 42: Primeira Partida e Motivo para Voltar
+**Goal**: A pessoa entende o jogo sem ler e tem um objetivo quando abre o aplicativo no dia seguinte.
+**Depends on**: Phase 39, Phase 41
+**Requirements**: UX-03, UX-04
+**Canonical refs**: `.planning/phases/42-primeira-partida-e-retorno/42-CONTEXT.md`, `docs/product/improvement-plan.md`
+**Success Criteria** (what must be TRUE):
+  1. 80 % das pessoas fazem a primeira captura em menos de 25 s e 90 % terminam a primeira partida.
+  2. Todo valor que o jogo grava (nível, Sparks, recorde) aparece em alguma tela e serve para algo.
+  3. As cinco arenas são jogáveis, cada uma ligada a pelo menos um modo.
+  4. Nenhuma tela inalcançável em `apps/mobile/src/ui/screens/`: ou tem entrada, ou é apagada.
+**Plans**: TBD
+
+### Phase 43: Identidade Visual e Loja
+**Goal**: Ícone, abertura, jogo e ficha da loja mostram a mesma marca e o jogo como ele é.
+**Depends on**: Phase 41, Phase 42
+**Requirements**: UX-05
+**Canonical refs**: `.planning/phases/43-identidade-e-loja/43-CONTEXT.md`, `docs/product/improvement-plan.md`
+**Success Criteria** (what must be TRUE):
+  1. O ícone usa a marca do menu e é reconhecível em 48 px nas máscaras circular, quadrada e squircle.
+  2. Capturas de telefone e tablet feitas do jogo da fase 42, nos dois idiomas.
+  3. Vídeo de 15 a 30 s com partida real, sem cena que o jogo não tem.
+  4. Teste A/B da ficha no Play Console com ícone antigo e novo, se houver visitas suficientes para o console dar resultado.
 **Plans**: TBD

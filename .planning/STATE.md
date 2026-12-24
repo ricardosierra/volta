@@ -10,7 +10,7 @@ stopped_at: "Fase 3 plano 01 (grid+arc) concluido: TERR-001..004 commitados, 170
 last_updated: "2026-09-07T00:00:00Z"
 last_activity: 2026-09-07
 progress:
-  total_phases: 38
+  total_phases: 43
   completed_phases: 3
   total_plans: 107
   completed_plans: 23
@@ -24,7 +24,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-24)
 
 **Core value:** Arcade mobile de conquista territorial em partidas de 90–180 s — sair da zona segura, desenhar o arco, fechar a volta e capturar — com controle que responde, bots com intenção legível e monetização que nunca vende vantagem.
-**Current focus:** Phase 26 concluída (Google Play Discovery). Phase 27 (Gamification Foundation) aguarda planejamento antes de ser executada.
+**Current focus:** v0.5.0 preparada para teste interno no Android (`docs/reports/release-0.5.0.md`). Depois dela, fases 39 a 43 (jogabilidade e interface), antes das 27 a 38.
 
 ## Current Position
 
