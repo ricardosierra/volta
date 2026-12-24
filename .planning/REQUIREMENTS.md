@@ -113,3 +113,12 @@ Diagnóstico em `docs/product/improvement-plan.md`; fases 39 a 43.
 - [ ] UX-03 — Primeira partida entendida sem ler
 - [ ] UX-04 — Progresso gravado aparece e tem uso; nenhuma tela inalcançável
 - [ ] UX-05 — Ícone, abertura, jogo e ficha com a mesma marca
+
+## Web e carteira, futuro (WEB, WALLET, CASINO)
+
+Fases 44 a 46.
+
+- [ ] WEB-01 — VOLTA jogável no navegador, no site da Rica Games, sem instalar
+- [ ] WEB-02 — Build web sai do mesmo código e dos mesmos testes do celular
+- [ ] WALLET-01 — Login opcional com MetaMask no site, só por assinatura
+- [ ] CASINO-01 — Decisão sobre a versão cassino com parecer jurídico, em produto separado

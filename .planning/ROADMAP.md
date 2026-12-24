@@ -67,6 +67,12 @@ de descoberta.
 - [ ] **Phase 42: Primeira Partida e Motivo para Voltar** — a pessoa entende o jogo sem ler e tem um objetivo quando abre o aplicativo no dia seguinte
 - [ ] **Phase 43: Identidade Visual e Loja** — ícone, abertura, jogo e ficha da loja mostram a mesma marca e o jogo como ele é
 
+**Web e carteira.** Depois da fase 43; não bloqueiam o lançamento no celular:
+
+- [ ] **Phase 44: Versão Web no Site da Rica Games** — quem quiser joga o VOLTA no navegador, sem instalar
+- [ ] **Phase 45: Login com MetaMask** — entrar no site com a carteira, sem senha, como opção
+- [ ] **Phase 46: Estudo da Versão Cassino em Blockchain** — decidir com parecer jurídico se existe, onde e como; é outro produto, separado do VOLTA
+
 ## Phase Details
 
 ### Phase 1: Repository Foundation
@@ -699,4 +705,51 @@ Plans:
   2. Capturas de telefone e tablet feitas do jogo da fase 42, nos dois idiomas.
   3. Vídeo de 15 a 30 s com partida real, sem cena que o jogo não tem.
   4. Teste A/B da ficha no Play Console com ícone antigo e novo, se houver visitas suficientes para o console dar resultado.
+**Plans**: TBD
+
+### Phase 44: Versão Web no Site da Rica Games
+**Goal**: Quem quiser joga o VOLTA no navegador, dentro do site da Rica Games, sem instalar nada.
+**Depends on**: Phase 43
+**Requirements**: WEB-01, WEB-02
+**Canonical refs**: `apps/mobile/project.godot` (`rendering_method.web`), <https://godot-rust.github.io/book/toolchain/export-web.html>
+**Notas**:
+  - O app de celular continua nativo e é o principal. O navegador só aceita o renderizador Compatibility.
+  - Exportar sem threads dispensa o isolamento de origem (COOP/COEP) no site.
+  - Rust na web é experimental no godot-rust: pede nightly, Emscripten e `std` recompilada, e um panic derruba o jogo. Módulo migrado para Rust só entra se este teste passar, ou mantém o GDScript como alternativa na web.
+  - O processo deve servir aos outros jogos Godot da pasta; cada um entra no próprio roadmap.
+**Success Criteria** (what must be TRUE):
+  1. Partida completa em Chrome, Safari e Firefox, no computador e no celular, com teclado, mouse e toque.
+  2. Tamanho do download e tempo até o menu medidos e registrados em `docs/performance/device-results.md`, com meta definida antes de publicar.
+  3. O progresso continua lá depois de fechar e reabrir o navegador.
+  4. Build web gerada por script a partir do mesmo código do celular, com os mesmos testes.
+  5. Se houver módulo em Rust, ele roda na build web ou a alternativa em GDScript dá o mesmo resultado para a mesma seed.
+**Plans**: TBD
+
+### Phase 45: Login com MetaMask
+**Goal**: Quem tem MetaMask entra no site da Rica Games com a carteira, sem senha.
+**Depends on**: Phase 44
+**Requirements**: WALLET-01
+**Notas**:
+  - É só identificação, por mensagem assinada (Sign-In with Ethereum, EIP-4361). Não pede transação, não custa taxa e não lê saldo.
+  - A conta é do site, feita em `RicaGames`, para valer em todos os jogos. O app de celular não muda.
+  - Exige revisar `docs/legal/privacy-policy.md`: o endereço da carteira identifica a pessoa.
+**Success Criteria** (what must be TRUE):
+  1. Jogar sem conta continua possível; a carteira é uma opção, nunca exigência.
+  2. O servidor confere assinatura, domínio, validade e código de uso único; repetir uma assinatura antiga é recusado, com teste.
+  3. Nenhuma tela pede frase de recuperação, chave privada ou aprovação de gasto.
+  4. A pessoa consegue desvincular a carteira e apagar a conta.
+**Plans**: TBD
+
+### Phase 46: Estudo da Versão Cassino em Blockchain
+**Goal**: Decidir, com parecer jurídico e custo na mão, se a versão cassino existe, em que países e com qual licença.
+**Depends on**: Phase 45
+**Requirements**: CASINO-01
+**Notas**:
+  - Fase de estudo: não produz código de aposta, depósito, saque nem contrato.
+  - Seria outro produto, com nome, conta e domínio próprios. O VOLTA declara "sem apostas" em `docs/store/google-play.md` e a regra R8.3 proíbe vantagem comprada; as duas coisas continuam valendo.
+**Success Criteria** (what must be TRUE):
+  1. Parecer de advogado sobre licença, impostos, prevenção à lavagem de dinheiro e idade mínima, no Brasil e em cada país pretendido.
+  2. Regras das lojas e do provedor de hospedagem verificadas na fonte, com data.
+  3. Custo de licença, auditoria de contrato e operação estimado.
+  4. Decisão de seguir ou não registrada em ADR, aprovada pelo dono do projeto, antes de qualquer código.
 **Plans**: TBD

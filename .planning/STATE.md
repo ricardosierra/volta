@@ -10,7 +10,7 @@ stopped_at: "Fase 3 plano 01 (grid+arc) concluido: TERR-001..004 commitados, 170
 last_updated: "2026-09-07T00:00:00Z"
 last_activity: 2026-09-07
 progress:
-  total_phases: 43
+  total_phases: 46
   completed_phases: 3
   total_plans: 107
   completed_plans: 23
