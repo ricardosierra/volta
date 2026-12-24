@@ -37,7 +37,7 @@ const FRACAO_VISIVEL := 2.0 / 3.0
 const LADO_ICONE := 432
 ## Quanto do raio do circulo a arte ocupa. O que sobra e a faixa em que tudo
 ## desmancha no fundo.
-const OCUPACAO := 0.88
+const OCUPACAO := 1.0
 ## Onde comeca a desmanchar, em fracao do raio do circulo.
 const DESMANCHE_DE := 0.90
 ## Um pixel conta como arte quando o contraste dele com o fundo passa desta
