@@ -13,6 +13,7 @@ igual na máquina de qualquer pessoa. Se só funciona no runner, é armadilha.
 | `ci/check_layering.gd` | regra de dependência entre camadas | GSD 01 / REPO-009 |
 | `ci/make_export_presets.sh` | gera `export_presets.cfg` a partir de template | GSD 01 / REPO-012 |
 | `ci/build_android.sh` | APK de debug / AAB de release | GSD 01 / REPO-012 |
+| `ci/build_web.sh` | versão para navegador em `dist/web`, com os `.gz` | fase 44 |
 | `ci/build_ios.sh`, `ci/archive_ios.sh` | projeto Xcode e IPA | GSD 22 |
 | `ci/check_release_build.sh` | garante que nada de debug entra no release | GSD 21 / ANDR-003 |
 | `ci/check_contrast.gd` | contraste e separação de matiz dos temas | GSD 08 / ART-006 |

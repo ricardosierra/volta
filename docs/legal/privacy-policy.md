@@ -1,20 +1,29 @@
 # Política de Privacidade do VOLTA
 
-**Última atualização:** 24 de dezembro de 2026 · [English version below](#volta-privacy-policy)
+**Última atualização:** 25 de dezembro de 2026 · [English version below](#volta-privacy-policy)
 
-Vale para o jogo VOLTA (`com.sierratecnologia.volta`) para Android, a partir da versão 0.5.0.
+Vale para o jogo VOLTA a partir da versão 0.5.0: no Android (`com.sierratecnologia.volta`) e no
+navegador (<https://games.ricasolucoes.com.br/jogar/volta/>).
 Responsável: Rica Soluções.
 
 ## O que o jogo coleta
 
-Nada. O VOLTA não pede a permissão de internet, não tem conta, anúncios, compras,
-estatísticas de uso nem envio de erros. Nenhum dado chega ao desenvolvedor ou a terceiros.
+Nada. O VOLTA para Android não pede a permissão de internet. Em nenhuma versão o jogo tem conta,
+anúncios, compras, estatísticas de uso ou envio de erros. O acesso à página da versão para navegador
+está descrito em "No navegador".
 
 ## O que fica no aparelho
 
 O jogo grava no próprio aparelho o seu progresso (nível, recordes e estatísticas), as suas
 configurações e um registro técnico de funcionamento. Desinstalar o jogo ou limpar os dados
 dele nas configurações do Android apaga tudo.
+
+## No navegador
+
+O jogo é baixado do site da Rica Games, e o progresso fica guardado no próprio navegador; limpar os
+dados do site apaga tudo. O jogo não usa cookies nem envia dados da partida. Como em qualquer página,
+o servidor e a Cloudflare registram dados técnicos do acesso, como endereço IP e navegador, para
+entregar o conteúdo e proteger o serviço.
 
 ## Cópia de segurança do Android
 
@@ -49,18 +58,24 @@ página do jogo na Google Play.
 
 ## VOLTA Privacy Policy
 
-**Last updated:** December 24, 2026
+**Last updated:** December 25, 2026
 
-Applies to the game VOLTA (`com.sierratecnologia.volta`) for Android, version 0.5.0 and later.
+Applies to VOLTA version 0.5.0 and later: on Android (`com.sierratecnologia.volta`) and in the
+browser (<https://games.ricasolucoes.com.br/jogar/volta/>).
 Publisher: Rica Soluções.
 
-**What the game collects.** Nothing. VOLTA does not request the internet permission and has no
-account, ads, purchases, usage analytics or crash reporting. No data reaches the developer or
-third parties.
+**What the game collects.** Nothing. VOLTA for Android does not request the internet permission.
+No version has an account, ads, purchases, usage analytics or crash reporting. Access to the web
+version's page is described under "In the browser".
 
 **What stays on your device.** Your progress (level, best scores and statistics), your settings
 and a technical log. Uninstalling the game or clearing its data in Android settings erases
 everything.
+
+**In the browser.** The game is downloaded from the Rica Games site and your progress is stored in the
+browser itself; clearing the site data erases it. The game uses no cookies and sends no match data. As
+with any web page, the server and Cloudflare log technical access data, such as IP address and browser,
+to deliver the content and protect the service.
 
 **Android backup.** If Android backup is on, the system may store these files in your Google
 account to restore them on another device. You control that backup in Android settings. The

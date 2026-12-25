@@ -9,7 +9,6 @@
 - [ ] Barra, avisos e resultado mais claros (fase 41)
 - [ ] Primeira partida sem texto, aparências, desafios e quatro arenas (fase 42)
 - [ ] Ícone com a marca do jogo e capturas de tablet (fase 43)
-- [ ] Versão web no site da Rica Games (fase 44)
 - [ ] Login opcional com MetaMask no site (fase 45)
 - [ ] Multiplayer online autoritativo (GSD 17)
 - [ ] Temporadas e eventos ao vivo (GSD 25)
@@ -17,6 +16,14 @@
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
 ## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.5.0...develop)
+
+### ✨ Novidades
+
+- [x] **Versão para navegador** — joga em [games.ricasolucoes.com.br/jogar/volta](https://games.ricasolucoes.com.br/jogar/volta/), sem instalar, com toque, mouse ou teclado. O progresso fica no navegador
+
+### 🔧 Técnico
+
+**Build web:** `tools/ci/build_web.sh` exporta o mesmo projeto do celular, sem threads, já com os arquivos `.gz`. O download inicial é de 15,5 MB.
 
 ---
 
