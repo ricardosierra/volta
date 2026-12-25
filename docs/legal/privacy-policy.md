@@ -23,7 +23,8 @@ dele nas configurações do Android apaga tudo.
 O jogo é baixado do site da Rica Games, e o progresso fica guardado no próprio navegador; limpar os
 dados do site apaga tudo. O jogo não usa cookies nem envia dados da partida. Como em qualquer página,
 o servidor e a Cloudflare registram dados técnicos do acesso, como endereço IP e navegador, para
-entregar o conteúdo e proteger o serviço.
+entregar o conteúdo e proteger o serviço. A Cloudflare também mede o carregamento da página (Web
+Analytics).
 
 ## Cópia de segurança do Android
 
@@ -75,7 +76,8 @@ everything.
 **In the browser.** The game is downloaded from the Rica Games site and your progress is stored in the
 browser itself; clearing the site data erases it. The game uses no cookies and sends no match data. As
 with any web page, the server and Cloudflare log technical access data, such as IP address and browser,
-to deliver the content and protect the service.
+to deliver the content and protect the service. Cloudflare also measures how the page loads (Web
+Analytics).
 
 **Android backup.** If Android backup is on, the system may store these files in your Google
 account to restore them on another device. You control that backup in Android settings. The

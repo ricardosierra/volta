@@ -23,7 +23,7 @@
 
 ### 🔧 Técnico
 
-**Build web:** `tools/ci/build_web.sh` exporta o mesmo projeto do celular, sem threads, já com os arquivos `.gz`. O download inicial é de 15,5 MB.
+**Build web:** `tools/ci/build_web.sh` exporta o mesmo projeto do celular, sem threads, já com os arquivos `.gz`. O download inicial é de 15,2 MB.
 
 ---
 
