@@ -73,6 +73,7 @@
 | BL-031 | debt | `apps/mobile/tools/ci/` é cópia antiga de `tools/ci/`; os workflows usam só a da raiz. Decidir e apagar | v0.5.0 | sem fase |
 | BL-032 | debt | `Bootstrap._notification` imprime "Forcing Cloud Save sync" ao ir para segundo plano e não faz nada disso | v0.5.0 | 42 |
 | BL-033 | feature | Aparelhos de 32 bits (`armeabi-v7a`) ficam de fora do AAB; `docs/mobile/android.md` previa incluir. Ver no Play Console quantos aparelhos isso exclui | v0.5.0 | 40 |
+| BL-034 | bug | Trocar papel de parede ou tema do Android com o jogo aberto recria a atividade (`assetsPaths` fora do `configChanges` do modelo do Godot) e o motor encerra. Visto no primeiro boot do emulador. Ver se cabe acrescentar o valor no manifesto do build | v0.5.0 | 40 |
 
 ## Bugs conhecidos
 

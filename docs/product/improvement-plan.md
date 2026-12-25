@@ -8,8 +8,11 @@
 
 Quatro partidas por modo com `apps/mobile/tools/dev/match_sim.gd` (seeds 1 a 4, todos os
 corredores conduzidos por bots). Amostra pequena: serve para apontar o problema, não para fixar
-número. É anterior às correções do rastro e da morte mútua feitas no mesmo dia, que mudam pelo menos a
-linha de rastros perdidos. A fase 39 começa por repetir com mais partidas e com pessoas.
+número. A tabela é
+anterior às correções de rastro e morte mútua do mesmo dia. Depois delas, os rastros perdidos no
+Clássico caíram de 69 para 7 por partida, e o resto não mudou de figura: em duas partidas por modo
+(seeds 1 e 2), 32 % do campo ocupado no Clássico e 19 % na Dominação, nenhuma decidida pela meta. A
+fase 39 começa por repetir com mais partidas e com pessoas.
 
 | Medida (média) | Clássico, 180 s | Dominação, 300 s |
 |---|---|---|

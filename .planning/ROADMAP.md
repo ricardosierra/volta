@@ -730,6 +730,8 @@ Plans:
 **Depends on**: Phase 44
 **Requirements**: WALLET-01
 **Notas**:
+  - **Decisão do dono do projeto (2026-12-24):** só a versão web entra com MetaMask. O app da Google Play não tem carteira, conta nem link para elas; o pacote continua sem a permissão de internet, e `tools/ci/check_release_build.sh` reprova se ela aparecer.
+  - Antes de publicar, conferir com advogado a LGPD (endereço da carteira como dado pessoal) e a Lei 15.211/2025, o ECA Digital, em vigor desde março de 2026 (idade e proteção de menores).
   - É só identificação, por mensagem assinada (Sign-In with Ethereum, EIP-4361). Não pede transação, não custa taxa e não lê saldo.
   - A conta é do site, feita em `RicaGames`, para valer em todos os jogos. O app de celular não muda.
   - Exige revisar `docs/legal/privacy-policy.md`: o endereço da carteira identifica a pessoa.
@@ -745,6 +747,9 @@ Plans:
 **Depends on**: Phase 45
 **Requirements**: CASINO-01
 **Notas**:
+  - **Decisão do dono do projeto (2026-12-24):** se existir, é só na web ou fora da Google Play, e dentro da lei.
+  - Estar fora da Play não dispensa a lei. No Brasil, aposta de quota fixa, inclusive jogo on-line, exige autorização prévia do Ministério da Fazenda (Lei 14.790/2023), e a Portaria SPA/MF 615/2024 não aceita criptoativos como pagamento. Ou seja: cassino com depósito em cripto para o público brasileiro não cabe na regra atual. Levantado em fontes secundárias em 2026-12-24; o parecer confirma no texto consolidado.
+  - Caminhos a comparar no parecer: não fazer; versão sem dinheiro nem prêmio de valor real; operação licenciada em outro país, com bloqueio de quem está no Brasil e onde não houver licença.
   - Fase de estudo: não produz código de aposta, depósito, saque nem contrato.
   - Seria outro produto, com nome, conta e domínio próprios. O VOLTA declara "sem apostas" em `docs/store/google-play.md` e a regra R8.3 proíbe vantagem comprada; as duas coisas continuam valendo.
 **Success Criteria** (what must be TRUE):

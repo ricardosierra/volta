@@ -9,6 +9,8 @@
 - [ ] Barra, avisos e resultado mais claros (fase 41)
 - [ ] Primeira partida sem texto, aparências, desafios e quatro arenas (fase 42)
 - [ ] Ícone com a marca do jogo e capturas de tablet (fase 43)
+- [ ] Versão web no site da Rica Games (fase 44)
+- [ ] Login opcional com MetaMask no site (fase 45)
 - [ ] Multiplayer online autoritativo (GSD 17)
 - [ ] Temporadas e eventos ao vivo (GSD 25)
 - [ ] Season pass cosmético (GSD 25)
@@ -52,6 +54,7 @@
 
 ### 🐛 Correções
 
+- [x] **Corredor escondido atrás da barra** — perto da parede de cima a câmera parava cedo demais, e a altura da barra ignorava o recorte da câmera frontal
 - [x] **Rastro sumia sozinho** — tremer o dedo na divisa entre duas células contava como bater no próprio rastro (R3.4)
 - [x] **Morte dupla no corte de perto** — quem entra na ponta do rastro do rival corta e sobrevive; antes os dois podiam morrer (R5.4)
 - [x] **Corpos atravessados e travados de frente** — a colisão acompanha o tamanho do desenho, e os dois escorregam para lados opostos (R5.3)
@@ -66,7 +69,7 @@
 - [x] **Parede apagava o rastro sem parar** — conta só o contato, e bater de frente desliza em vez de travar (R6.2)
 - [x] **Bot renascido corria para a casa antiga** — a casa muda junto com o ponto onde ele renasce
 - [x] **Reação dos bots piorava com mais bots na partida** — o relógio de cada um anda em todo tick
-- [x] **Botão de voltar do Android** — pausa a partida; antes o aplicativo também recebia o aviso por outro caminho e fechava
+- [x] **Botão de voltar do Android** — pausa a partida; antes o aplicativo também recebia o aviso por outro caminho e fechava. Um toque que chega duas vezes conta como um: a partida pausava e retomava no mesmo instante
 - [x] **Voltar de uma ligação com o jogo pausado** — a partida continua pausada até você retomar
 - [x] **Ícone cortado na tela inicial** — o anel da marca agora cabe na máscara redonda do Android
 - [x] **Tema cinza** — piso neutro e borda do campo menos clara que o jogador
