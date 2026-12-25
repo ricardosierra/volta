@@ -74,7 +74,7 @@
 | BL-032 | debt | `Bootstrap._notification` imprime "Forcing Cloud Save sync" ao ir para segundo plano e não faz nada disso | v0.5.0 | 42 |
 | BL-033 | feature | Aparelhos de 32 bits (`armeabi-v7a`) ficam de fora do AAB; `docs/mobile/android.md` previa incluir. Ver no Play Console quantos aparelhos isso exclui | v0.5.0 | 40 |
 | BL-034 | bug | Trocar papel de parede ou tema do Android com o jogo aberto recria a atividade (`assetsPaths` fora do `configChanges` do modelo do Godot) e o motor encerra. Visto no primeiro boot do emulador. Ver se cabe acrescentar o valor no manifesto do build | v0.5.0 | 40 |
-| BL-035 | bug | Firefox congela enquanto compila shaders: até 45 s na primeira abertura e travadas de 6 s na partida, medido em 2026-12-25 com o Mac sobrecarregado. Chrome e Safari não têm isso. Compilar os materiais durante a abertura, com progresso | web | 44 |
+| BL-035 | bug | Firefox no Mac congela na abertura: cada programa gráfico do Godot leva de 3 a 10 s para montar (`getProgramParameter(LINK_STATUS)`, medido em 2026-12-25 com o Mac sobrecarregado). Chrome e Safari não têm isso. Há aviso na tela; falta medir no Windows e testar menos variantes (sem sombra, brilho e MSAA) na web | web | 44 |
 | BL-036 | feature | Na web com teclado ou mouse, a primeira dica ainda diz "Deslize para mover" | web | 42 |
 
 ## Bugs conhecidos
