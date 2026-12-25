@@ -4,8 +4,12 @@ extends Control
 ## Entrada e saída de tela. Nunca bloqueiam o toque: a que sai para de responder na hora.
 const ENTER_SEC: float = 0.20
 const LEAVE_SEC: float = 0.12
+## Um só toque em Voltar no Android pode chegar como tecla e como notificação. O segundo aviso
+## dentro deste prazo é o mesmo toque: sem isso a partida pausava e voltava na hora.
+const BACK_ECHO_MSEC: int = 300
 
 var _stack: Array[Screen] = []
+var _last_back_msec: int = -BACK_ECHO_MSEC
 
 ## Injetado pelo composition root. Toda tela empilhada recebe o mesmo serviço, para que
 ## trocar de tema troque o app inteiro de uma vez.
@@ -92,14 +96,22 @@ func can_pop() -> bool:
 func _input(event: InputEvent) -> void:
 	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
 	if is_escape or event.is_action_pressed("ui_cancel"):
-		go_back()
+		_back_from_system()
 		get_viewport().set_input_as_handled()
 
 
 ## Botão físico e gesto de voltar do Android chegam por notificação, não como tecla.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		go_back()
+		_back_from_system()
+
+
+func _back_from_system() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_back_msec < BACK_ECHO_MSEC:
+		return
+	_last_back_msec = now
+	go_back()
 
 
 ## Oferece o "voltar" à tela do topo. Na raiz, sem ninguém para tratar, sai do app.

@@ -8,6 +8,8 @@ extends Control
 ## pelo composition root, para a UI não conhecer a câmera.
 
 signal pause_pressed
+## A barra mudou de altura: tamanho da tela ou recorte da câmera frontal.
+signal arranged
 
 const SLOW_REFRESH_SEC: float = 0.12
 const TREND_HOLD_SEC: float = 1.6
@@ -79,6 +81,7 @@ func _arrange() -> void:
 	var wide := size.x > size.y
 	_hint.position = Vector2(side, top_bar.extent() + DesignUnits.to_units(4.0) if wide else size.y * 0.30)
 	_hint.size = Vector2(size.x - side * 2.0, DesignUnits.to_units(40.0 if wide else 64.0))
+	arranged.emit()
 
 
 func _process(delta: float) -> void:

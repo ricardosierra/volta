@@ -27,6 +27,7 @@ func on_pushed(_args: Dictionary = {}) -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.setup(palette(), tabular_font(), display_font())
 	hud.pause_pressed.connect(open_pause)
+	hud.arranged.connect(_frame_camera)
 
 
 ## Liga a HUD a uma partida. Chamado de novo quando o jogador reinicia.
@@ -42,7 +43,14 @@ func bind(session: PlaySession) -> void:
 	_announcer = MatchAnnouncer.new()
 	add_child(_announcer)
 	_announcer.setup(session.director, hud, palette(), projector)
-	session.view.camera.set_hud_insets(hud.top_bar.extent() / maxf(size.y, 1.0), 0.0)
+	_frame_camera()
+
+
+## A câmera enquadra o que a barra deixa livre. Refeito a cada arranjo da HUD: ao ligar a
+## partida o Android ainda não informou o recorte da tela, e a altura saía menor que a real.
+func _frame_camera() -> void:
+	if is_instance_valid(_session) and size.y > 0.0:
+		_session.view.camera.set_hud_insets(hud.top_bar.extent() / size.y, 0.0)
 
 
 ## Liga as dicas da primeira partida (docs/design/onboarding.md).

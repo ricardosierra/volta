@@ -37,6 +37,8 @@ var _punch_total: float = 0.0
 var _shake: float = 0.0
 var _hud_shift: float = 0.0
 var _side_shift: float = 0.0
+var _covered_top: float = 0.0
+var _covered_bottom: float = 0.0
 var _yaw: float = 0.0
 
 
@@ -63,6 +65,8 @@ func follow(pod: RunnerPod) -> void:
 func set_hud_insets(top: float, bottom: float, right: float = 0.0) -> void:
 	_hud_shift = (top - bottom) * 0.5
 	_side_shift = right * 0.5
+	_covered_top = top
+	_covered_bottom = bottom
 
 
 ## balance.md §11: Claim 0 % usa zoom_max (perto); 100 % usa zoom_min (aberto).
@@ -120,18 +124,28 @@ func _desired_focus() -> Vector2:
 
 
 ## Prende o foco (em células) para a tela não mostrar mais que uma faixa de vazio além da
-## parede. A conta usa o chão que a câmera enxerga de fato: em perspectiva, sobra muito mais
-## campo acima do centro do que abaixo.
+## parede. A conta usa o chão que a câmera enxerga na área LIVRE da interface: medindo até a
+## borda da tela, quem encostava na parede de cima ficava atrás da barra da partida.
 func clamp_focus(point: Vector2, aspect: float) -> Vector2:
-	var pitch := deg_to_rad(PITCH_DEG)
-	var half := deg_to_rad(fov) * 0.5
+	var half := tan(deg_to_rad(fov) * 0.5)
 	var distance := distance_for(_zoom, aspect)
-	var below := distance * (cos(pitch) - sin(pitch) / tan(pitch + half))
-	var above := distance * (sin(pitch) / tan(pitch - half) - cos(pitch))
-	var side := distance * tan(half) * aspect
+	var above := _ground_reach(distance, half * (1.0 - 2.0 * _covered_top))
+	var below := -_ground_reach(distance, -half * (1.0 - 2.0 * _covered_bottom))
+	var side := distance * half * aspect
 	return Vector2(
 		_clamp_axis(point.x, side, side, _space.field_cells.x),
 		_clamp_axis(point.y, above, below, _space.field_cells.y))
+
+
+## Distância no chão, do foco até onde cai o raio que sai da tela com inclinação `slope`
+## (tangente a partir do centro óptico; positiva para cima). Inclui o deslocamento da câmera
+## que centra o foco na área livre (`v_offset`).
+func _ground_reach(distance: float, slope: float) -> float:
+	var pitch := deg_to_rad(PITCH_DEG)
+	var lift := _hud_shift * 2.0 * distance * tan(deg_to_rad(fov) * 0.5)
+	var height := distance * sin(pitch) + lift * cos(pitch)
+	var travel := height / maxf(sin(pitch) - slope * cos(pitch), 0.01)
+	return lift * sin(pitch) - distance * cos(pitch) + travel * (cos(pitch) + slope * sin(pitch))
 
 
 ## Campo menor que a tela: centraliza.
