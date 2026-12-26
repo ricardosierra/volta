@@ -23,4 +23,4 @@ CONTROLE E CONFORTO
 
 Sem anúncios, sem compras e sem conta. Funciona sem internet e não coleta dados.
 
-O código é aberto: https://github.com/ricardosierra/volta
+O código é aberto: https://github.com/ricagames-studio/volta

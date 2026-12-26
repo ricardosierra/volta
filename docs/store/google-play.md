@@ -11,7 +11,7 @@ está só o que se preenche à mão no Play Console, conferido contra o código 
 | Tipo | Jogo, gratuito |
 | Categoria | Arcade |
 | Idioma padrão | pt-BR; tradução en-US |
-| Política de privacidade | <https://github.com/ricardosierra/volta/blob/master/docs/legal/privacy-policy.md> |
+| Política de privacidade | <https://github.com/ricagames-studio/volta/blob/master/docs/legal/privacy-policy.md> |
 | Anúncios | Não |
 | Compras no app | Não |
 | Acesso restrito | Não: tudo abre sem login |

@@ -23,4 +23,4 @@ CONTROLS AND COMFORT
 
 No ads, no purchases, no account. Works offline and collects no data.
 
-The code is open: https://github.com/ricardosierra/volta
+The code is open: https://github.com/ricagames-studio/volta

@@ -7,8 +7,8 @@ Saia da sua zona, desenhe o arco, feche a volta e o terreno é seu.
 
 `Godot 4.7.2` · `Android / iOS` · `Laravel 11 + PostgreSQL (opcional, fase 15+)` · `working title`
 
-![validate](https://github.com/ricardosierra/volta/actions/workflows/validate.yml/badge.svg)
-![client-ci](https://github.com/ricardosierra/volta/actions/workflows/client-ci.yml/badge.svg)
+![validate](https://github.com/ricagames-studio/volta/actions/workflows/validate.yml/badge.svg)
+![client-ci](https://github.com/ricagames-studio/volta/actions/workflows/client-ci.yml/badge.svg)
 
 </div>
 
@@ -164,7 +164,7 @@ volta/
 ## 8. Instalação
 
 ```bash
-git clone git@github.com:ricardosierra/volta.git
+git clone git@github.com:ricagames-studio/volta.git
 cd volta
 cp .env.example .env
 ./tools/dev/doctor.sh          # valida versões, estrutura e dependências

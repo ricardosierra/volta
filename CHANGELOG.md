@@ -2,7 +2,7 @@
 
 ---
 
-## [Futuro](https://github.com/ricardosierra/volta)
+## [Futuro](https://github.com/ricagames-studio/volta)
 
 - [ ] Ritmo da partida: campo que enche, capturas maiores e queda menos definitiva (fase 39)
 - [ ] Controle e câmera testados com pessoas (fase 40)
@@ -15,7 +15,7 @@
 - [ ] Season pass cosmético (GSD 25)
 - [ ] Arenas com modificadores dinâmicos: Moving Walls, Portal Arena (GSD 13)
 
-## [Unreleased](https://github.com/ricardosierra/volta/compare/v0.5.0...develop)
+## [Unreleased](https://github.com/ricagames-studio/volta/compare/v0.5.0...develop)
 
 ### ✨ Novidades
 
@@ -27,7 +27,7 @@
 
 ---
 
-## [v0.5.0 (2026-12-24)](https://github.com/ricardosierra/volta/compare/v0.4.1...v0.5.0)
+## [v0.5.0 (2026-12-24)](https://github.com/ricagames-studio/volta/compare/v0.4.1...v0.5.0)
 
 ### ✨ Novidades
 
@@ -97,7 +97,7 @@
 
 ---
 
-## [v0.4.1 (2026-09-30)](https://github.com/ricardosierra/volta/compare/v0.4.0...v0.4.1)
+## [v0.4.1 (2026-09-30)](https://github.com/ricagames-studio/volta/compare/v0.4.0...v0.4.1)
 
 ### 🎨 Melhorias
 
@@ -109,7 +109,7 @@
 
 ---
 
-## [v0.4.0 (2026-09-29)](https://github.com/ricardosierra/volta/compare/v0.3.0...v0.4.0)
+## [v0.4.0 (2026-09-29)](https://github.com/ricagames-studio/volta/compare/v0.3.0...v0.4.0)
 
 ### ✨ Novidades
 
@@ -131,7 +131,7 @@
 
 ---
 
-## [v0.3.0 (2026-09-29)](https://github.com/ricardosierra/volta/compare/v0.2.0...v0.3.0)
+## [v0.3.0 (2026-09-29)](https://github.com/ricagames-studio/volta/compare/v0.2.0...v0.3.0)
 
 ### ✨ Novidades
 
@@ -152,7 +152,7 @@
 
 ---
 
-## [v0.2.0 (2026-09-29)](https://github.com/ricardosierra/volta/compare/v0.1.2...v0.2.0)
+## [v0.2.0 (2026-09-29)](https://github.com/ricagames-studio/volta/compare/v0.1.2...v0.2.0)
 
 ### ✨ Novidades
 
@@ -182,7 +182,7 @@
 
 ---
 
-## [v0.1.0] - 2026-08-26(https://github.com/ricardosierra/volta/compare/main...develop)
+## [v0.1.0] - 2026-08-26(https://github.com/ricagames-studio/volta/compare/main...develop)
 
 ### ✨ Novidades
 

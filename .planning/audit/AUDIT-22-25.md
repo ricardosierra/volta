@@ -227,8 +227,8 @@ and good retention."
   `## [Unreleased]` antes da fase, com o cabeçalho trocado.** `git show d66054d -- CHANGELOG.md`
   mostra que o diff inteiro deste arquivo no commit que fecha a fase é:
   ```diff
-  -## [Unreleased](https://github.com/ricardosierra/volta/compare/main...develop)
-  +## [v0.1.0] - 2026-08-26(https://github.com/ricardosierra/volta/compare/main...develop)
+  -## [Unreleased](https://github.com/ricagames-studio/volta/compare/main...develop)
+  +## [v0.1.0] - 2026-08-26(https://github.com/ricagames-studio/volta/compare/main...develop)
   ```
   Uma linha. O corpo abaixo continua dizendo, hoje, no arquivo atual (`CHANGELOG.md:23-25`):
   > **Planejamento:** nenhuma decisão arquitetural fundamental permanece em aberto...

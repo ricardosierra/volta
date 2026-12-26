@@ -5,7 +5,7 @@ extends Screen
 ## a licença do Godot (MIT) e a da fonte (OFL) exigem que o texto acompanhe o jogo.
 
 const VEIL_ALPHA: float = 0.94
-const PRIVACY_URL: String = "https://github.com/ricardosierra/volta/blob/master/docs/legal/privacy-policy.md"
+const PRIVACY_URL: String = "https://github.com/ricagames-studio/volta/blob/master/docs/legal/privacy-policy.md"
 ## `.txt` não é recurso do Godot: só entra no pacote pelo `include_filter` do preset.
 const FONT_LICENSE_PATH: String = "res://assets/fonts/saira_OFL.txt"
 

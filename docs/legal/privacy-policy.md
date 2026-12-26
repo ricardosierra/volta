@@ -48,11 +48,11 @@ Como não há coleta, o jogo também não coleta dados de crianças.
 ## Mudanças
 
 Se uma versão futura passar a coletar algum dado, este texto muda antes de ela ser publicada.
-O histórico fica público no [repositório](https://github.com/ricardosierra/volta).
+O histórico fica público no [repositório](https://github.com/ricagames-studio/volta).
 
 ## Contato
 
-Abra um pedido em <https://github.com/ricardosierra/volta/issues> ou use o e-mail de contato da
+Abra um pedido em <https://github.com/ricagames-studio/volta/issues> ou use o e-mail de contato da
 página do jogo na Google Play.
 
 ---
@@ -91,7 +91,7 @@ browser's and GitHub's own rules apply.
 **Children.** Since nothing is collected, no data from children is collected either.
 
 **Changes.** If a future version collects any data, this text will change before that version is
-published. Its history is public in the [repository](https://github.com/ricardosierra/volta).
+published. Its history is public in the [repository](https://github.com/ricagames-studio/volta).
 
-**Contact.** Open an issue at <https://github.com/ricardosierra/volta/issues> or use the contact
+**Contact.** Open an issue at <https://github.com/ricagames-studio/volta/issues> or use the contact
 email on the game's Google Play page.
